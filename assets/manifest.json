@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "planets": {
+    "terra": {
+      "rock": "/planets/terra/rock.webp"
+    },
+    "lua": {
+      "rock": "/planets/lua/rock.webp"
+    },
+    "marte": {
+      "rock": "/planets/marte/rock.webp"
+    },
+    "venus": {
+      "rock": "/planets/venus/rock.webp"
+    },
+    "netuno": {
+      "rock": "/planets/netuno/rock.webp"
+    },
+    "saturno": {
+      "rock": "/planets/saturno/rock.webp"
+    },
+    "jupiter": {
+      "rock": "/planets/jupiter/rock.webp"
+    }
+  }
+}

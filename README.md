@@ -2,11 +2,11 @@
 
 Jogo de mineração incremental para navegador, em português. Você começa cavando com a mão, evolui até o tatuzão, monta uma equipe, enfrenta chefes que sobem do fundo e atravessa a Terra e outros planetas até o outro lado.
 
-Tudo fica em um único arquivo HTML, em JavaScript puro, sem biblioteca, servidor ou build. Os gráficos são desenhados em Canvas 2D e os sons são gerados na hora com Web Audio.
+É JavaScript puro, sem biblioteca nem build. Os gráficos são desenhados em Canvas 2D e os sons são gerados na hora com Web Audio.
 
 ## Jogar
 
-Abra o `index.html` no navegador.
+Baixe o repositório inteiro e abra o `index.html` no navegador. Assim as texturas ficam de fora; pelo link elas aparecem.
 
 Para jogar por um link, ative o GitHub Pages: **Settings > Pages > Deploy from a branch**, com a branch `main` e a pasta `/ (root)`.
 
@@ -32,13 +32,20 @@ Para jogar por um link, ative o GitHub Pages: **Settings > Pages > Deploy from a
 
 ## Progresso
 
-O jogo salva no navegador. Para trocar de aparelho ou de endereço, use **Coleção > Copiar meu save** e **Carregar código**.
+O jogo salva no navegador. Para trocar de aparelho ou de endereço, use **Ajustes > Save**.
 
-Ele também guarda sozinho até três cópias, com cerca de 10 minutos, 1 hora e 1 dia. Para voltar a uma delas, toque no ícone de som, ao lado das abas.
+Ele também guarda sozinho até três cópias, com cerca de 10 minutos, 1 hora e 1 dia. Para voltar a uma delas, abra **Ajustes > Save**.
 
 ## Desenvolvimento
 
-O `index.html` tem dois scripts: o primeiro guarda as regras e não toca na página; o segundo cuida da tela, do som e dos controles. Por isso as regras rodam fora do navegador:
+- `index.html`: só a estrutura da página
+- `jogo/regras.js` e `jogo/extras.js`: as regras, que não tocam na página
+- `jogo/tela.js`: desenho, som e controles
+- `jogo/painel.js`: menu, abas e ajustes
+- `jogo/estilo.css`: layout e temas
+- `assets/`: texturas, geradas por `ferramentas/texturas.js`
+
+As regras rodam fora do navegador:
 
 ```
 node ferramentas/testar.js

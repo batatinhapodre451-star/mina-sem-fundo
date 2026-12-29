@@ -1,8 +1,16 @@
 // Confere as regras sem abrir o navegador. Uso: node ferramentas/testar.js
 const fs=require('fs'),path=require('path'),assert=require('assert');
-const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const ler=f=>fs.readFileSync(path.join(__dirname,'..','jogo',f),'utf8');
+const src=ler('extras.js')+ler('regras.js');
 /* cada teste roda num jogo novo e isolado */
 const tests={
+'compra em lote: x100 soma cem níveis e respeita o teto'(){
+  const q=quote(UPS[0],100);assert.equal(q.n,100);const s=quote(UPS.find(u=>u.id==='sorte'),100);assert.equal(s.n,30);
+},
+'números: engenharia usa expoente múltiplo de 3 e completo mostra tudo'(){
+  S.opts.not='engenharia';assert.equal(fmt(1240000),'1,24E6');assert.equal(fmt(12400000),'12,40E6');
+  S.opts.not='completo';assert.equal(fmt(1240000),'1.240.000');
+},
 'rotas: duas, uma de cada tipo, estáveis e sem repetir a atual'(){
   for(let s=0;s<300;s++)for(const r of['',...Object.keys(RULES)]){
     S.seed=s;S.rule=r;const a=routes();
