@@ -16,8 +16,8 @@ Pedido do dono do projeto: fazer tudo o que está em `docs/roadmap.md`, com layo
 - Conferir em 360x740, 390x844, 844x390, 768x1024 e 1280x760.
 
 ## Etapas (cada uma testada e publicada antes da próxima)
-- [ ] 1. Temas por tokens, barra superior, dock/menu, gaveta e carregador de texturas
-- [ ] 2. Sensação de jogo, transições curtas, x100, segurar para confirmar, prévia de compra, cópia de sessão, relatório offline
+- [x] 1. Temas por tokens, barra superior, dock/menu, gaveta e carregador de texturas
+- [x] 2. Sensação de jogo, transições curtas, x100, segurar para confirmar, prévia de compra, cópia de sessão, relatório offline
 - [ ] 3. Calendário de eventos e cartão ao vivo
 - [ ] 4. Calamidade, extrair ou descer, refinador, ligas, coleta (OPM), museu, geodos, marcos de fundo
 - [ ] 5. Seis armas com marcos e maestria, habilidades 1 a 5, passivas, equipamentos com afixos
