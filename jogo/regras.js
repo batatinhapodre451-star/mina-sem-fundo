@@ -92,13 +92,16 @@ const POTS={
   ganancia:{name:'Poção de ganância',short:'Ganância',c:'#ffd23f',v:2,txt:'Minério vale 2x',ok:()=>true},
   sorte:{name:'Poção da sorte',short:'Sorte',c:'#6fdc6a',v:.12,txt:'Mais blocos raros aparecem',ok:()=>true},
   auto:{name:'Auto clique',short:'Auto clique',c:'#9fb4ff',v:1,txt:'Clica sozinho 8 vezes por segundo',ok:()=>false},
-  bomba:{name:'Bomba',short:'Bomba',c:'#c3c6d1',txt:'2 linhas de blocos ou 12% do chefe',ok:()=>true}};
+  bomba:{name:'Bomba',short:'Bomba',c:'#c3c6d1',txt:'2 linhas de blocos ou 12% do chefe',ok:()=>true},
+  /* só saem da alquimia */
+  po:{name:'Poção de pó',short:'Pó',c:'#c084fc',v:2,txt:'Pó Estelar em dobro na mina',ok:()=>false},
+  piedade:{name:'Poção de piedade',short:'Piedade',c:'#ff9ecb',v:2,txt:'Falhas na Forja enchem a piedade em dobro',ok:()=>false}};
 /* sóbrio: calcula sem poções nem habilidades ligadas */
 let sober=false;
 const active=id=>!sober&&S.buffs[id]>0;
 const buff=id=>active(id)?POTS[id].v:1;
 const skillOn=i=>!sober&&S.crew.some(m=>m.i===i&&m.act>0);
-const potTime=()=>(30+3*S.lv.alquimia)*(rule('gravidade')?.6:1);
+const potTime=()=>(30+3*S.lv.alquimia)*(rule('gravidade')?.6:1)*(skin('cronos')?1.4:1);
 /* febre: blocos e cliques enchem o anel; cheio, dá velocidade e minério em dobro */
 const FEVER_TIME=10;let feverRoom=0;
 const feverOn=()=>!sober&&S.fever.t>0?2:1;
@@ -132,7 +135,7 @@ function usePot(id){
 }
 const zero=()=>Array(COLS).fill(0);
 const noUps=()=>({forca:0,refino:0,sorte:0,treino:0,motor:0,critico:0,dinamite:0,caca:0,alquimia:0,coleta:0});
-const fresh=()=>({v:3,bal:10,money:0,gal:0,planet:0,dep:zero(),hp:zero(),pos:3,tool:0,crew:[],arrived:false,items:[],gear:[],nextId:1,bossN:0,queue:[],pots:{},buffs:{},
+const fresh=()=>({v:3,bal:12,money:0,gal:0,planet:0,dep:zero(),hp:zero(),pos:3,tool:0,crew:[],arrived:false,items:[],gear:[],nextId:1,bossN:0,queue:[],pots:{},buffs:{},
   gift:false,daily:{last:'',n:0},mis:null,free:0,ev:null,evWait:45,evId:1,oldHp:0,ph:0,pv:0,lv0:0,tm:1,pts:0,tal:{},rel:{},relNow:[],form:[],ach:[],mute:false,amb:true,fx:true,mode:'dano',tidy:false,rule:'',via:0,po:0,fever:{n:0,t:0},opts:{not:'padrao',sym:false,fps30:false,theme:'orbita',dens:'padrao',op:1,fs:1,part:1,shake:true,nums:true,side:'dir',open:true,report:true,tim:'classico',vol:{imp:1,ui:1,ev:1,amb:1}},seen:[],x:freshX(),run:{t:0,p:[],ok:true},rec:{},
   st:{blocks:0,bosses:0,rare:0,chests:0,pots:0,fuses:0,best:0},seed:Math.floor(Math.random()*1e6),lv:noUps(),t:Date.now()});
 let S=fresh();
@@ -205,7 +208,7 @@ function checkForm(c,r){
 /* o raro é decidido pela posição, então dá para ver chegando */
 function special(c,r){
   const k=S.planet*5000+r*COLS+c;
-  if(r<0||r>=P().len||formAt(c,r))return 0;
+  if(r<0||r>=P().len||formAt(c,r)||roomAt(c,r))return 0;
   if(S.ev&&S.ev.type==='cristal'&&r>=S.dep[c]&&rnd(k+.7,S.seed+S.ev.id)<.07)return 6;
   if(rnd(k+.5,S.seed)>=rare())return 0;
   let n=rnd(k+.25,S.seed+7)*weights();
@@ -325,7 +328,7 @@ function bonus(who,type){
   let v=0,n=0;
   for(const i of S.items)if(i.on===who&&i.type===type){v+=ENCH[type].v[i.r];n++}
   v*=SET[Math.min(3,n)];
-  if(who==='me')for(const g of S.gear)if(g.on&&GEAR[g.k].type===type)v+=GEAR[g.k].v[g.r]*gearMul();
+  if(who==='me')for(const g of S.gear)if(g.on&&GEAR[g.k].type===type)v+=GEAR[g.k].v[g.r]*gearMul()*upMul(g.k);
   return v;
 }
 const boost=(who,type)=>1+bonus(who,type);
@@ -359,16 +362,16 @@ function fuseAll(gear){let n=0,top=0;for(let r=0;r<TOP_R;r++)for(let it;it=fuse(
 
 /* ---------- forja ---------- */
 /* reciclar vale o mesmo que fundir (3 viram 1); escolher o resultado custa mais caro */
-const dustOf=it=>Math.pow(3,it.r)*(rule('gravidade')?1.4:1);
-const raiseCost=it=>4*Math.pow(3,it.r),rerollCost=it=>2*Math.pow(3,it.r);
+const dustOf=it=>Math.pow(3,it.r)*cutMul();
+const raiseCost=it=>4*Math.pow(3,it.r),rerollCost=it=>2*Math.pow(3,it.r)*(it.lk?2:1)*forgeCut();
 const loose=it=>it.k?!it.on:it.on===null;
 const findItem=id=>S.items.find(i=>i.id===id)||S.gear.find(i=>i.id===id);
 /* só recicla o que ninguém está usando */
 function recycle(ids){
   const go=ids.map(findItem).filter(i=>i&&loose(i));let v=0;
-  for(const it of go)v+=dustOf(it);
+  for(const it of go)v+=dustOf(it)*(skin('quantico')&&Math.random()<.25?2:1);
   S.items=S.items.filter(i=>!go.includes(i));S.gear=S.gear.filter(i=>!go.includes(i));
-  S.po+=v;return v;
+  S.po+=v;S.x.poT+=v;return v;
 }
 function pay(cost){if(S.po+1e-6<cost)return false;S.po=Math.max(0,S.po-cost);return true}
 function raise(id){
@@ -391,7 +394,7 @@ const cHits=m=>CREWHITS*boost(m.i,'pressa')*buff('agilidade')*permS()*(m.i===0&&
 /* a Dobra Temporal acelera a equipe só no laço do jogo, para não inflar as medidas */
 const cLoot=m=>CREW[m.i].loot*boost(m.i,'ganancia')*buff('ganancia')*permL()*rain()*feverOn()*xTemp();
 const critX=()=>(3+.5*T('fatal'))*xCritX();
-const critP=(who='me')=>Math.min(.9,.01*S.lv.critico+bonus(who,'precisao')+(rule('ressonancia')?.05:0)+(S.x.w==='sismica'?.05:0)+.01*lvPas('janela'));
+const critP=(who='me')=>Math.min(.9,.01*S.lv.critico+bonus(who,'precisao')+(rule('ressonancia')?.05:0)+(S.x.w==='sismica'?.05:0)+.01*lvPas('janela')+(who==='me'?affix('critico'):0));
 const avgCrit=(who='me')=>(1+critP(who)*(critX()-1))*(1+bonus(who,'eco'));
 const meAvg=()=>avgCrit()*(tool().heat?2:1);
 /* decompõe o dano por segundo: multiplicar as linhas de me dá mine */
@@ -520,7 +523,7 @@ const bossPlan=()=>rule('ninho')?[.08,.19,.3,.42,.55,.67,.8,.9].map((at,i)=>({at
 const bossName=k=>BOSSES[k]+(fem(P().name)?' da ':' de ')+P().name;
 /* dano por segundo da equipe num alvo só */
 const teamDps=()=>pDmg()*pHits()*meAvg()+S.crew.reduce((a,m)=>a+cDmg(m)*cHits(m)*avgCrit(m.i),0);
-const hunter=who=>(1+.15*S.lv.caca)*boost(who,'matador')*(1+.1*T('cacador'))*(1+.08*lvLiga(5));
+const hunter=who=>(1+.15*S.lv.caca)*boost(who,'matador')*(1+.1*T('cacador'))*(1+.08*lvLiga(5))*(1+affix('chefe'));
 /* a vida é medida quando o chefe aparece: melhorar depois deixa mais fácil */
 function spawnBosses(){
   let n=false;
@@ -553,7 +556,7 @@ const DAILY=[
   {txt:'Encantamento raro',go(){addItem(1)}},
   {txt:'3 bombas',go(){give('bomba',3)}},
   {txt:'4 auto cliques',go(){give('auto',4)}},
-  {txt:'Encantamento lendário',go(){addItem(3)}}];
+  {txt:'Encantamento lendário, 40 gemas, baú de pó e 1 Chave Cósmica',go(){addItem(3);gems(40);S.x.key++;const v=dustChest();S.po+=v;S.x.poT+=v}}];
 const canDaily=()=>dayKey()>S.daily.last;
 function claimDaily(){
   if(!canDaily())return null;
@@ -565,7 +568,7 @@ const MISSIONS=[
   {key:'bosses',goal:2,txt:'Derrotar 2 chefes',prize:'Encantamento raro',go(){addItem(1)}},
   {key:'pots',goal:5,txt:'Usar 5 itens da bolsa',prize:'2 bombas',go(){give('bomba',2)}}];
 const canMission=i=>today()[MISSIONS[i].key]>=MISSIONS[i].goal&&!today().got.includes(i);
-function claimMission(i){if(!canMission(i))return null;today().got.push(i);MISSIONS[i].go();return MISSIONS[i].prize}
+function claimMission(i){if(!canMission(i))return null;today().got.push(i);MISSIONS[i].go();gems(MIS_GEM);week().n++;return`${MISSIONS[i].prize} e ${MIS_GEM} gemas`}
 const FREE_EVERY=30*60e3;
 const freeLeft=()=>Math.min(FREE_EVERY,Math.max(0,S.free+FREE_EVERY-Date.now()))/1000;
 function openFree(){
@@ -606,7 +609,7 @@ function countBlock(sp){
     events.push({k:'say',t:`Prêmio do evento: ${EV_PRIZES[t]}`});
   }
 }
-const claimable=()=>(canDaily()?1:0)+(freeLeft()>0?0:1)+MISSIONS.filter((_,i)=>canMission(i)).length;
+const claimable=()=>(canDaily()?1:0)+(freeLeft()>0?0:1)+MISSIONS.filter((_,i)=>canMission(i)).length+(canWeek()?1:0);
 
 /* ---------- conquistas ---------- */
 const relicCount=()=>Object.keys(S.rel).length;
@@ -621,7 +624,7 @@ const ACHS=[
   ['Arqueólogo','Achar 7 relíquias diferentes',7,relicCount],['Museu completo','Achar as 21 relíquias',21,relicCount],
   ['Viajante','Terminar um sistema',1,()=>S.gal],['Senhor da galáxia','Terminar 3 sistemas',3,()=>S.gal]];
 const canAch=i=>!S.ach.includes(i)&&ACHS[i][3]()>=ACHS[i][2];
-function claimAch(i){if(!canAch(i))return null;S.ach.push(i);S.pts++;give('auto');return'1 ponto de talento e 1 auto clique'}
+function claimAch(i){if(!canAch(i))return null;S.ach.push(i);S.pts++;give('auto');gems(ACH_GEM);return`1 ponto de talento, 1 auto clique e ${ACH_GEM} gemas`}
 
 /* ---------- skins ---------- */
 const TIERS=[0,8,18,30,50,75];

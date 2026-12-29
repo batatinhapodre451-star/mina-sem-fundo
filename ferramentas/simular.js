@@ -2,7 +2,7 @@
 // Uso: node ferramentas/simular.js 2          (2 = número de sistemas)
 //      node ferramentas/simular.js 2 ninho 42 (força uma regra; 42 = sorteio)
 const fs=require('fs'),ler=f=>fs.readFileSync(require('path').join(__dirname,'..','jogo',f),'utf8');
-let src=ler('extras.js')+ler('regras.js');
+let src=ler('extras.js')+ler('sistemas.js')+ler('regras.js');
 const [,,systems='1',regra='',seeds='42,977,31337',patch='']=process.argv;
 for(const p of patch.split(';;').filter(Boolean)){const [a,b]=p.split('=>');if(!src.includes(a))throw a;src=src.replace(a,b)}
 const bot=`
@@ -13,7 +13,10 @@ const maxT=SYS*7200*4;let act=0,opm=[];NOW=()=>Date.UTC(2026,0,13)+t*1000;
 function look(){
  if(S.x.cala)answer(2);else if(S.x.cal>85&&Math.random()<.1)vent();
  sweep(20,1.1);while(S.x.geo>0)openGeode();
- for(let i=0;i<5;i++)useAb(i,false);usePet();
+ for(let i;(i=autoPick(false))>=0;)useAb(i,false);usePet();
+ for(const k of[...Object.keys(GEAR),'arma'])if(upN(k)<15&&upCost(k).money<S.money*.15)doUp(k);
+ while(S.x.salas.length)openRoom(Math.floor(Math.random()*3));
+ for(let j=S.x.exp.length-1;j>=0;j--)claimExp(j);for(const k in S.x.pets)if(!S.x.act.includes(k))sendExp(k,0);
  while(S.x.sp>0){let k=0;for(let i=0;i<5&&!k;i++)if(lvAb(i)<2)k=learnAb(i);for(const b of PASS)for(const p in b.n)if(!k)k=learnPas(p);if(!k)break}
  for(const k in S.x.pets)growPet(k);for(let p=0;p<7;p++)if(S.x.ore[p]>800)smelt(p);
  for(let i=0;i<6;i++)forgeLiga(i);for(const k in REFS)buyRef(k);for(const k in FEATS)claimFeat(k);
@@ -22,7 +25,7 @@ function look(){
 }
 while(t<maxT){t+=dt;
  if(hits()){acc+=dt;while(acc>=1/pHits()){acc-=1/pHits();playerHit();follow()}}
- for(const m of S.crew){m.acc=(m.acc||0)+dt;while(m.acc>=1/cHits(m)){m.acc-=1/cHits(m);crewHit(m);follow()}if(!(m.cd>0))useSkill(m,false)}
+ for(const m of S.crew){m.acc=(m.acc||0)+dt*duo(m);while(m.acc>=1/cHits(m)){m.acc-=1/cHits(m);crewHit(m);follow()}if(!(m.cd>0))useSkill(m,false)}
  c+=(S.tool===0?4:S.tool<3?2:.5)*dt;while(c>=1){c--;feverClick();playerHit();follow()}
  tickBuffs(dt);tickSkills(dt);tickFever(dt);tickX(dt,false);act+=dt;if(act>=5){act=0;look()}if(S.fever.t>0)hot+=dt;
  if(!S.arrived){spawnBosses();while(S.queue.length)bossReward()}
@@ -38,7 +41,7 @@ while(t<maxT){t+=dt;
   if(best&&best.c<=S.money-fund-hold){buy(best.u,1);gap=Math.max(gap,t-last);last=t}else break}
  prev=S.money;
  if(S.arrived){gap=Math.max(gap,t-last);out.push(P().name+' '+((t-t0)/60).toFixed(0)+'m/'+Math.round(gap)+'s');t0=t;gap=0;last=t;
-  if(!travel()){out.push('['+(t/60).toFixed(0)+'min melhor:'+S.items.concat(S.gear).filter(i=>i.on!==null&&i.on).map(i=>i.r).sort().reverse().slice(0,8).join('')+' reliq:'+relicCount()+' febre:'+Math.round(hot/t*100)+'%'+' '+tools.join(',')+']\\n   ');tools=[];if(S.gal+1>=SYS)break;ascend();if(REGRA){S.rule=REGRA;reset()}out.push(RULES[S.rule].name+':')}prev=S.money}
+  if(!travel()){out.push('['+(t/60).toFixed(0)+'min melhor:'+S.items.concat(S.gear).filter(i=>i.on!==null&&i.on).map(i=>i.r).sort().reverse().slice(0,8).join('')+' reliq:'+relicCount()+' forja:'+[...Object.keys(GEAR),'arma'].map(upN).join('')+' pó:'+fmt(S.po)+'/'+fmt(S.x.poT)+' gemas:'+S.x.gem+' febre:'+Math.round(hot/t*100)+'%'+' '+tools.join(',')+']\\n   ');tools=[];if(S.gal+1>=SYS)break;ascend();if(REGRA){S.rule=REGRA;reset()}out.push(RULES[S.rule].name+':')}prev=S.money}
 }
 if(!S.arrived)out.push('PAROU '+P().name+' '+percent()+'% em '+(t/60).toFixed(0));
 return out.join(' ');`;

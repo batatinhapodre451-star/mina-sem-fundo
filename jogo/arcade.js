@@ -143,7 +143,7 @@ const GAMES={
       for(const b of G.b)disc(g,b.x,b.y,skin('tnt')?8:4,armColor());if(!(G.safe>0&&Math.floor(G.t*12)%2))person(g,G.x,G.y,3.6,Math.sin(G.t*12)*.6);
       if(G.j){g.strokeStyle='#ffffff55';g.lineWidth=2;g.beginPath();g.arc(G.j.x,G.j.y,40,0,7);g.stroke();const n=Math.max(1,Math.hypot(G.j.dx,G.j.dy)/40);disc(g,G.j.x+G.j.dx/n,G.j.y+G.j.dy/n,16,'#ffffff44')}
     },
-    prize(m){const o=[];if(m===1&&G.lv){const e0=events.length,it=addGear(Math.min(4,1+G.lv));events.length=e0;o.push(title(it));S.x.selo++;o.push('1 Selo Cósmico')}if(G.lv)gainSkin('guardiao');S.x.best=Math.max(S.x.best||0,Math.round(G.dmg));o.push(nFich(Math.max(1,(4+G.lv*8)*m)));const n=Math.round(50+G.dmg);rollTnt(n);o.push(n+' tentativas do Boneco TNT');return o}},
+    prize(m){const o=[];if(m===1&&G.lv){const e0=events.length,it=addGear(Math.min(4,1+G.lv));events.length=e0;o.push(title(it));S.x.selo++;o.push('1 Selo Cósmico')}if(G.lv){gainSkin('guardiao');const g=titanGems();if(g)o.push(g+' gemas')}S.x.best=Math.max(S.x.best||0,Math.round(G.dmg));o.push(nFich(Math.max(1,(4+G.lv*8)*m)));const n=Math.round(50+G.dmg);rollTnt(n);o.push(n+' tentativas do Boneco TNT');return o}},
 
   /* escavação vertical com oxigênio */
   mergulho:{help:'Cave em qualquer direção e volte à superfície para guardar o que achou. Lá em cima, a recarga de ar custa 10 pontos. Se o oxigênio acabar no fundo, metade do que está na mochila se perde.',

@@ -10,7 +10,7 @@ const freshX=()=>({
   frag:0,selo:0,prest:0,shop:{},sel:{},af:0,runT:0,core:0,fast:0,doneP:zero(),tier:{},auto:{buy:true,geo:true,skill:true},autoT:0,
   ficha:0,key:1,qe:null,ct:null,tr:null,align:false,
   skin:'operario',skins:['operario'],tnt:0,mythic:false,throwN:0,fossil:0,title:'',
-  fx:{arma:'padrao',imp:'faiscas',pet:'nada'},arc:{},turbo:0});
+  fx:{arma:'padrao',imp:'faiscas',pet:'nada'},arc:{},turbo:0,...freshP()});
 let NOW=()=>Date.now();
 /* quem já jogava recebe o que teria ganho: pontos, pets, fragmentos e selos do caminho feito */
 function veteran(){
@@ -33,8 +33,10 @@ const QUICK=[
   {id:'veio',name:'Veio Dourado',c:'#f5c242',txt:'Minério vale 150% a mais e geodos aparecem em dobro'},
   {id:'mare',name:'Maré Gravitacional',c:'#c084fc',txt:'Gravidade pela metade: a coleta fica 2x mais rápida'}];
 function calendar(now=NOW(),ahead=6){
-  const i=Math.floor(now/QUICK_CYCLE),t0=i*QUICK_CYCLE,on=now<t0+QUICK_LEN,next=[];
+  const i=Math.floor(now/QUICK_CYCLE),t0=i*QUICK_CYCLE,on=now<t0+QUICK_LEN,next=[],q=S.x.qx;
   for(let k=1;k<=ahead;k++)next.push({...QUICK[(i+k)%3],at:(i+k)*QUICK_CYCLE,wait:(i+k)*QUICK_CYCLE-now});
+  /* sem evento na agenda, vale o que você chamou com gemas */
+  if(!on&&q&&now<q.t&&now>=q.t-QUICK_LEN)return{slot:'g'+q.t,on:{...QUICK[q.i],left:q.t-now},next};
   return{slot:i,on:on?{...QUICK[i%3],left:t0+QUICK_LEN-now}:null,next};
 }
 const quick=id=>{const c=calendar(NOW(),0).on;return!sober&&!!c&&c.id===id};
@@ -56,7 +58,7 @@ const ARCADE={
   mergulho:{name:'Mergulho de Oxigênio',when:'Durante o Alinhamento Orbital',open:n=>aligned(n)}};
 const arcOpen=(k,now=NOW())=>ARCADE[k].open(now)&&!(ARCADE[k].daily&&S.x.arc[k+'D']===utcDay(now));
 function fichas(n){
-  const x=S.x,m=monthKey();n=Math.round(n*(aligned()?2:1)*(Math.random()<.1*lvShop('agenda')?2:1));x.ficha+=n;
+  const x=S.x,m=monthKey();n=Math.round(n*(aligned()?2:1)*(skin('meteoros')?1.35:1)*(Math.random()<.1*lvShop('agenda')?2:1));x.ficha+=n;
   if(!x.tr||x.tr.m!==m)x.tr={m,p:0,got:0};x.tr.p+=n;return n;
 }
 /* trilha do mês: 20 marcos, um a cada 15 fichas ganhas */
@@ -75,6 +77,7 @@ const canContract=()=>{const c=contract();return!c.got&&CONTRACT.every((g,i)=>c.
 function claimContract(){if(!canContract())return null;contract().got=true;S.x.key++;fichas(20);const it=addGear(Math.max(1,rollR('boss')));return`${title(it)}, 1 Chave Cósmica e 20 fichas`}
 const QGOAL=30;
 function quickGoal(){const c=calendar(NOW(),0);if(!c.on)return null;if(!S.x.qe||S.x.qe.s!==c.slot)S.x.qe={s:c.slot,n:0,got:false};return S.x.qe}
+function quickPrize(){S.x.qe.got=true;addItem(2);fichas(15);const p=gainDust(10*(1+.5*S.gal));say(`Meta do evento: encantamento épico, 15 fichas e ${fmt(p)} de pó`)}
 const FAIR=[
   {name:'1 geodo',cost:15,go(){S.x.geo++}},{name:'10 de essência de pet',cost:20,go(){S.x.ess+=10}},{name:'100 tentativas do Boneco TNT',cost:20,go(){rollTnt(100)}},
   {name:'3 Fragmentos de Núcleo',cost:30,go(){S.x.frag+=3}},{name:'1 Chave Cósmica',cost:35,go(){S.x.key++}},{name:'Encantamento épico',cost:45,go(){addItem(2)}}];
@@ -83,7 +86,7 @@ function buyFair(i){const f=FAIR[i];if(S.x.ficha<f.cost)return false;S.x.ficha-=
 /* ---------- coleta: a equipe recolhe tantos blocos por minuto; o resto fica no chão ---------- */
 const PILE_MAX=40;
 const collect=()=>(120+25*S.crew.length+20*(S.lv.coleta||0))*(1+.1*lvPas('coleta'))*(1+affix('coleta'))*(1+.08*lvLiga(2))*petCol('sonda',.05)*
-  (S.x.w==='sonda'?wl()>=10?1.75:1.5:1)*(skin('operario')?1.02:1)*(skin('astronauta')?1.08:1)*(quick('mare')?2:1)*(S.x.cala&&S.x.cala.k>3?.5:1);
+  (S.x.w==='sonda'?wl()>=10?1.75:1.5:1)*(skin('operario')?1.02:1)*(skin('astronauta')?1.08:1)*(skin('aureo')?1.4:1)*(quick('mare')?2:1)*(S.x.cala&&S.x.cala.k>3?.5:1);
 function haul(m){
   const x=S.x;x.lote=Math.min(value(80),x.lote+m*.04);
   if(x.flow>=1&&!x.pile.n){x.flow--;S.money+=m;return}
@@ -206,11 +209,11 @@ const geoChance=()=>.004*(1+.15*lvPas('geodo'))*petCol('toupeira',.04)*(1+affix(
 const GEO=[
   {w:30,name:'Veio de moedas',go:()=>'$ '+fmt(cash(30))},{w:18,name:'Minério puro',go(){S.x.ore[S.planet]+=60;return'60 t de minério'}},
   {w:14,name:'Essência viva',go(){S.x.ess+=6;return'6 de essência de pet'}},{w:12,name:'Equipamento',go:()=>title(rollGear('boss'))},
-  {w:8,name:'Fragmentos',go(){S.x.frag+=2;return'2 Fragmentos de Núcleo'}},{w:6,name:'JACKPOT',big:true,go:()=>'$ '+fmt(cash(200))},
+  {w:8,name:'Fragmentos',go(){S.x.frag+=2;return'2 Fragmentos de Núcleo'}},{w:14,name:'Pó antigo',go:()=>`${fmt(gainDust(6+3*S.planet+4*S.gal))} de Pó Estelar`},{w:6,name:'JACKPOT',big:true,go:()=>'$ '+fmt(cash(200))},
   {w:12,name:'Imposto de gravidade',bad:true,go(){S.x.tax=15;return'Minério vale metade por 15 s'}}];
 function openGeode(){
   if(S.x.geo<1)return null;S.x.geo--;rollTnt(10);
-  let n=Math.random()*100,i=0;while(i<GEO.length-1&&(n-=GEO[i].w)>=0)i++;
+  let n=Math.random()*GEO.reduce((a,g)=>a+g.w,0),i=0;while(i<GEO.length-1&&(n-=GEO[i].w)>=0)i++;
   const g=GEO[i];return{name:g.name,txt:g.go(),big:!!g.big,bad:!!g.bad};
 }
 
@@ -237,7 +240,7 @@ const has=(id,l)=>S.x.w===id&&wlNow()>=l&&!skin('tnt');
 let beatT=0;
 function rhythm(now){const d=now-beatT;beatT=now;if(S.x.w!=='sismica')return;S.x.combo=d>300&&d<700?Math.min(10,S.x.combo+1):d<=300?S.x.combo:0}
 /* parte passageira do dano; sóbrio não conta */
-const armD=()=>sober||skin('tnt')?1:(S.x.w==='antimateria'&&S.planet>3?1.25:1)*(has('sonda',25)?1+.4*cap01(S.x.pile.n/PILE_MAX):1);
+const armD=()=>sober?1:(S.x.on.bencao>0?1.5:1)*(skin('tnt')?1:(S.x.w==='antimateria'&&S.planet>3?1.25:1)*(has('sonda',25)?1+.4*cap01(S.x.pile.n/PILE_MAX):1));
 const armH=()=>(S.x.w==='plasma'&&!skin('tnt')?1.25:1)*(!sober&&S.x.on.surto>0?1.3:1)*(!sober&&S.x.on.sobrecarga>0?2.5:1)*(!sober&&S.x.cala&&S.x.cala.k===3?.5:1);
 const clickMul=()=>1+(S.x.w==='sismica'?.05*S.x.combo:0)+.1*lvPas('combo')+affix('clique');
 /* efeitos depois de cada golpe seu numa coluna */
@@ -290,11 +293,11 @@ const PASS=[
 const PASS_MAX=5,lvPas=k=>S.x.pas[k]||0,lvAb=i=>S.x.ab[i]||0;
 function learnAb(i){if(S.x.sp<1||lvAb(i)>=5)return false;S.x.sp--;S.x.ab[i]=lvAb(i)+1;return true}
 function learnPas(k){if(S.x.sp<1||lvPas(k)>=PASS_MAX)return false;S.x.sp--;S.x.pas[k]=lvPas(k)+1;return true}
-const cdMul=()=>(1-.04*lvShop('recarga'))*(skin('ciborgue')?.9:1)*(1-Math.min(.3,affix('recarga')));
+const cdMul=()=>(1-.04*lvShop('recarga'))*(skin('vazio')?.8:1)*(skin('ciborgue')?.9:1)*(1-Math.min(.3,affix('recarga')));
 /* cada nível além do primeiro recarrega 8% mais rápido */
 function useAb(i,fight){
   const a=ABIL[i];if(!lvAb(i)||S.x.cd[i]>0||S.arrived&&!fight)return false;
-  S.x.cd[i]=a.cd*cdMul()*(1-.08*(lvAb(i)-1));if(a.act)S.x.on[a.id]=a.act;
+  S.x.cd[i]=a.cd*cdMul()*(1-.08*(lvAb(i)-1))*(lvShop('autoskill')&&Math.random()<.2?.25:1);if(a.act)S.x.on[a.id]=a.act;
   if(i===1){sweep(Infinity,1.3);cash(6)}
   if(i===2){S.x.calm=12;if(S.x.cala)answer(CAL_NEED)}
   if(i===3)S.x.on.chuvaC=S.pos;
@@ -323,10 +326,10 @@ function addPet(k){
   S.x.pets[k]=1;if(S.x.act.length<petSlots())S.x.act.push(k);events.push({k:'pet',id:k});return{k,dup:0};
 }
 function growPet(k){if(!petL(k)||petL(k)>=50||S.x.ess<petCost(k))return false;S.x.ess-=petCost(k);S.x.pets[k]++;return true}
-function togglePet(k){const a=S.x.act,i=a.indexOf(k);if(i>=0)a.splice(i,1);else if(petL(k)){if(a.length>=petSlots())a.pop();a.push(k)}}
+function togglePet(k){if(petAway(k))return;const a=S.x.act,i=a.indexOf(k);if(i>=0)a.splice(i,1);else if(petL(k)){if(a.length>=petSlots())a.pop();a.push(k)}}
 /* o primeiro da lista é o principal: é dele a habilidade Q */
-function leadPet(k){const a=S.x.act.filter(p=>p!==k);S.x.act=[k,...a].slice(0,petSlots())}
-const petDmg=k=>pDmg()*(.2+.02*petL(k))*petStage(k);
+function leadPet(k){if(petAway(k))return;const a=S.x.act.filter(p=>p!==k);S.x.act=[k,...a].slice(0,petSlots())}
+const petDmg=k=>pDmg()*(.2+.02*petL(k))*petStage(k)*(skin('vazio')?1.25:1);
 function usePet(){
   const k=S.x.act[0];if(!k||S.x.qcd>0||S.arrived)return null;
   S.x.qcd=90*cdMul()*(S.x.sel.gemeos?.5:1);
@@ -344,15 +347,17 @@ function usePet(){
 const AFIX={
   clique:{v:.12,txt:'de dano no clique'},geodo:{v:.12,txt:'de geodos'},reliquia:{v:.12,txt:'de relíquias'},calamidade:{v:.05,txt:'menos instabilidade'},
   gravidade:{v:.1,txt:'de dano em Netuno, Saturno e Júpiter'},coleta:{v:.12,txt:'de coleta'},refino:{v:.12,txt:'no refinador'},recarga:{v:.03,txt:'de recarga das habilidades'},
-  cristal:{v:.0004,txt:'de chance de fragmento por crítico'},heranca:{v:.08,txt:'de dano da equipe'},sinergia:{v:.03,txt:'de minério por pet na coleção'}};
-const AFIX_OF={capacete:['geodo','reliquia','clique'],armadura:['calamidade','gravidade','recarga'],luvas:['clique','heranca'],calca:['coleta','sinergia'],botas:['recarga','coleta'],
-  mochila:['coleta','refino'],modulo:['cristal','heranca','recarga'],amuleto:['sinergia','reliquia','gravidade']};
-/* comum não tem; do raro ao épico 1; do lendário em diante 2 */
-const rollAfix=it=>{const o=[...AFIX_OF[it.k]].sort(()=>Math.random()-.5);it.a=o.slice(0,it.r<1?0:it.r<3?1:2)};
+  cristal:{v:.0004,txt:'de chance de fragmento por crítico'},heranca:{v:.08,txt:'de dano da equipe'},sinergia:{v:.03,txt:'de minério por pet na coleção'},
+  po:{v:.08,txt:'de Pó Estelar'},critico:{v:.012,txt:'de chance de crítico'},chefe:{v:.12,txt:'de dano em chefes'}};
+const AFIX_OF={capacete:['geodo','reliquia','clique','critico'],armadura:['calamidade','gravidade','recarga','chefe'],luvas:['clique','heranca','critico','chefe'],calca:['coleta','sinergia','po','geodo'],botas:['recarga','coleta','calamidade','clique'],
+  mochila:['coleta','refino','po','sinergia'],modulo:['cristal','heranca','recarga','critico'],amuleto:['sinergia','reliquia','gravidade','po']};
+/* comum não tem; raro e épico têm 1; lendário e mítico 2; divino e cósmico 3. O trancado (lk) fica */
+const afixN=r=>r<1?0:r<3?1:r<5?2:3;
+const rollAfix=it=>{const keep=it.lk&&it.a&&it.a.includes(it.lk)?[it.lk]:[],o=AFIX_OF[it.k].filter(t=>!keep.includes(t)).sort(()=>Math.random()-.5);it.a=[...keep,...o].slice(0,afixN(it.r))};
 const afixV=(t,r)=>AFIX[t].v*(1+.6*r);
 const afixTxt=it=>(it.a||[]).map(t=>`+${pct(afixV(t,it.r))} ${AFIX[t].txt}`).join(', ');
 const gearMul=()=>(1+.01*lvShop('engaste'))*(skin('monarca')?1.25:1);
-function affix(t){let v=0;for(const g of S.gear)if(g.on&&g.a&&g.a.includes(t))v+=afixV(t,g.r);return v*gearMul()}
+function affix(t){let v=0;for(const g of S.gear)if(g.on&&g.a&&g.a.includes(t))v+=afixV(t,g.r)*upMul(g.k);return v*gearMul()}
 
 /* ---------- prestígio ---------- */
 const SHOP=[
@@ -363,7 +368,7 @@ const SHOP=[
   {name:'Automação',n:{
     autobuy:{name:'Compra automática',max:1,base:12,grow:1,txt:()=>'Compra sozinha as melhorias baratas'},
     autogeo:{name:'Geodos automáticos',max:1,base:8,grow:1,txt:()=>'Abre os geodos sozinho'},
-    autoskill:{name:'Habilidades automáticas',max:1,base:18,grow:1,txt:()=>'Usa habilidades prontas sozinho'},
+    autoskill:{name:'Gatilho duplo',max:1,base:18,grow:1,txt:()=>'20% de chance de a habilidade gastar só um quarto da recarga'},
     pet:{name:'Coleira extra',max:1,base:25,grow:1,txt:()=>'+1 pet ativo'}}},
   {name:'Fortuna',n:{
     epico:{name:'Dedo de ouro',max:5,base:5,grow:1.7,txt:l=>`+${10*l}% de chance de lendário para cima`},
@@ -386,7 +391,7 @@ const feverLen=()=>FEVER_TIME+(S.x.sel.febre?4:0);
 /* 4 pelo primeiro planeta terminado, e 3 a mais por planeta seguinte */
 function fragGain(){
   let n=0;for(let i=0;i<=S.planet;i++)n+=(4+3*i)*(i<S.planet?1:S.dep.reduce((a,b)=>a+b,0)/(COLS*P().len));
-  return Math.floor(n*(1+.3*S.gal)*(1+.1*tierOf('veterano'))*(1+.08*lvLiga(3))*(skin('espectro')?1.12:1));
+  return Math.floor(n*(1+.3*S.gal)*(1+.1*tierOf('veterano'))*(1+.08*lvLiga(3))*(skin('espectro')?1.12:1)*(skin('cronos')?1.2:1));
 }
 const canPrestige=()=>S.planet>0&&!S.arrived;
 function prestige(){
@@ -404,7 +409,7 @@ const FEATS={
 const tierOf=k=>S.x.tier[k]||0;
 const canFeat=k=>{const f=FEATS[k],t=tierOf(k);return t<f.g.length&&(f.low?f.v()<=f.g[t]:f.v()>=f.g[t])};
 const featName=(k,t)=>FEATS[k].g.length-1===t?t>3?TIER[4]:k==='corredor'||k==='mestre'?TIER[3]:TIER[4]:TIER[t];
-function claimFeat(k){if(!canFeat(k))return null;const t=tierOf(k);S.x.tier[k]=t+1;S.x.selo+=1+(t>2?1:0);checkSkins();return`${featName(k,t)} e ${1+(t>2?1:0)} ${t>2?'Selos Cósmicos':'Selo Cósmico'}`}
+function claimFeat(k){if(!canFeat(k))return null;const t=tierOf(k);S.x.tier[k]=t+1;S.x.selo+=1+(t>2?1:0);gems(FEAT_GEM[t]);checkSkins();return`${featName(k,t)}, ${1+(t>2?1:0)} ${t>2?'Selos Cósmicos':'Selo Cósmico'} e ${FEAT_GEM[t]} gemas`}
 
 /* ---------- trajes ---------- */
 const TNT_CHANCE=.00000001;
@@ -419,12 +424,20 @@ const SKIN={
   espectro:{name:'Espectro Orbital',r:3,feat:['corredor',4],txt:'+35% de dano crítico e +12% de fragmentos',c:['#b08aff','#8a5ae0','#5a3aa8']},
   monarca:{name:'Monarca do Abismo',r:3,feat:['colecionador',3],txt:'+25% no poder dos equipamentos e +15% de bônus dos pets',c:['#ffd23f','#2a2036','#4a3a10']},
   guardiao:{name:'Guardião Criogênico',r:3,how:'Vença o Titã no Arcade',txt:'+20% de relíquias e 30% menos instabilidade',c:['#d8f8ff','#9ae0f4','#5aa8c8']},
-  tnt:{name:'Boneco TNT',r:6,how:'0,000001% de chance a cada bloco quebrado',txt:'Troca a arma por dinamites que explodem em área',c:['#e0402a','#d8341e','#a8240e']}};
+  tnt:{name:'Boneco TNT',r:6,how:'0,000001% de chance a cada bloco quebrado',txt:'Troca a arma por dinamites que explodem em área',c:['#e0402a','#d8341e','#a8240e']},
+  /* exclusivos da loja de gemas: 3% de bônus de coleção em vez de 1% */
+  aureo:{name:'Titã de Ouro Estelar',r:5,gem:500,txt:'+60% de minério, +40% de coleta e +25% de pó',c:['#ffe27a','#d8a020','#7a5410']},
+  quantico:{name:'Alquimista Quântico',r:5,gem:600,txt:'+50% de pó, aprimorar e reforjar 25% mais baratos, chance 1,3x acima do +5, e 1 em 4 desmontes rende o dobro',c:['#9affd8','#2fae8a','#124a44']},
+  vazio:{name:'Arquiteto do Vazio',r:5,gem:750,txt:'+55% de dano crítico, +25% de dano dos pets, recarga 20% menor, e uma fissura recolhe tudo a cada 15 s',c:['#c9a0ff','#3a1a6a','#160a30']},
+  meteoros:{name:'Senhor dos Meteoros',r:5,gem:850,txt:'+45% de dano, +35% de fichas, e um meteoro cai a cada 30 s',c:['#ff9a5a','#8a2f1a','#3a1410']},
+  cronos:{name:'Rei Cronomante',r:5,gem:1000,txt:'+40% de velocidade, 1,3x de renda fora do jogo, +20% de fragmentos e poções 40% mais longas',c:['#fff0a0','#3a5ab0','#1a2a5a']}};
+const exclusives=()=>S.x.skins.filter(k=>SKIN[k].gem).length;
+const wardrobe=()=>1+.01*(S.x.skins.length-1-exclusives())+.03*exclusives();
 /* a arma guardada volta sozinha: o traje só deixa de usar */
 const skin=k=>S.x.skin===k,ownSkin=k=>S.x.skins.includes(k);
 const skinPrice=k=>SKIN[k].blocks?value(SKIN[k].blocks):0;
 function gainSkin(k){if(ownSkin(k))return false;S.x.skins.push(k);events.push({k:'skin',id:k});return true}
-function buySkin(k){const s=SKIN[k];if(ownSkin(k)||!s.blocks||S.planet<s.planet&&!S.gal||S.money<skinPrice(k))return false;S.money-=skinPrice(k);return gainSkin(k)}
+function buySkin(k){const s=SKIN[k];if(s.gem)return!ownSkin(k)&&payGem(s.gem)&&gainSkin(k);if(ownSkin(k)||!s.blocks||S.planet<s.planet&&!S.gal||S.money<skinPrice(k))return false;S.money-=skinPrice(k);return gainSkin(k)}
 function checkSkins(){for(const k in SKIN){const f=SKIN[k].feat;if(f&&tierOf(f[0])>=f[1])gainSkin(k)}}
 function wearSkin(k){if(!ownSkin(k))return false;S.x.skin=k;return true}
 /* n tentativas de uma vez: mesma chance de sortear uma por uma */
@@ -444,22 +457,24 @@ function tntBlast(c,k=1){
 
 /* ---------- ganchos chamados pelas regras do jogo ---------- */
 const heavy=()=>S.planet>3;
-const xD=()=>(1+.05*lvShop('dano'))*Math.pow(1.04,lvShop('ressonancia'))*(1+.01*wlNow())*(1+.06*lvLiga(1))*(1+.01*(S.x.skins.length-1))*
+const xD=()=>(1+.05*lvShop('dano'))*Math.pow(1.04,lvShop('ressonancia'))*(1+.01*wlNow())*armUp()*(1+.06*lvLiga(1))*wardrobe()*(skin('meteoros')?1.45:1)*
   (heavy()?petCol('baleia',.05)*(1+affix('gravidade'))*(skin('mergulhador')?1.3:1):1);
-const xL=()=>Math.pow(1.04,lvShop('ressonancia'))*(1+.06*lvLiga(0))*(1+.01*(S.x.skins.length-1))*(1+affix('sinergia')*Object.keys(S.x.pets).length)*
+const xL=()=>Math.pow(1.04,lvShop('ressonancia'))*(1+.06*lvLiga(0))*wardrobe()*(skin('aureo')?1.6:1)*(1+affix('sinergia')*Object.keys(S.x.pets).length)*
   petCol('cometa',.04)*(skin('cobre')?1.12:1)*(S.x.af===S.planet?1+.06*lvShop('afinidade'):1);
-const xS=()=>(1+.05*tierOf('corredor'))*(skin('ciborgue')?1.2:1);
+const xS=()=>(1+.05*tierOf('corredor'))*(skin('ciborgue')?1.2:1)*(skin('cronos')?1.4:1);
 /* só enquanto dura: evento, calamidade e imposto */
 const xTemp=()=>sober?1:(quick('veio')?2.5:1)*(S.x.cala?1.5:1)*(S.x.tax>0?.5:1)*(alignHere()?1.3:1);
-const xCritX=()=>petCol('escorpiao',.04)*(1+.15*tierOf('colecionador'))*(skin('espectro')?1.35:1);
+const xCritX=()=>petCol('escorpiao',.04)*(1+.15*tierOf('colecionador'))*(skin('espectro')?1.35:1)*(skin('vazio')?1.55:1);
 const xRare=()=>(!sober&&S.x.cala&&S.x.cala.k===2?2:1)*(skin('geologo')?1.1:1);
 const xRelic=()=>(1+crossed())*(1+.1*lvPas('reliquia'))*(1+.08*lvLiga(4))*(1+affix('reliquia'))*petCol('polvo',.03)*(has('sonda',50)?2:1)*(skin('guardiao')?1.2:1);
 function onBlock(c,r,sp,who){
   const x=S.x,t=sp?3:1;x.ore[S.planet]+=t;x.tot[S.planet]+=t;
   if(who==='me')gainXp(sp?3:1);
+  if(sp&&Math.random()<DUST_CHANCE)events.push({k:'po',c,row:r,v:gainDust(dustDrop())});
+  const q0=roomAt(c,r);if(q0&&x.salas.length<4){x.salas.push(q0.k);x.salaN++;events.push({k:'sala',c,row:r,i:q0.k})}
   if(Math.random()<geoChance()){x.geo++;events.push({k:'geo',c,row:r})}
   rollTnt(x.sel.polvora?2:1);contractStep(0);if(sp)contractStep(1);
-  const q=quickGoal();if(q){q.k=(q.k||0)+1;if(q.k%25===0)fichas(1);if(sp&&++q.n>=QGOAL&&!q.got){q.got=true;addItem(2);fichas(15);say('Meta do evento: encantamento épico e 15 fichas')}}
+  const q=quickGoal();if(q){q.k=(q.k||0)+1;if(q.k%25===0)fichas(1);if(sp&&++q.n>=QGOAL&&!q.got)quickPrize()}
   if(!S.planet&&!x.core&&r>=P().len/2){x.core=1;if(!x.fast||x.runT<x.fast)x.fast=x.runT}
 }
 function onBoss(k){
@@ -483,6 +498,7 @@ function tickX(dt,fight){
   S.money+=museumRate()*dt;for(const i in S.rel)x.ore[Math.floor(i/3)]+=S.rel[i]*dt/120;
   if(x.cala){x.cala.t-=dt;if(x.cala.k>3&&x.pile.n){const f=Math.pow(.93,dt);x.pile.v*=f}if(x.cala.t<=0)endCalamity(false)}
   const soon=lvPas('acordar')*3+3;for(const m of S.crew)if(m.out>0&&((m.out-=dt)<=0||lvPas('acordar')&&m.out<CAL_TIME-(20-soon)))wake(m);
+  tickSkin(dt);
   if(x.crack){x.crack.t-=dt;if(!done(x.crack.c))dig(x.crack.c,x.crack.d*dt,1,pLoot());if(x.crack.t<=0)x.crack=null}
   if(x.on.chuva>0){rainT+=dt;while(rainT>=1/6){rainT-=1/6;rainHit()}}
   if((x.petT+=dt)>=1){x.petT%=1;x.act.forEach((k,i)=>{const c=Math.max(0,Math.min(COLS-1,S.pos+(i%2?1:-1)*(1+(i>>1))));if(!done(c))dig(c,petDmg(k),1,pLoot())})}
