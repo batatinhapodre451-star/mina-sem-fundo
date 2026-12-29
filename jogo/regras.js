@@ -121,7 +121,9 @@ function tickBuffs(dt){for(const k in S.buffs)if((S.buffs[k]-=dt)<=0)delete S.bu
 function lines(n){
   for(;n>0;n--){events.push({k:'line',row:toolRow()});for(let c=0;c<COLS;c++)if(!done(c))breakBlock(c,pLoot(),'me')}
 }
-const bomb=()=>lines(2);
+/* o que a bomba abre não solta poção: senão uma puxa a outra e o planeta acaba sozinho */
+let bombing=false;
+const bomb=()=>{bombing=true;lines(2);bombing=false};
 function usePot(id){
   if(!(S.pots[id]>0))return false;
   S.pots[id]--;today().pots++;S.st.pots++;
@@ -222,7 +224,7 @@ const km=r=>Math.round(r/P().len*P().km).toLocaleString('pt-BR');
 /* da Lua em diante, o planeta é medido pela sua força na chegada:
    PACE = segundos por bloco da equipe toda, FEW = blocos para pagar a próxima Força,
    SLOWEST = máximo de segundos por bloco só com a sua ferramenta */
-const PACE=[0,17,44,14,24,20,24],FEW=[0,55,160,130,170,170,180],SLOWEST=[0,22,45,38,48,48,48];
+const PACE=[0,17,44,11,24,20,24],FEW=[0,55,160,130,170,170,180],SLOWEST=[0,22,45,30,48,48,48];
 /* parte do bônus permanente não entra na medida, então ele acelera de verdade */
 const EDGE=.3;
 /* cada sistema é um pouco mais longo que o anterior; já desconta o ganho da febre e das regras */
@@ -426,7 +428,7 @@ function breakBlock(c,loot,who='me'){
   S.dep[c]++;S.hp[c]=done(c)?0:maxHp(S.dep[c])*(S.x.acid>0?.7:1);
   onBlock(c,r,sp,who);
   if(sp===4){S.st.chests++;roll('bau');if(Math.random()<.5)rollGear('bau');addPot(c,r);if(Math.random()<.35)give('auto')}
-  else if(Math.random()<potChance(who))addPot(c,r);
+  else if(!bombing&&Math.random()<potChance(who))addPot(c,r);
   if(relicDue()||Math.random()<.004*(1+.1*T('colecionador'))*xRelic())findRelic(c,r);
   checkForm(c,r);
   if(sp>5){blastQ.push([c,r]);blasts(loot,who)}

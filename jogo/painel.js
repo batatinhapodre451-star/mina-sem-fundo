@@ -6,9 +6,9 @@ const GROUPS=[
   {name:'Arsenal',icon:'<path d="M4 20 14 10M9 5c5-3 10 0 11 1-1 1-1 6-1 9-2-4-6-8-10-10z"/>',tabs:{shop:'Melhorias',arm:'Armas',hab:'Habilidades',bag:'Encantos',hero:'Equipamentos',tal:'Talentos'}},
   {name:'Equipe',icon:'<path d="M5 13a7 7 0 0 1 14 0M3 13h18M12 6V4M8 13v2a4 4 0 0 0 8 0v-2"/>',tabs:{team:'Ajudantes',pet:'Pets'}},
   {name:'Meta',icon:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8"/>',tabs:{pre:'Prestígio',loj:'Loja',ref:'Refinaria',ach:'Conquistas',col:'Museu'}},
-  {name:'Eventos',icon:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 14l2 2 4-4"/>',tabs:{ev:'Hoje',cal:'Agenda'}},
+  {name:'Eventos',icon:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 14l2 2 4-4"/>',tabs:{ev:'Hoje',cal:'Agenda',arc:'Arcade'}},
   {name:'Oficina',icon:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',tabs:{ski:'Trajes',cfg:'Tela e som',sav:'Save'}}];
-const DRAW={arm:()=>drawArms(),hab:()=>drawAbils(),pet:()=>drawPets(),pre:()=>drawPrestige(),loj:()=>drawShop(),ref:()=>drawRefinery(),cal:()=>drawCalendar(),ski:()=>drawSkins(),bag:()=>drawBag(),ev:()=>drawEvents(),hero:()=>drawHero(),tal:()=>drawTalents(),col:()=>drawCollection(),ach:()=>drawAchs(),cfg:()=>drawConfig(),sav:()=>drawSave()};
+const DRAW={arm:()=>drawArms(),hab:()=>drawAbils(),pet:()=>drawPets(),pre:()=>drawPrestige(),loj:()=>drawShop(),ref:()=>drawRefinery(),cal:()=>drawCalendar(),arc:()=>drawArcade(),ski:()=>drawSkins(),bag:()=>drawBag(),ev:()=>drawEvents(),hero:()=>drawHero(),tal:()=>drawTalents(),col:()=>drawCollection(),ach:()=>drawAchs(),cfg:()=>drawConfig(),sav:()=>drawSave()};
 /* quantas coisas prontas há em cada aba: só salto de verdade, não qualquer compra barata */
 const BADGE={
   shop:()=>{const n=TOOLS[S.tool+1];return n&&S.planet>=(n.planet||0)&&S.money>=price(n)?1:0},
@@ -121,7 +121,7 @@ function modal(name,...nodes){
   const b=$('mcard').querySelector('button');if(b)b.focus({preventScroll:true});
 }
 function closeModal(){$('modal').hidden=true;$('mcard').replaceChildren();const f=onClose;onClose=null;if(f)f();ui()}
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden&&!$('mcard').dataset.lock)closeModal();else if(!$('unzen').hidden)zen(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!G){if(!$('modal').hidden&&!$('mcard').dataset.lock)closeModal();else if(!$('unzen').hidden)zen(false)}});
 const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b};
 function awayCard(){
   const a=away0;away0=null;const g=el('div','stats');g.style.textAlign='left';

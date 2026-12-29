@@ -36,6 +36,7 @@ Para jogar por um link, ative o GitHub Pages: **Settings > Pages > Deploy from a
 - 6 armas com nível próprio, 5 habilidades, passivas e 7 pets
 - Coleta por minuto, calamidades, geodos para raspar, elevador de risco, refinador, ligas e museu
 - Prestígio com duas moedas, loja, conquistas por nível, 11 trajes e o Boneco TNT (0,000001% de chance)
+- Arcade com 6 minijogos, abertos em horários próprios ou com uma Chave Cósmica
 - Relíquias, talentos, conquistas, missões diárias e um calendário que segue o relógio do mundo
 
 ## Progresso
@@ -51,6 +52,7 @@ Ele também guarda sozinho até três cópias, com cerca de 10 minutos, 1 hora e
 - `jogo/tela.js`: desenho, som e controles
 - `jogo/painel.js`: menu, abas e ajustes
 - `jogo/mundo.js`: tela das armas, pets, calamidades, trajes e agenda
+- `jogo/arcade.js`: os seis minijogos
 - `jogo/estilo.css`: layout e temas
 - `assets/`: texturas, geradas por `ferramentas/texturas.js`
 

@@ -1140,7 +1140,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(e.buttons)drag(Math.round((e.offsetX-W/2)/cell())+3);if(e.buttons&&S.x.pile.n>=1&&!F&&!held){const[a,b]=pileAt();if(near(e.offsetX,e.offsetY,a,b,cell()*.5))takePile(6)}});
 addEventListener('keyup',e=>{if(e.key===' ')release()});
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||!$('modal').hidden)return;
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||!$('modal').hidden||G)return;
   const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='a'){e.preventDefault();steer(-1)}
   else if(k==='arrowright'||k==='d'){e.preventDefault();steer(1)}
@@ -1183,7 +1183,7 @@ function step(dt){
   if(!F&&!S.arrived){tickEvent(dt);tickGold(dt)}
   if(F){stepFight(dt);return}
   if(spawnBosses()){
-    if(!document.hidden&&!S.arrived&&S.queue.length===1&&performance.now()>5000){startFight()}
+    if(!document.hidden&&!S.arrived&&S.queue.length===1&&performance.now()>5000&&!G){startFight()}
     else toast('Um chefe apareceu!');
   }
   drain();
@@ -1209,8 +1209,8 @@ function start(data){
     const dt=Math.max(0,(now-last)/1000);last=now;
     if(dt>30){away()}else if(!trip)step(Math.min(dt,1));
     S.t=Date.now();
-    if(trip)drawTrip(Math.min(dt,.05));else if(freeze>0)freeze-=dt;else draw(Math.min(dt,.05));
-    if(!trip&&refined){const r=refined;refined=null;if(S.opts.ref!==false&&$('modal').hidden)refineCard(r);else toast(`Refinador: ${r.bars} ${r.bars===1?'barra':'barras'}`,2500)}
+    if(G)arcadeFrame(Math.min(dt,.05));else if(trip)drawTrip(Math.min(dt,.05));else if(freeze>0)freeze-=dt;else draw(Math.min(dt,.05));
+    if(!trip&&!G&&refined){const r=refined;refined=null;if(S.opts.ref!==false&&$('modal').hidden)refineCard(r);else toast(`Refinador: ${r.bars} ${r.bars===1?'barra':'barras'}`,2500)}
     if((ambT+=dt)>.5){ambT=0;ambient()}
     if((uiT+=dt)>.12){uiT=0;ui()}
     if((saveT+=dt)>5){saveT=0;save()}

@@ -7,7 +7,7 @@
 <title>Mina sem fundo</title>
 <meta name="description" content="Jogo de mineração incremental em português. Cave com a mão, evolua até o tatuzão, monte uma equipe, enfrente chefes e atravesse a Terra e outros planetas.">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jogo/estilo.css?v=22">
+<link rel="stylesheet" href="jogo/estilo.css?v=23">
 </head>
 <body>
 <div class="game" id="game">
@@ -78,14 +78,21 @@
       <div class="bag" id="names"></div>
     </div>
   </aside>
+  <section class="arcade" id="arcade" hidden aria-label="Arcade">
+    <header><b id="aname"></b><span id="ahud" role="status"></span><button type="button" class="close" id="aquit" aria-label="Encerrar a partida">✕</button></header>
+    <canvas id="acanvas" tabindex="0" aria-label="Minijogo"></canvas>
+    <div class="apads" id="apads"></div>
+    <div class="acard" id="acard" hidden></div>
+  </section>
   <div class="modal" id="modal" hidden><div class="card" id="mcard" role="dialog" aria-modal="true" aria-labelledby="mtitle"></div></div>
 </div>
-<script src="jogo/extras.js?v=22"></script>
-<script src="jogo/regras.js?v=22"></script>
-<script src="jogo/texturas.js?v=22"></script>
-<script src="jogo/tela.js?v=22"></script>
-<script src="jogo/painel.js?v=22"></script>
-<script src="jogo/mundo.js?v=22"></script>
+<script src="jogo/extras.js?v=23"></script>
+<script src="jogo/regras.js?v=23"></script>
+<script src="jogo/texturas.js?v=23"></script>
+<script src="jogo/tela.js?v=23"></script>
+<script src="jogo/painel.js?v=23"></script>
+<script src="jogo/mundo.js?v=23"></script>
+<script src="jogo/arcade.js?v=23"></script>
 <script>window.claude?.hot?.snapshot(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null)</script>
 </body>
 </html>
