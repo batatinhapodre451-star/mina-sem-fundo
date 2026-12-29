@@ -109,7 +109,7 @@ const CALA=[
   {name:'Pico de pressão',txt:'O minério no chão é esmagado. Recolha rápido',act:'Recolher'},
   {name:'Pulso dos anéis',txt:'O minério no chão é esmagado. Recolha rápido',act:'Recolher'},
   {name:'Esmagamento',txt:'O minério no chão é esmagado. Recolha rápido',act:'Recolher'}];
-const CAL_TIME=25,CAL_NEED=4;let calRoom=0,ventT=0;
+const CAL_TIME=25,CAL_NEED=4;let calRoom=0;
 function shakeUp(v=.1){
   const x=S.x;if(x.cala||x.calm>0||calRoom<=0)return;calRoom-=v;
   x.cal+=v*(x.w==='plasma'?1.4:1)*(skin('tnt')?1.4:1)*(skin('termico')?.75:1)*(skin('guardiao')?.7:1)*(1-Math.min(.6,affix('calamidade')))*(x.on.sobrecarga>0?2:1);

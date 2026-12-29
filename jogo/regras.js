@@ -517,10 +517,9 @@ function useSkill(m,fight){
 }
 
 /* ---------- chefes ---------- */
-const BOSS_AT=[.08,.3,.55,.8],BOSS_TIME=30,BOSSES=['Verme','Besouro','Morcego','Golem'];
+const BOSS_AT=[.08,.3,.55,.8],BOSS_TIME=30;
 /* no ninho, cada chefe vem duas vezes */
 const bossPlan=()=>rule('ninho')?[.08,.19,.3,.42,.55,.67,.8,.9].map((at,i)=>({at,k:i>>1})):BOSS_AT.map((at,k)=>({at,k}));
-const bossName=k=>BOSSES[k]+(fem(P().name)?' da ':' de ')+P().name;
 /* dano por segundo da equipe num alvo só */
 const teamDps=()=>pDmg()*pHits()*meAvg()+S.crew.reduce((a,m)=>a+cDmg(m)*cHits(m)*avgCrit(m.i),0);
 const hunter=who=>(1+.15*S.lv.caca)*boost(who,'matador')*(1+.1*T('cacador'))*(1+.08*lvLiga(5))*(1+affix('chefe'));

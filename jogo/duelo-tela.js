@@ -1,6 +1,6 @@
 /* ---------- duelo com o chefe: arena, chefes e sinais ---------- */
 const bossCv=document.createElement('canvas'),bg2=bossCv.getContext('2d'),denCv=document.createElement('canvas');
-let denKey='',dfx=[],shots=[],calls=[],heroX=0,lunge=0,recoil=0,bossFlash=0,redT=0,ghostT=0,tut=null,endCardT=0,roarT=0,wingT=0;
+let denKey='',dfx=[],shots=[],calls=[],heroX=0,lunge=0,recoil=0,bossFlash=0,redT=0,ghostT=0,tut=null,endCardT=0,roarT=0;
 const HEX=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const mix=(a,b,k)=>{const x=HEX(a),y=HEX(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const BOSSCOL=['#c8587c','#3f9a62','#7a5ac8','#8f8274'];
@@ -16,6 +16,8 @@ const say2=(t,c='#fff',big=false)=>{calls.push({t,c,big,life:big?1.5:1});if(call
 /* ---------- começo e fim ---------- */
 function startFight(){
   const b=S.queue[0];if(!b||F||trip||G)return;
+  /* no celular a gaveta fecha: o duelo precisa da tela inteira */
+  if(S.opts.open&&narrow())panelOpen(false);closePop();
   F=newDuel(b);dfx=[];shots=[];calls=[];balls=[];tut=null;heroX=arenaBox().x(2);lunge=recoil=bossFlash=redT=0;held=null;
   S.crew.forEach(m=>{m.acc=0;m.stun=0});sfx('roar');$('fim').hidden=true;if(!calm)shake=10;ui();cv.focus({preventScroll:true});
 }
@@ -26,7 +28,7 @@ function endFight(win){
 }
 function closeFight(){
   const f=F,g=f.prize;F=null;acc=0;
-  if(!g){toast(`${LAIR[f.k].name} recuou ferido. Ele volta com ${Math.round(S.queue[0].hp/S.queue[0].max*100)}% da vida`,5000);ui();return}
+  if(!g){const v=Math.round(S.queue[0].hp/S.queue[0].max*100);toast(v>99?`${LAIR[f.k].name} foi embora inteiro. Fique mais forte e tente de novo`:`${LAIR[f.k].name} recuou ferido. Ele volta com ${v}% da vida`,5000);ui();return}
   const L=$('fim'),r=el('b','nota',g.rank);r.style.color=RANK[g.rank].c;
   const loot=[`$ ${fmt(g.money)}`,title(g.item),g.gear&&title(g.gear),g.relic!==undefined&&'Relíquia: '+RELICS[g.relic],g.dust&&`${fmt(g.dust)} de pó`,g.gem&&'1 gema','1 ponto de talento'].filter(Boolean);
   const how=f.good?[`${f.good} ${f.good===1?'resposta certa':'respostas certas'}`,f.hits?`${f.hits} ${f.hits===1?'golpe levado':'golpes levados'}`:'nenhum golpe levado'].join(', '):'A equipe lutou sozinha. Jogando, a nota e o prêmio sobem';
@@ -34,12 +36,10 @@ function closeFight(){
   L.hidden=false;clearTimeout(endCardT);endCardT=setTimeout(()=>L.hidden=true,6500);ui();
 }
 /* golpes que vêm de fora do duelo: bomba, habilidade e ajudante */
-function hurtBoss(who,d,cr){return duelHurt(who,d,cr)}
 function heavyHit(d,c){if(!F||F.phase!=='fight')return;wound(F,d);bossFlash=1;recoil=1;punch(30,8);const a=arenaBox();balls.push({x:a.bx,y:a.by-a.R*.3,t0:0,t:fmt(d),big:true,c:c||'#ffd23f'})}
-function clearDanger(){if(!F)return;F.haz=[];F.shout=null;F.q=[];F.next=Math.max(F.next,2.5)}
 
 /* ---------- toque ---------- */
-const crewSpot=i=>{const a=arenaBox(),side=i%2?1:-1,n=i>>1;return{x:W/2+side*(W/2-Math.min(26,W*.06)-n%2*Math.min(38,W*.09)),y:a.fy-H*.1-n*H*.075}};
+const crewSpot=i=>{const a=arenaBox(),side=i%2?1:-1,n=i>>1;return{x:W/2+side*(Math.min(W/2,a.lw*3.7)-Math.min(30,W*.075)-n%2*Math.min(46,W*.09)),y:a.fy-H*.1-n*H*.075}};
 const rockAt=r=>{const a=arenaBox(),k=1-r.t/r.T;return[a.bx+(a.x(r.l)-a.bx)*Math.min(1,k*1.5),a.by-a.R*.9+(a.fy-a.R*.25-a.by+a.R*.9)*k*k]};
 function tapDuel(x,y){
   if(F.phase==='rise'){if(F.t>.5)F.t=9;return}if(F.phase!=='fight')return;
@@ -72,7 +72,7 @@ function stepFight(dt){
   else if(F.phase==='fight'&&!document.hidden)for(const k in TUTOR)if(!S.x.tut[k]&&TUTOR[k][0]()){S.x.tut[k]=1;tut={k,t:0,man:F.man};break}
   if(F.phase==='fight'&&F.time<10&&Math.ceil(F.time*2)!==F.beat){F.beat=Math.ceil(F.time*2);if(F.beat%2===0||F.time<5)sfx('beat')}
   duelTick(dt);
-  const a=arenaBox(),hx=a.x(F.lane);
+  const a=arenaBox();
   for(const e of F.ev){
     if(e.k==='dano'){
       const me=e.who==='me',i=me?-1:S.crew.findIndex(m=>m.i===e.who),q=me?{x:heroX,y:a.fy-a.R*.5}:crewSpot(i);sfx(e.cr?'crit':me?'w_'+S.x.w:'hit');
@@ -263,9 +263,9 @@ function drawDuel(dt){
   /* sinais no chão */
   for(const h of f.haz){const k=1-h.t/h.T;if(k<0)continue;lane(a,h.l,k,h.track&&h.t>h.T*.45?'#ff9a3d':'#ff2f4f',.9)}
   /* equipe nas laterais */
-  S.crew.forEach((m,i)=>{const q=crewSpot(i),s=Math.min(58,H*.075);cx.fillStyle='#0a080f';cx.beginPath();cx.ellipse(q.x,q.y+2,s*.5,s*.13,0,0,7);cx.fill();miner(q.x,q.y,s,CREW[m.i],i,m)});
+  S.crew.forEach((m,i)=>{const q=crewSpot(i),s=Math.min(66,H*.078);cx.fillStyle='#0a080f';cx.beginPath();cx.ellipse(q.x,q.y+2,s*.5,s*.13,0,0,7);cx.fill();miner(q.x,q.y,s,CREW[m.i],i,m)});
   /* você */
-  const u=Math.min(11,Math.max(6,H*.0115)),lean=Math.max(-1,Math.min(1,(a.x(f.lane)-heroX)/30));
+  const u=Math.min(13,Math.max(6,H*.0135)),lean=Math.max(-1,Math.min(1,(a.x(f.lane)-heroX)/30));
   cx.fillStyle='#0008';cx.beginPath();cx.ellipse(heroX,a.fy+u*.4,u*3,u*.8,0,0,7);cx.fill();
   if(ghostT>0){cx.globalAlpha=ghostT*1.4;person(cx,heroX-lean*u*3,a.fy,u,0);cx.globalAlpha=1}
   cx.save();cx.translate(heroX,a.fy);if(f.ko>0)cx.rotate(1.45);else cx.rotate(lean*.3);if(f.inv>0&&!calm&&Math.floor(t*14)%2)cx.globalAlpha=.45;person(cx,0,f.phase==='die'&&!calm?-Math.abs(Math.sin(t*7))*u*2:0,u,calm?0:swing*3+Math.sin(t*9));cx.restore();cx.globalAlpha=1;
@@ -301,6 +301,7 @@ function drawDuelHud(dt,a){
   cx.fillStyle='#000b';for(const k of[1/3,2/3])cx.fillRect(x+w*k-1.5,y,3,13);
   bar(y+17,6,f.broken>0?f.broken/BROKEN:f.brk/100,'#ffd23f','#000a');
   if(!small||f.combo>1){cx.textAlign='left';cx.font='600 11px Inter,sans-serif';cx.fillStyle='#ffd23f';cx.strokeStyle='#0009';cx.lineWidth=3;const s=f.combo>1?`Combo ${f.combo}: +${5*Math.min(10,f.combo)}% de dano`:f.broken>0?'Postura quebrada: dano em dobro':'Postura';cx.strokeText(s,x,y+37);cx.fillText(s,x,y+37)}
-  calls.forEach((c,i)=>{c.life-=dt;const n=calls.length-1-i,fs=c.big?Math.min(38,W*.085):Math.min(22,W*.052);label(c.t,W/2,a.fy-H*.2-n*28-(1-Math.min(1,c.life))*14,`700 ${fs}px Chakra Petch,sans-serif`,c.c,Math.max(0,Math.min(1,c.life*2)))});calls=calls.filter(c=>c.life>0);
-  if(tut){const s=TUTOR[tut.k][1];cx.font='700 16px Inter,sans-serif';const v=Math.min(W-24,cx.measureText(s).width+36);cx.fillStyle='#ffd23f';cx.beginPath();cx.roundRect(W/2-v/2,a.fy-H*.32,v,42,21);cx.fill();cx.fillStyle='#1a1206';cx.textAlign='center';cx.fillText(s,W/2,a.fy-H*.32+27,v-20)}
+  calls.forEach((c,i)=>{c.life-=dt;const n=calls.length-1-i;let fs=c.big?Math.min(38,W*.085):Math.min(22,W*.052);cx.font=`700 ${fs}px Chakra Petch,sans-serif`;fs*=Math.min(1,(W-40)/cx.measureText(c.t).width);label(c.t,W/2,a.fy-H*.2-n*28-(1-Math.min(1,c.life))*14,`700 ${fs}px Chakra Petch,sans-serif`,c.c,Math.max(0,Math.min(1,c.life*2)))});calls=calls.filter(c=>c.life>0);
+  if(tut&&f.phase==='fight'){const s=TUTOR[tut.k][1];cx.font='700 16px Inter,sans-serif';const v=Math.min(W-24,cx.measureText(s).width+36);cx.fillStyle='#ffd23f';cx.beginPath();cx.roundRect(W/2-v/2,a.fy-H*.32,v,42,21);cx.fill();cx.fillStyle='#1a1206';cx.textAlign='center';cx.fillText(s,W/2,a.fy-H*.32+27,v-20)}
 }
+$('fim').addEventListener('click',()=>{$('fim').hidden=true});

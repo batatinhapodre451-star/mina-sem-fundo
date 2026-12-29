@@ -3,7 +3,7 @@
 let G=null;
 const nFich=v=>{const n=fichas(v);return`${n} ${n===1?'ficha':'fichas'}`},lives=n=>n>0?'♥'.repeat(n):'Sem vidas';
 const PCOL=['#8fbf5a','#cfd2de','#e0683a','#ffb04a','#5aa0ff','#e0c080','#d08060'],CI=['T','L','M','V','N','S','J'];
-const rand=(a,b)=>a+Math.random()*(b-a),txt=(g,t,x,y,s=15,c='#eef2ff',al='center')=>{g.font=`700 ${s}px Barlow Semi Condensed,Arial Narrow,sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)};
+const rand=(a,b)=>a+Math.random()*(b-a),txt=(g,t,x,y,s=15,c='#eef2ff',al='center')=>{g.font=`700 ${s}px Inter,Arial Narrow,sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)};
 const disc=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
 const boomFx=(x,y,c,n=10)=>{if(calm)n=3;for(let i=0;i<n*S.opts.part&&G.fx.length<120;i++)G.fx.push({x,y,vx:rand(-160,160),vy:rand(-180,80),t:.6,c})};
 
