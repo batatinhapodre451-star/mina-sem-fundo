@@ -8,12 +8,23 @@ for(const p of patch.split(';;').filter(Boolean)){const [a,b]=p.split('=>');if(!
 const bot=`
 let seed=SD;Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647;S.seed=123;reset();
 let t=0,t0=0,acc=0,c=0,fund=0,prev=0,last=0,gap=0,hot=0,out=[],tools=[];const dt=.25;
-const maxT=SYS*7200*4;
+const maxT=SYS*7200*4;let act=0,opm=[];NOW=()=>Date.UTC(2026,0,13)+t*1000;
+/* jogador comum: a cada 5 s olha a tela e usa o que estiver pronto */
+function look(){
+ if(S.x.cala)answer(2);else if(S.x.cal>85&&Math.random()<.1)vent();
+ sweep(20,1.1);while(S.x.geo>0)openGeode();
+ for(let i=0;i<5;i++)useAb(i,false);usePet();
+ while(S.x.sp>0){let k=0;for(let i=0;i<5&&!k;i++)if(lvAb(i)<2)k=learnAb(i);for(const b of PASS)for(const p in b.n)if(!k)k=learnPas(p);if(!k)break}
+ for(const k in S.x.pets)growPet(k);for(let p=0;p<7;p++)if(S.x.ore[p]>800)smelt(p);
+ for(let i=0;i<6;i++)forgeLiga(i);for(const k in REFS)buyRef(k);for(const k in FEATS)claimFeat(k);
+ for(const b of SHOP)for(const k in b.n)buyShop(k);
+ if(canDive()&&S.x.lote>=value(60)){dive();for(let i=0;i<2;i++)descend();cashOut()}
+}
 while(t<maxT){t+=dt;
  if(hits()){acc+=dt;while(acc>=1/pHits()){acc-=1/pHits();playerHit();follow()}}
  for(const m of S.crew){m.acc=(m.acc||0)+dt;while(m.acc>=1/cHits(m)){m.acc-=1/cHits(m);crewHit(m);follow()}if(!(m.cd>0))useSkill(m,false)}
  c+=(S.tool===0?4:S.tool<3?2:.5)*dt;while(c>=1){c--;feverClick();playerHit();follow()}
- tickBuffs(dt);tickSkills(dt);tickFever(dt);if(S.fever.t>0)hot+=dt;
+ tickBuffs(dt);tickSkills(dt);tickFever(dt);tickX(dt,false);act+=dt;if(act>=5){act=0;look()}if(S.fever.t>0)hot+=dt;
  if(!S.arrived){spawnBosses();while(S.queue.length)bossReward()}
  for(const id in S.pots)while(usePot(id))if(id==='bomba'&&!S.arrived)bomb();
  if(events.some(e=>e.k==='item')){fuseAll();fuseAll(true);equipBest();wearBest()}events=[];

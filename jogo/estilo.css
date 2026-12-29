@@ -230,9 +230,9 @@ textarea{width:100%;height:64px;background:#0006;color:var(--text-primary);borde
   .hotbar{gap:4px}.hotbar button{width:min(48px,calc((100vw - 52px)/7));height:46px}
   .base{padding:0 10px 6px;gap:5px}
   /* com o painel aberto a mina fica menor: sai o que não é urgente */
-  .game:not(.fechado) .planet,.game:not(.fechado) .move{display:none}
+  .game:not(.fechado) .planet,.game:not(.fechado) .move,.game:not(.fechado) .skills,.game:not(.fechado) .hotbar{display:none}
   .game:not(.fechado) .pouch{top:58px;right:12px;width:46px;height:46px}
-  .game:not(.fechado) .boss{bottom:142px;padding:8px 14px}
+  .game:not(.fechado) .boss{bottom:46px;padding:8px 14px}
   .game:not(.fechado) .potions{top:8px;right:64px;max-height:calc(100% - 16px);width:calc(100% - 76px)}
 }
 @keyframes sobe{from{transform:translateY(24px);opacity:0}}
@@ -252,3 +252,27 @@ textarea{width:100%;height:64px;background:#0006;color:var(--text-primary);borde
   .potions{top:8px;right:64px;max-height:calc(100% - 16px)}
   .arrive{padding:6px}.card{padding:10px 12px}.card p{margin-bottom:6px;line-height:1.15}
 }
+
+/* ---------- mundo vivo ---------- */
+.side{flex-flow:row wrap;max-width:min(300px,58%);gap:5px}
+.tick{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 11px 0 8px;border-radius:19px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent-primary) 34%,transparent) var(--k,0%),transparent var(--k,0%)) var(--surface);background-color:var(--surface);border:1px solid var(--border-subtle);font-weight:700;font-variant-numeric:tabular-nums}
+.tick svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tick.warn{border-color:var(--accent-danger);color:var(--accent-danger)}
+#cGeo{color:var(--accent-prestige)}
+.hotbar .hurry{animation:pop .5s infinite}
+.zen .side{display:none!important}
+.buffs{top:auto;bottom:calc(100% - 46px)}
+.scratchbox{position:relative;width:240px;height:240px;margin:0 auto 10px;border-radius:14px;overflow:hidden;background:var(--bg-deep)}
+.scratch{position:absolute;inset:0;touch-action:none;transition:opacity .25s;cursor:grab}
+.scratchwin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.scratchwin b{font:400 18px var(--disp);color:var(--accent-primary)}
+.scratchwin.big1{background:radial-gradient(#f5c24255,transparent)}.scratchwin.bad b{color:var(--accent-danger)}
+.lift{margin-bottom:10px}.lift b{display:block;font:400 21px var(--disp);color:var(--accent-primary)}.lift .evbar{margin-top:8px;height:14px}
+.plinko{width:min(300px,100%);aspect-ratio:300/330;height:auto;display:block;margin:0 auto 10px;background:var(--bg-deep);border-radius:12px}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skin{border:1px solid var(--border-subtle);border-radius:10px;background:var(--surface-elevated);padding:8px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.skin.use{border-color:var(--accent-primary)}.skin.no .skinpic{filter:grayscale(.7) brightness(.6)}
+.skin small{color:var(--text-muted);line-height:1.2;font-size:14px;flex:1}.skin b{line-height:1.1}
+.skinpic{width:88px;height:110px;margin:0 auto}.card .skinpic{width:132px;height:165px}
+@media (orientation:portrait) and (max-width:900px){.buffs{top:104px;bottom:auto}.game:not(.fechado) .buffs{display:none}.side{left:10px;top:8px}}
+@media (orientation:landscape) and (max-height:500px){.side{max-width:46%}.tick{min-height:34px}.buffs{display:none}}

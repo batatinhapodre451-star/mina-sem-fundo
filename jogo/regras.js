@@ -83,7 +83,8 @@ const UPS=[
   {id:'critico',name:'Golpe crítico',base:120,grow:1.45,max:30,tool:0,desc:l=>`${l}% de chance de dano ${fmt1(critX())}x`},
   {id:'dinamite',name:'Dinamite',base:500,grow:1.5,max:20,tool:1,desc:l=>`${l}% de chance de explodir as colunas vizinhas`},
   {id:'caca',name:'Caça-chefe',base:400,grow:1.5,max:30,tool:1,desc:l=>`+${15*l}% de dano em chefes`},
-  {id:'alquimia',name:'Alquimia',base:300,grow:1.5,max:20,tool:1,desc:l=>`Poções duram ${potTime()} s e caem ${10*l}% mais`}];
+  {id:'alquimia',name:'Alquimia',base:300,grow:1.5,max:20,tool:1,desc:l=>`Poções duram ${potTime()} s e caem ${10*l}% mais`},
+  {id:'coleta',name:'Coletores',base:150,grow:1.35,max:40,tool:1,desc:l=>`Recolhem ${fmt(without(collect))} blocos por minuto`}];
 const POTS={
   furia:{name:'Poção de fúria',short:'Fúria',c:'#ff5a4f',v:2,txt:'Sua ferramenta ataca 2x mais rápido',ok:()=>S.tool>0},
   forca:{name:'Poção de força',short:'Força',c:'#ffa53d',v:2,txt:'Dano 2x para você e a equipe',ok:()=>true},
@@ -103,7 +104,7 @@ const FEVER_TIME=10;let feverRoom=0;
 const feverOn=()=>!sober&&S.fever.t>0?2:1;
 function charge(v){
   const f=S.fever;if(f.t>0)return;
-  f.n+=v;if(f.n>=100){f.n=0;f.t=FEVER_TIME}
+  f.n+=v;if(f.n>=100){f.n=0;f.t=feverLen()}
 }
 const feverClick=()=>charge(.25);
 /* blocos carregam no máximo 1 por segundo, para máquinas largas não viverem em febre */
@@ -128,9 +129,9 @@ function usePot(id){
   return true;
 }
 const zero=()=>Array(COLS).fill(0);
-const noUps=()=>({forca:0,refino:0,sorte:0,treino:0,motor:0,critico:0,dinamite:0,caca:0,alquimia:0});
+const noUps=()=>({forca:0,refino:0,sorte:0,treino:0,motor:0,critico:0,dinamite:0,caca:0,alquimia:0,coleta:0});
 const fresh=()=>({v:3,bal:10,money:0,gal:0,planet:0,dep:zero(),hp:zero(),pos:3,tool:0,crew:[],arrived:false,items:[],gear:[],nextId:1,bossN:0,queue:[],pots:{},buffs:{},
-  gift:false,daily:{last:'',n:0},mis:null,free:0,ev:null,evWait:45,evId:1,oldHp:0,ph:0,pv:0,lv0:0,tm:1,pts:0,tal:{},rel:{},relNow:[],form:[],ach:[],mute:false,amb:true,fx:true,mode:'dano',tidy:false,rule:'',via:0,po:0,fever:{n:0,t:0},opts:{not:'padrao',sym:false,fps30:false,theme:'orbita',dens:'padrao',op:1,fs:1,part:1,shake:true,nums:true,side:'dir',open:true,report:true,tim:'classico',vol:{imp:1,ui:1,ev:1,amb:1}},seen:[],run:{t:0,p:[],ok:true},rec:{},
+  gift:false,daily:{last:'',n:0},mis:null,free:0,ev:null,evWait:45,evId:1,oldHp:0,ph:0,pv:0,lv0:0,tm:1,pts:0,tal:{},rel:{},relNow:[],form:[],ach:[],mute:false,amb:true,fx:true,mode:'dano',tidy:false,rule:'',via:0,po:0,fever:{n:0,t:0},opts:{not:'padrao',sym:false,fps30:false,theme:'orbita',dens:'padrao',op:1,fs:1,part:1,shake:true,nums:true,side:'dir',open:true,report:true,tim:'classico',vol:{imp:1,ui:1,ev:1,amb:1}},seen:[],x:freshX(),run:{t:0,p:[],ok:true},rec:{},
   st:{blocks:0,bosses:0,rare:0,chests:0,pots:0,fuses:0,best:0},seed:Math.floor(Math.random()*1e6),lv:noUps(),t:Date.now()});
 let S=fresh();
 
@@ -167,9 +168,9 @@ function findRelic(c,row){
   S.relNow.push(i);S.rel[i]=(S.rel[i]||0)+1;events.push({k:'relic',i,c,row});
 }
 const GAL=1.5;
-const permD=()=>(1+.1*T('braco'))*relicBonus(0)*Math.pow(GAL,S.gal);
-const permL=()=>(1+.1*T('comercio'))*relicBonus(1)*Math.pow(GAL,S.gal);
-const permS=()=>(1+.04*T('ritmo'))*relicBonus(2);
+const permD=()=>(1+.1*T('braco'))*relicBonus(0)*Math.pow(GAL,S.gal)*xD();
+const permL=()=>(1+.1*T('comercio'))*relicBonus(1)*Math.pow(GAL,S.gal)*xL();
+const permS=()=>(1+.04*T('ritmo'))*relicBonus(2)*xS();
 
 /* ---------- mina ---------- */
 const P=()=>world(S.planet);
@@ -179,7 +180,7 @@ const hits=()=>tool().auto?tool().auto+.2*S.lv.motor:0;
 const CREWHITS=2;
 const crewDmg=m=>dmg()*CREW[m.i].pow*(1+.25*S.lv.treino)*.5*(1+.1*T('parceria'));
 const rnd=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
-const rare=()=>(.08+.005*S.lv.sorte+(active('sorte')?POTS.sorte.v:0))*(rule('veios')?2:1);
+const rare=()=>(.08+.005*S.lv.sorte+(active('sorte')?POTS.sorte.v:0))*(rule('veios')?2:1)*xRare();
 /* peso 36,6 triplica a fatia dos baús no total */
 const weight=i=>i===4&&rule('escuridao')?36.6:SPECIALS[i].w;
 const weights=()=>SPECIALS.reduce((a,x,i)=>a+(x?weight(i):0),0);
@@ -225,7 +226,7 @@ const PACE=[0,17,44,14,24,20,24],FEW=[0,55,160,130,170,170,180],SLOWEST=[0,22,45
 /* parte do bônus permanente não entra na medida, então ele acelera de verdade */
 const EDGE=.3;
 /* cada sistema é um pouco mais longo que o anterior; já desconta o ganho da febre e das regras */
-const longer=()=>1.2+1.8*S.gal+.45*S.gal*Math.max(0,S.gal-1);
+const longer=()=>2.3+3.6*S.gal+.8*S.gal*Math.max(0,S.gal-1);
 const power=()=>Math.max(pDmg()*3,pDmg()*pHits()*tool().wide*meAvg()+S.crew.reduce((a,m)=>a+cDmg(m)*cHits(m)*avgCrit(m.i),0));
 function measure(){
   const deep=Math.pow(1.012,Math.max(...S.dep)),u=UPS[0];
@@ -285,7 +286,10 @@ const GEAR={
   armadura:{name:'Armadura',type:'matador',v:[.2,.4,.8,1.5,3,5,8]},
   luvas:{name:'Luvas',type:'forca',v:[.15,.3,.6,1.2,2.4,4,7]},
   calca:{name:'Calça',type:'ganancia',v:[.15,.3,.6,1.2,2.4,4,7]},
-  botas:{name:'Botas',type:'pressa',v:[.08,.15,.25,.4,.6,.85,1.2]}};
+  botas:{name:'Botas',type:'pressa',v:[.08,.15,.25,.4,.6,.85,1.2]},
+  mochila:{name:'Mochila',type:'ganancia',v:[.08,.15,.3,.6,1.2,2,3.5]},
+  modulo:{name:'Módulo de núcleo',type:'eco',v:[.02,.03,.05,.07,.1,.13,.17]},
+  amuleto:{name:'Amuleto',type:'fortuna',v:[.1,.2,.4,.7,1.1,1.6,2.5]}};
 /* do mítico para cima: chance por bloco de quebrar a linha e a coluna */
 const LINE=[.02,.03,.05],COLUMN=[.0005,.001,.002],SLOTS=3;
 const SET=[0,1,1.25,1.6];
@@ -294,16 +298,16 @@ let events=[];
 const pct=v=>String(+(v*100).toFixed(2)).replace('.',',')+'%';
 const info=it=>it.k?GEAR[it.k]:ENCH[it.type];
 const title=it=>`${mark(it.r)}${info(it).name} (${RAR[it.r].name.toLowerCase()})`;
-const desc=it=>it.k?`+${pct(GEAR[it.k].v[it.r])} ${ENCH[GEAR[it.k].type].txt}`:`+${pct(ENCH[it.type].v[it.r])} ${ENCH[it.type].txt}`+(it.r>3?`, ${pct(LINE[it.r-4])} de quebrar a linha, ${pct(COLUMN[it.r-4])} de quebrar a coluna`:'');
+const desc=it=>it.k?`+${pct(GEAR[it.k].v[it.r])} ${ENCH[GEAR[it.k].type].txt}${it.a&&it.a.length?', '+afixTxt(it):''}`:`+${pct(ENCH[it.type].v[it.r])} ${ENCH[it.type].txt}`+(it.r>3?`, ${pct(LINE[it.r-4])} de quebrar a linha, ${pct(COLUMN[it.r-4])} de quebrar a coluna`:'');
 const pickOf=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};
 function addItem(r){const it={id:S.nextId++,type:pickOf(ENCH),r,on:null};S.items.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});return it}
 function addGear(r){
-  const it={id:S.nextId++,k:pickOf(GEAR),r,on:false};S.gear.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});
+  const it={id:S.nextId++,k:pickOf(GEAR),r,on:false};rollAfix(it);S.gear.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});
   if(!gearOn(it.k))it.on=true;
   return it;
 }
 function rollR(from){
-  const luck=1+.1*T('sortudo')+.3*S.gal,o=ODDS[from].map((w,r)=>r>2?w*luck:w);
+  const luck=1+.1*T('sortudo')+.3*S.gal+.1*lvShop('epico'),o=ODDS[from].map((w,r)=>r>2?w*luck:w);
   let n=Math.random()*o.reduce((a,b)=>a+b,0),r=0;
   while(r<TOP_R&&(n-=o[r])>=0)r++;
   return r;
@@ -319,7 +323,7 @@ function bonus(who,type){
   let v=0,n=0;
   for(const i of S.items)if(i.on===who&&i.type===type){v+=ENCH[type].v[i.r];n++}
   v*=SET[Math.min(3,n)];
-  if(who==='me')for(const g of S.gear)if(g.on&&GEAR[g.k].type===type)v+=GEAR[g.k].v[g.r];
+  if(who==='me')for(const g of S.gear)if(g.on&&GEAR[g.k].type===type)v+=GEAR[g.k].v[g.r]*gearMul();
   return v;
 }
 const boost=(who,type)=>1+bonus(who,type);
@@ -367,23 +371,25 @@ function recycle(ids){
 function pay(cost){if(S.po+1e-6<cost)return false;S.po=Math.max(0,S.po-cost);return true}
 function raise(id){
   const it=findItem(id);if(!it||it.r>=TOP_R||!pay(raiseCost(it)))return false;
-  it.r++;S.st.best=Math.max(S.st.best,it.r);return true;
+  it.r++;if(it.k)rollAfix(it);S.st.best=Math.max(S.st.best,it.r);return true;
 }
 function reroll(id){
-  const it=findItem(id);if(!it||it.k||!pay(rerollCost(it)))return false;
+  const it=findItem(id);if(!it||it.k&&!it.r||!pay(rerollCost(it)))return false;
+  if(it.k){rollAfix(it);return true}
   const o=Object.keys(ENCH).filter(k=>k!==it.type);it.type=o[Math.floor(Math.random()*o.length)];return true;
 }
 
 /* ---------- golpes ---------- */
 const shout=()=>skillOn(4)?2:1,rain=()=>skillOn(1)?3:1;
-const pDmg=()=>dmg()*boost('me','forca')*buff('forca')*permD()*shout();
-const pHits=()=>hits()*boost('me','pressa')*buff('furia')*permS()*feverOn();
-const pLoot=()=>boost('me','ganancia')*buff('ganancia')*permL()*rain()*feverOn();
-const cDmg=m=>crewDmg(m)*boost(m.i,'forca')*buff('forca')*permD()*shout();
+const pDmg=()=>dmg()*boost('me','forca')*buff('forca')*permD()*shout()*armD();
+const pHits=()=>hits()*boost('me','pressa')*buff('furia')*permS()*feverOn()*armH();
+const pLoot=()=>boost('me','ganancia')*buff('ganancia')*permL()*rain()*feverOn()*xTemp();
+const cDmg=m=>crewDmg(m)*boost(m.i,'forca')*buff('forca')*permD()*shout()*(1+affix('heranca'));
 const cHits=m=>CREWHITS*boost(m.i,'pressa')*buff('agilidade')*permS()*(m.i===0&&skillOn(0)?4:1)*feverOn();
-const cLoot=m=>CREW[m.i].loot*boost(m.i,'ganancia')*buff('ganancia')*permL()*rain()*feverOn();
-const critX=()=>3+.5*T('fatal');
-const critP=(who='me')=>Math.min(.9,.01*S.lv.critico+bonus(who,'precisao')+(rule('ressonancia')?.05:0));
+/* a Dobra Temporal acelera a equipe só no laço do jogo, para não inflar as medidas */
+const cLoot=m=>CREW[m.i].loot*boost(m.i,'ganancia')*buff('ganancia')*permL()*rain()*feverOn()*xTemp();
+const critX=()=>(3+.5*T('fatal'))*xCritX();
+const critP=(who='me')=>Math.min(.9,.01*S.lv.critico+bonus(who,'precisao')+(rule('ressonancia')?.05:0)+(S.x.w==='sismica'?.05:0)+.01*lvPas('janela'));
 const avgCrit=(who='me')=>(1+critP(who)*(critX()-1))*(1+bonus(who,'eco'));
 const meAvg=()=>avgCrit()*(tool().heat?2:1);
 /* decompõe o dano por segundo: multiplicar as linhas de me dá mine */
@@ -391,10 +397,11 @@ function dpsParts(){
   const auto=hits()>0,me=[
     ['Força',(1+S.lv.forca)*Math.pow(2,Math.floor(S.lv.forca/10))],
     [tool().name,tool().mult],
+    [ARMS[S.x.w].name,armD()],
     ['Itens de força',boost('me','forca')],
     ['Talentos, relíquias e sistema',permD()],
     ['Poções e grito',buff('forca')*shout()]];
-  if(auto)me.push(['Golpes por segundo',hits()],['Bônus de velocidade',boost('me','pressa')*permS()],['Fúria e febre',buff('furia')*feverOn()],['Colunas',tool().wide]);
+  if(auto)me.push(['Golpes por segundo',hits()],['Bônus de velocidade',boost('me','pressa')*permS()],['Fúria, febre e arma',buff('furia')*feverOn()*armH()],['Colunas',tool().wide]);
   me.push(['Crítico e eco, em média',avgCrit()]);if(tool().heat)me.push(['Calor, em média',2]);
   const mine=me.reduce((a,x)=>a*x[1],1),crew=S.crew.map(m=>[CREW[m.i].name,cDmg(m)*cHits(m)*avgCrit(m.i)]);
   return{auto,me,mine,crew,total:mine+crew.reduce((a,x)=>a+x[1],0)};
@@ -415,11 +422,12 @@ function blasts(loot,who){
 }
 function breakBlock(c,loot,who='me'){
   const r=S.dep[c],money=worth(c,r)*loot,sp=special(c,r);
-  S.money+=money;countBlock(sp);feverBlock();S.st.blocks++;if(sp)S.st.rare++;
-  S.dep[c]++;S.hp[c]=done(c)?0:maxHp(S.dep[c]);
+  haul(money);countBlock(sp);feverBlock();S.st.blocks++;if(sp)S.st.rare++;
+  S.dep[c]++;S.hp[c]=done(c)?0:maxHp(S.dep[c])*(S.x.acid>0?.7:1);
+  onBlock(c,r,sp,who);
   if(sp===4){S.st.chests++;roll('bau');if(Math.random()<.5)rollGear('bau');addPot(c,r);if(Math.random()<.35)give('auto')}
   else if(Math.random()<potChance(who))addPot(c,r);
-  if(relicDue()||Math.random()<.004*(1+.1*T('colecionador')))findRelic(c,r);
+  if(relicDue()||Math.random()<.004*(1+.1*T('colecionador'))*xRelic())findRelic(c,r);
   checkForm(c,r);
   if(sp>5){blastQ.push([c,r]);blasts(loot,who)}
   if(S.dep.every((_,i)=>done(i)))S.arrived=true;
@@ -440,7 +448,7 @@ const beside=(c,fn)=>{for(const x of[c-1,c+1])if(x>=0&&x<COLS)fn(x)};
 /* efeitos por bloco quebrado: dinamite, linha e coluna */
 function proc(who,got,loot,d){
   if(!got)return got;
-  for(let k=0;k<got.n;k++)if(Math.random()<.01*S.lv.dinamite){
+  for(let k=0;k<got.n;k++)if(Math.random()<.01*S.lv.dinamite+(who==='me'?.01*lvPas('cadeia'):0)){
     events.push({k:'boom',c:got.c,row:got.row});beside(got.c,c=>dig(c,d*4,1,loot,who));
   }
   let line=0,col=0;
@@ -466,21 +474,22 @@ function quake(who,c,row,d,loot,w){
   events.push({k:'boom',c,row});beside(c,x=>dig(x,d*.5,1,loot,who));
 }
 /* ferramenta larga: junta a força toda nas colunas atrasadas até nivelar */
-function swingOnce(){
+function swingOnce(mul=1){
   const cols=span().filter(c=>!done(c));if(!cols.length)return[];
   const row=toolRow(),low=cols.filter(c=>S.dep[c]===row),ahead=cols.filter(c=>S.dep[c]>row).map(c=>S.dep[c]-row);
-  const w=strike(pDmg()*heatMul(S.pos+':'+row)*(tool().wide/low.length));
-  const deep=Math.min(tool().pierce+T('perfurar')+(cross(w)?1:0),...ahead);
+  shakeUp();const w=strike(pDmg()*mul*heatMul(S.pos+':'+row)*(tool().wide/low.length));
+  const deep=Math.min(tool().pierce+T('perfurar')+armPierce()+(cross(w)?1:0),...ahead);
   return low.map(c=>{
     events.push({k:'dmg',who:'me',c,row,...w});
     const g=proc('me',dig(c,w.d,deep,pLoot()),pLoot(),w.d);quake('me',c,row,w.d,pLoot(),w);
     if(tool().heat)beside(c,x=>dig(x,w.d*.3,1,pLoot()));
+    armStrike(c,row,w);if(w.cr&&Math.random()<affix('cristal'))S.x.frag++;
     return g;
   });
 }
-function playerHit(){const g=swingOnce();if(Math.random()<bonus('me','eco'))g.push(...swingOnce());return g}
+function playerHit(mul=1){const g=swingOnce(mul);if(Math.random()<bonus('me','eco'))g.push(...swingOnce(mul));return g}
 function crewOnce(m){
-  assign(m);if(done(m.col))return null;
+  if(m.out>0)return null;assign(m);if(done(m.col))return null;
   const w=strike(cDmg(m),m.i),c=m.col,row=S.dep[c];
   events.push({k:'dmg',who:m.i,c,row,...w});
   const g=proc(m.i,dig(c,w.d,cross(w)?2:1,cLoot(m),m.i),cLoot(m),w.d);quake(m.i,c,row,w.d,cLoot(m),w);return g;
@@ -509,7 +518,7 @@ const bossPlan=()=>rule('ninho')?[.08,.19,.3,.42,.55,.67,.8,.9].map((at,i)=>({at
 const bossName=k=>BOSSES[k]+(fem(P().name)?' da ':' de ')+P().name;
 /* dano por segundo da equipe num alvo só */
 const teamDps=()=>pDmg()*pHits()*meAvg()+S.crew.reduce((a,m)=>a+cDmg(m)*cHits(m)*avgCrit(m.i),0);
-const hunter=who=>(1+.15*S.lv.caca)*boost(who,'matador')*(1+.1*T('cacador'));
+const hunter=who=>(1+.15*S.lv.caca)*boost(who,'matador')*(1+.1*T('cacador'))*(1+.08*lvLiga(5));
 /* a vida é medida quando o chefe aparece: melhorar depois deixa mais fácil */
 function spawnBosses(){
   let n=false;
@@ -526,9 +535,9 @@ function bossReward(){
   const r=Math.min(P().len-1,Math.floor(BOSS_AT[b.k]*P().len)),money=base(r)*(60+20*b.k)*permL(),from=b.k===3?'final':'boss';
   S.money+=money;S.pts++;S.st.bosses++;
   addPot();addPot();today().bosses++;
-  let relic;
+  const pet=onBoss(b.k);let relic;
   if(b.k===3&&rule('ninho')){relic=S.planet*3+Math.floor(Math.random()*3);S.rel[relic]=(S.rel[relic]||0)+1}
-  return{money,relic,item:roll(from),gear:b.k===3||Math.random()<.6?rollGear(from):null};
+  return{money,relic,pet,item:roll(from),gear:b.k===3||Math.random()<.6?rollGear(from):null};
 }
 
 /* ---------- eventos ---------- */
@@ -653,18 +662,25 @@ function ghost(){
   const n=r.p.filter(x=>x<=S.run.t).length,a=n?r.p[n-1]:0,b=r.p[n]??r.t;
   return Math.min(1,(n+(b>a?(S.run.t-a)/(b-a):0))/20);
 }
+let refined=null;
 function travel(){
   if(!S.arrived||S.planet>=PLANETS.length-1)return false;
-  S.planet++;S.oldHp=0;S.dep=zero();measure();S.form=[];reset();S.bossN=0;S.queue=[];return true;
+  refined=onLeave();
+  S.planet++;S.oldHp=0;S.dep=zero();measure();S.form=[];reset();S.bossN=0;S.queue=[];S.x.cala=null;S.x.pile={n:0,v:0};openArms();return true;
 }
 /* sistema terminado: zera dinheiro, ferramentas, melhorias e equipe; guarda itens, talentos e relíquias */
 function ascend(i=0){
   if(!S.arrived||S.planet<PLANETS.length-1)return false;
-  S.rule=routes()[i];S.via=i;S.gal++;S.pts+=5;S.planet=0;S.money=0;S.tool=0;S.crew=[];S.lv=noUps();S.buffs={};S.oldHp=0;S.bossN=0;S.queue=[];S.relNow=[];S.form=[];S.ev=null;S.evWait=60;
+  refined=onLeave();S.x.frag+=fragGain();S.x.selo+=3;
+  S.rule=routes()[i];S.via=i;S.gal++;S.pts+=5;S.relNow=[];restart();return true;
+}
+/* volta à Terra: viagem de sistema e prestígio usam o mesmo recomeço */
+function restart(){
+  S.arrived=false;S.planet=0;S.money=0;S.tool=0;S.crew=[];S.lv=noUps();S.buffs={};S.oldHp=0;S.bossN=0;S.queue=[];S.form=[];S.ev=null;S.evWait=60;S.run={t:0,p:[],ok:true};onRestart();
   S.seed=Math.floor(Math.random()*1e6);S.items.forEach(i=>{if(i.on!=='me')i.on=null});
-  /* a Terra do sistema novo acompanha o que você leva */
-  S.tm=(1+4*S.gal)*Math.max(1,without(()=>pDmg()*Math.sqrt(boost('me','pressa')*permS())*avgCrit())/Math.pow(permD()*permS(),EDGE));
-  S.tool=T('heranca');reset();return true;
+  /* a Terra acompanha o que você leva */
+  S.tm=(1+9*S.gal)*Math.max(1,without(()=>pDmg()*Math.sqrt(boost('me','pressa')*permS())*avgCrit())/Math.pow(permD()*permS(),EDGE));
+  S.tool=Math.max(T('heranca'),lvShop('arranque'));reset();openArms();
 }
 function evolve(){
   const n=TOOLS[S.tool+1];
