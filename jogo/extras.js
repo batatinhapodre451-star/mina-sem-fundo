@@ -240,8 +240,8 @@ const has=(id,l)=>S.x.w===id&&wlNow()>=l&&!skin('tnt');
 let beatT=0;
 function rhythm(now){const d=now-beatT;beatT=now;if(S.x.w!=='sismica')return;S.x.combo=d>300&&d<700?Math.min(10,S.x.combo+1):d<=300?S.x.combo:0}
 /* parte passageira do dano; sóbrio não conta */
-const armD=()=>sober?1:(S.x.on.bencao>0?1.5:1)*(skin('tnt')?1:(S.x.w==='antimateria'&&S.planet>3?1.25:1)*(has('sonda',25)?1+.4*cap01(S.x.pile.n/PILE_MAX):1));
-const armH=()=>(S.x.w==='plasma'&&!skin('tnt')?1.25:1)*(!sober&&S.x.on.surto>0?1.3:1)*(!sober&&S.x.on.sobrecarga>0?2.5:1)*(!sober&&S.x.cala&&S.x.cala.k===3?.5:1);
+const armD=()=>sober?1:(S.x.on.bencao>0?1.5:1)*softRock()*(skin('tnt')?1:(S.x.w==='antimateria'&&S.planet>3?1.25:1)*(has('sonda',25)?1+.4*cap01(S.x.pile.n/PILE_MAX):1));
+const armH=()=>(S.x.w==='plasma'&&!skin('tnt')?1.25:1)*(!sober&&S.x.on.surto>0?1.3:1)*(!sober&&S.x.on.vapor>0?1.3:1)*(!sober&&S.x.on.sobrecarga>0?2.5:1)*(!sober&&S.x.cala&&S.x.cala.k===3?.5:1);
 const clickMul=()=>1+(S.x.w==='sismica'?.05*S.x.combo:0)+.1*lvPas('combo')+affix('clique');
 /* efeitos depois de cada golpe seu numa coluna */
 let armBusy=false;
@@ -463,7 +463,7 @@ const xL=()=>Math.pow(1.04,lvShop('ressonancia'))*(1+.06*lvLiga(0))*wardrobe()*(
   petCol('cometa',.04)*(skin('cobre')?1.12:1)*(S.x.af===S.planet?1+.06*lvShop('afinidade'):1);
 const xS=()=>(1+.05*tierOf('corredor'))*(skin('ciborgue')?1.2:1)*(skin('cronos')?1.4:1);
 /* só enquanto dura: evento, calamidade e imposto */
-const xTemp=()=>sober?1:(quick('veio')?2.5:1)*(S.x.cala?1.5:1)*(S.x.tax>0?.5:1)*(alignHere()?1.3:1);
+const xTemp=()=>sober?1:(quick('veio')?2.5:1)*(S.x.cala?1.5:1)*(S.x.tax>0?.5:1)*(S.x.on.tesouro>0?2:1)*(alignHere()?1.3:1);
 const xCritX=()=>petCol('escorpiao',.04)*(1+.15*tierOf('colecionador'))*(skin('espectro')?1.35:1)*(skin('vazio')?1.55:1);
 const xRare=()=>(!sober&&S.x.cala&&S.x.cala.k===2?2:1)*(skin('geologo')?1.1:1);
 const xRelic=()=>(1+crossed())*(1+.1*lvPas('reliquia'))*(1+.08*lvLiga(4))*(1+affix('reliquia'))*petCol('polvo',.03)*(has('sonda',50)?2:1)*(skin('guardiao')?1.2:1);
@@ -476,6 +476,7 @@ function onBlock(c,r,sp,who){
   rollTnt(x.sel.polvora?2:1);contractStep(0);if(sp)contractStep(1);
   const q=quickGoal();if(q){q.k=(q.k||0)+1;if(q.k%25===0)fichas(1);if(sp&&++q.n>=QGOAL&&!q.got)quickPrize()}
   if(!S.planet&&!x.core&&r>=P().len/2){x.core=1;if(!x.fast||x.runT<x.fast)x.fast=x.runT}
+  terrain(c,r,sp);
 }
 function onBoss(k){
   S.x.ess+=Math.round(2*(1+.2*lvShop('essencia')));contractStep(2);rollTnt(25);
@@ -498,7 +499,7 @@ function tickX(dt,fight){
   S.money+=museumRate()*dt;for(const i in S.rel)x.ore[Math.floor(i/3)]+=S.rel[i]*dt/120;
   if(x.cala){x.cala.t-=dt;if(x.cala.k>3&&x.pile.n){const f=Math.pow(.93,dt);x.pile.v*=f}if(x.cala.t<=0)endCalamity(false)}
   const soon=lvPas('acordar')*3+3;for(const m of S.crew)if(m.out>0&&((m.out-=dt)<=0||lvPas('acordar')&&m.out<CAL_TIME-(20-soon)))wake(m);
-  tickSkin(dt);
+  tickSkin(dt);tickLand(dt);
   if(x.crack){x.crack.t-=dt;if(!done(x.crack.c))dig(x.crack.c,x.crack.d*dt,1,pLoot());if(x.crack.t<=0)x.crack=null}
   if(x.on.chuva>0){rainT+=dt;while(rainT>=1/6){rainT-=1/6;rainHit()}}
   if((x.petT+=dt)>=1){x.petT%=1;x.act.forEach((k,i)=>{const c=Math.max(0,Math.min(COLS-1,S.pos+(i%2?1:-1)*(1+(i>>1))));if(!done(c))dig(c,petDmg(k),1,pLoot())})}

@@ -215,7 +215,7 @@ function special(c,r){
   for(let i=1;i<SPECIALS.length;i++){n-=weight(i);if(n<0)return i}
   return 1;
 }
-const maxHp=r=>(rule('veios')?1.3:1)*(S.planet?S.ph:P().hp*S.tm)*Math.pow(S.oldHp&&P().grow?1.0869:P().grow||1.012,r);
+const maxHp=r=>(rule('veios')?1.3:1)*(dusty(r)?.5:1)*(S.planet?S.ph:P().hp*S.tm)*Math.pow(S.oldHp&&P().grow?1.0869:P().grow||1.012,r);
 const base=r=>(S.planet?S.pv:P().val)*Math.pow(P().a?Math.pow(S.oldHp?1.0869:P().grow,P().a):1.012,r)*(1+.25*S.lv.refino);
 const worth=(c,r)=>base(r)*(special(c,r)?SPECIALS[special(c,r)].x:1);
 const layerAt=r=>{const L=P().layers,n=L.length*2-1,i=Math.min(n-1,Math.max(0,Math.floor(r/P().len*n)));return L[i<L.length?i:n-1-i]};
@@ -488,7 +488,7 @@ function swingOnce(mul=1){
     events.push({k:'dmg',who:'me',c,row,...w});
     const g=proc('me',dig(c,w.d,deep,pLoot()),pLoot(),w.d);quake('me',c,row,w.d,pLoot(),w);
     if(tool().heat)beside(c,x=>dig(x,w.d*.3,1,pLoot()));
-    armStrike(c,row,w);if(w.cr&&Math.random()<affix('cristal'))S.x.frag++;
+    armStrike(c,row,w);if(w.cr){terrainCrit(c,row);if(Math.random()<affix('cristal'))S.x.frag++}
     return g;
   });
 }
@@ -531,7 +531,7 @@ function spawnBosses(){
   const plan=bossPlan();
   while(S.bossN<plan.length&&f>=plan[S.bossN].at){
     const k=plan[S.bossN].k;
-    S.queue.push({k,hp:without(()=>Math.max(teamDps(),pDmg()*3))*BOSS_TIME*[1,1.15,1.15,1.1][k]});S.bossN++;n=true;
+    S.queue.push({k,hp:bossHp(k)});S.bossN++;n=true;
   }
   return n;
 }

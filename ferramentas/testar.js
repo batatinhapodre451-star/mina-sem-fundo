@@ -1,7 +1,7 @@
 // Confere as regras sem abrir o navegador. Uso: node ferramentas/testar.js
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const ler=f=>fs.readFileSync(path.join(__dirname,'..','jogo',f),'utf8');
-const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('regras.js');
+const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('regras.js')+ler('duelo.js');
 /* cada teste roda num jogo novo e isolado */
 const tests={
 'compra em lote: x100 soma cem níveis e respeita o teto'(){
@@ -139,6 +139,33 @@ const tests={
 'trajes exclusivos: fissura e meteoro acontecem no tempo certo'(){
   S.tool=3;S.x.skins.push('vazio','meteoros');S.x.skin='vazio';S.x.pile={n:9,v:90};S.money=0;for(let i=0;i<15;i++)tickSkin(1);assert.ok(events.some(e=>e.k==='fissura'));assert.ok(S.money>90);
   events=[];S.x.skin='meteoros';S.x.skT=0;for(let i=0;i<30;i++)tickSkin(1);assert.ok(events.some(e=>e.k==='boom'));
+},
+'duelo: sair da faixa vermelha é desvio, ficar custa um coração'(){
+  S.tool=2;S.queue=[{k:0,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';F.next=99;hazard(F,'soco',[2,3]);const T=F.haz[0].T;
+  while(F.haz.length&&F.haz[0].t>.3)duelTick(.02);duelMove(0);while(F.haz.length)duelTick(.02);assert.equal(F.guard,3);assert.equal(F.good,1);assert.equal(F.perf,1);assert.ok(F.brk>=20);
+  F.lane=2;F.idle=0;hazard(F,'soco',[2]);F.haz[0].auto=false;while(F.haz.length)duelTick(.02);assert.equal(F.guard,2);assert.equal(F.combo,0);assert.equal(F.hits,1);assert.ok(T>1);
+},
+'duelo: três corações acabam, mas a luta não: você levanta'(){
+  S.queue=[{k:0,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';for(let i=0;i<3;i++){F.inv=0;takeHit(F)}assert.ok(F.ko>0);assert.equal(duelMove(0),false);F.next=99;for(let i=0;i<40;i++)duelTick(.1);assert.equal(F.guard,3);assert.equal(F.phase,'fight');
+},
+'duelo: rebater, calar o grito e quebrar a postura'(){
+  S.queue=[{k:3,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';F.next=99;rock(F,1);assert.ok(duelRock(F.rocks[0]));assert.equal(F.rocks.length,0);assert.ok(F.hp<F.max);
+  F.shout={t:1.5,T:1.9,lock:0};assert.equal(duelTap(9,9),'cedo');assert.equal(duelTap(9,9),'golpe');F.shout={t:.4,T:1.9,lock:0};assert.equal(duelTap(9,9),'calou');
+  F.brk=95;rock(F,1);duelRock(F.rocks[0]);assert.ok(F.broken>0);const h=F.hp;assert.equal(duelTap(F.weak.x,F.weak.y),'fraco');assert.ok(F.hp<h);assert.equal(duelTap(9,9),'golpe');
+},
+'duelo: sozinho vence quase sempre, sem nota alta, e vencer abre o veio'(){
+  S.tool=3;S.lv.forca=15;S.crew=[{i:0,col:2},{i:1,col:4}];let win=0;
+  for(let i=0;i<40;i++){S.queue=[{k:i%4,hp:bossHp(i%4)}];F=newDuel(S.queue[0]);F.idle=9;while(F.phase==='rise'||F.phase==='fight')duelTick(.05);if(F.phase==='die')win++;assert.ok('BC'.includes(duelRank()))}
+  assert.ok(win>=32,win);const v=pLoot();F.phase='die';S.queue=[{k:0,hp:1}];const p=duelPrize();assert.ok(p.money>0&&p.rank);assert.ok(Math.abs(pLoot()/v-2)<1e-9);
+},
+'duelo: quem foge volta ferido, nunca abaixo de 40%'(){S.queue=[{k:1,hp:1000}];F=newDuel(S.queue[0]);F.hp=700;duelLost();assert.equal(S.queue[0].hp,700);F=newDuel(S.queue[0]);assert.equal(F.max,1000);F.hp=10;duelLost();assert.equal(S.queue[0].hp,400)},
+'terreno: cada planeta tem sua mania'(){
+  S.planet=0;reset();S.hp=S.hp.map((_,c)=>maxHp(0));const h=S.hp[2];S.dep[3]=1;breakBlock(3,1);assert.ok(Math.abs(S.hp[2]/h-.92)<1e-9);
+  S.planet=1;measure();reset();Math.random=()=>.1;breakBlock(3,1);assert.equal(S.dep[3],2);Math.random=()=>.99;breakBlock(3,1);assert.equal(S.dep[3],3);
+  S.planet=2;measure();reset();const v=armH();terrain(0,0,1);assert.ok(Math.abs(armH()/v-1.3)<1e-9);assert.equal(without(armH),v);
+  S.planet=3;reset();for(let i=0;i<25;i++)tickLand(1);assert.ok(Math.abs(softRock()-1.4)<1e-9);S.pos=0;tickLand(1);assert.equal(softRock(),1);
+  S.planet=5;measure();assert.ok(maxHp(3)<maxHp(4)&&maxHp(12)<maxHp(11));
+  S.planet=6;measure();reset();events=[];for(let i=0;i<13;i++)tickLand(1);assert.ok(events.some(e=>e.k==='raio'));
 },
 'pagamento: nada é cobrado nem entregue'(){assert.equal(typeof pagamento,'object');assert.equal(pagamento.ativo,false);const g=S.x.gem;pagamento.comprar('g100');assert.equal(S.x.gem,g)},
 'arcade: horários em UTC'(){

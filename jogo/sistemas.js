@@ -1,7 +1,7 @@
 /* ---------- progresso longo: pó, forja, alquimia, gemas, builds, expedições, salas e duplas ----------
    Carrega entre extras.js e regras.js. Não toca na página, então roda nos testes e no simulador. */
 const freshP=()=>({gem:0,poT:0,up:{},pity:{},pedra:0,abOn:[true,true,true,true,true],petOn:true,crewOn:true,
-  builds:[null,null,null],exp:[],expN:0,salas:[],salaN:0,wk:null,tw:-1,qx:null,skT:0,falas:true});
+  builds:[null,null,null],exp:[],expN:0,salas:[],salaN:0,tut:{},rank:{},wk:null,tw:-1,qx:null,skT:0,falas:true});
 const plural=(n,a,b)=>`${fmt(n)} ${n===1?a:b}`;
 
 /* ---------- Pó Estelar ---------- */
@@ -19,7 +19,7 @@ const upMul=k=>{const n=upN(k);return 1+.06*n+.1*Math.floor(n/5)};
 const armUp=()=>{const n=upN('arma');return 1+.025*n+.05*Math.floor(n/5)};
 const upOdds=k=>{const n=upN(k);return n>=UP_MAX?0:pityOf(k)>=.999?1:Math.min(1,UP_ODDS[n]*(n>4&&skin('quantico')?1.3:1))};
 const forgeCut=()=>skin('quantico')?.75:1;
-const upCost=k=>{const n=upN(k);return{po:Math.ceil(2*Math.pow(1.35,n)*forgeCut()),money:value(8+4*n)*forgeCut(),frag:n<10?0:2*(n-9)}};
+const upCost=k=>{const n=upN(k);return{po:Math.ceil(2*Math.pow(1.55,n)*forgeCut()),money:value(8+4*n)*forgeCut(),frag:n<10?0:2*(n-9)}};
 const upReady=k=>k==='arma'||!!gearOn(k);
 function canUp(k,stone=false){
   const c=upCost(k);return upReady(k)&&upN(k)<UP_MAX&&S.po+1e-6>=c.po&&S.money>=c.money&&(!c.frag||(stone?S.x.pedra>0:S.x.frag>=c.frag));
@@ -165,3 +165,30 @@ function tickSkin(dt){
   if(skin('vazio')){sweep(Infinity,1.15);for(let c=0;c<COLS;c++)if(!done(c))dig(c,pDmg()*1.5,1,pLoot());events.push({k:'fissura'})}
   else{const o=[...S.dep.keys()].filter(c=>!done(c)),c=o[Math.floor(Math.random()*o.length)];if(c===undefined)return;events.push({k:'boom',c,row:S.dep[c]});dig(c,pDmg()*10,2,pLoot()*2);if(Math.random()<.35)fichas(1)}
 }
+
+/* ---------- terreno: cada planeta tem uma mania própria, sempre a favor de quem cava ---------- */
+const TERRENO=[
+  {name:'Raízes',txt:'Cada bloco quebrado enfraquece os vizinhos em 8%'},
+  {name:'Regolito solto',txt:'1 em cada 8 blocos desaba e leva o de baixo junto'},
+  {name:'Bolsas de gelo',txt:'Bloco raro solta vapor: 30% mais velocidade por 6 s'},
+  {name:'Rocha quente',txt:'Ficar na mesma coluna amolece a pedra: até 40% mais dano em 20 s'},
+  {name:'Chuva de diamante',txt:'Seu crítico às vezes solta um diamante'},
+  {name:'Poeira de anel',txt:'A cada 12 linhas, 4 são de poeira e quebram na metade dos golpes'},
+  {name:'Relâmpagos',txt:'A cada 12 s um raio cai na coluna mais atrasada'}];
+const land=()=>TERRENO[S.planet];
+const dusty=r=>S.planet===5&&r%12<4;
+let warmC=-1,warmT=0,zapT=0,falling=false;
+const softRock=()=>S.planet===3?1+.4*Math.min(1,warmT/20):1;
+function terrain(c,r,sp){
+  if(S.planet===0)beside(c,x=>{if(!done(x))S.hp[x]*=.92});
+  else if(S.planet===1&&!falling&&!done(c)&&Math.random()<.125){falling=true;events.push({k:'queda',c,row:r});breakBlock(c,pLoot());falling=false}
+  else if(S.planet===2&&sp){S.x.on.vapor=6;events.push({k:'vapor',c,row:r})}
+}
+function terrainCrit(c,row){if(S.planet===4&&Math.random()<.04)events.push({k:'diamante',c,row,m:cash(2)})}
+function tickLand(dt){
+  if(S.pos===warmC)warmT+=dt;else{warmC=S.pos;warmT=0}
+  if(S.planet!==6||(zapT+=dt)<12)return;zapT%=12;
+  const c=S.dep.reduce((b,d,i)=>d<S.dep[b]?i:b,0);if(done(c))return;events.push({k:'raio',c,row:S.dep[c]});dig(c,pDmg()*6,2,pLoot());
+}
+/* o ajudante vai para a coluna escolhida, se ela ainda tiver pedra */
+function post2(m,d){for(let c=m.col+d;c>=0&&c<COLS;c+=d)if(!done(c)){m.col=c;return true}return false}
