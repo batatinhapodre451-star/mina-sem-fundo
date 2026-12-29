@@ -6,13 +6,13 @@ const GROUPS=[
   {name:'Forja',icon:'forja',tabs:{hero:'Aprimorar',bag:'Encantos',ref:'Refinaria'}},
   {name:'Pets',icon:'pata',tabs:{pet:'Pets',exp:'Expedições',ski:'Trajes',bui:'Builds'}},
   {name:'Bolsa',icon:'mochila',tabs:{pot:'Poções',cod:'Códice',col:'Museu',ach:'Conquistas'}},
-  {name:'Loja',icon:'loja',tabs:{tem:'Tempo',rec:'Recursos',exc:'Exclusivos',gem_:'Gemas'}},
+  {name:'Loja',icon:'loja',tabs:{bau:'Baús',tem:'Tempo',rec:'Recursos',exc:'Exclusivos',gem_:'Gemas'}},
   {name:'Eventos',tabs:{ev:'Hoje',cal:'Agenda',arc:'Arcade'}},
   {name:'Ajustes',tabs:{cfg:'Tela e som',sav:'Save'}}];
 const DOCK=5,BOLSA=3;
 const DRAW={shop:()=>shopUi(),team:()=>drawTeam(),arm:()=>drawArms(),hab:()=>drawAbils(),tal:()=>drawTalents(),pre:()=>drawPrestige(),
   hero:()=>drawForge(),bag:()=>drawBag(),ref:()=>drawRefinery(),pet:()=>drawPets(),exp:()=>drawExp(),ski:()=>drawSkins(),bui:()=>drawBuilds(),
-  pot:()=>drawPots(),cod:()=>drawCodex(),col:()=>drawCollection(),ach:()=>drawAchs(),tem:()=>drawTime(),rec:()=>drawStore(),exc:()=>drawExclusives(),gem_:()=>drawGems(),
+  pot:()=>drawPots(),cod:()=>drawCodex(),col:()=>drawCollection(),ach:()=>drawAchs(),bau:()=>drawBaus(),tem:()=>drawTime(),rec:()=>drawStore(),exc:()=>drawExclusives(),gem_:()=>drawGems(),
   ev:()=>drawEvents(),cal:()=>drawCalendar(),arc:()=>drawArcade(),cfg:()=>drawConfig(),sav:()=>drawSave()};
 /* quantas coisas prontas há em cada aba: só salto de verdade, não qualquer compra barata */
 const BADGE={
@@ -22,7 +22,7 @@ const BADGE={
   hero:()=>['arma',...Object.keys(GEAR)].filter(k=>canUp(k)&&upOdds(k)>=1).length?1:0,
   ach:()=>ACHS.filter((_,i)=>canAch(i)).length+Object.keys(FEATS).filter(canFeat).length,
   hab:()=>S.x.sp,pet:()=>S.x.act.length<Math.min(petSlots(),Object.keys(S.x.pets).filter(k=>!petAway(k)).length)?1:0,exp:()=>S.x.exp.filter(expReady).length,
-  ref:()=>LIGAS.filter((_,i)=>canLiga(i)).length,cal:()=>(canContract()?1:0)+(canTrail()?1:0),ev:()=>claimable()};
+  bau:()=>Object.values(S.x.bk).reduce((a,b)=>a+b,0),ref:()=>LIGAS.filter((_,i)=>canLiga(i)).length,cal:()=>(canContract()?1:0)+(canTrail()?1:0),ev:()=>claimable()};
 const badge=t=>BADGE[t]?BADGE[t]():0,groupBadge=g=>Object.keys(g.tabs).reduce((a,t)=>a+badge(t),0);
 let grp=0;const lastTab=[];
 const narrow=()=>matchMedia('(orientation:portrait) and (max-width:900px)').matches;
@@ -204,7 +204,7 @@ function shopUi(){
     r.classList.toggle('can',can);r.classList.toggle('poor',!can&&!max);r.classList.toggle('max',max);r.classList.toggle('new',!l&&!S.seen.includes('up:'+x.u.id));x.b.setAttribute('aria-disabled',String(!can));
   }
 }
-$('list').append(...btns.map(x=>x.r));
+$('list').append(...btns.map(x=>x.r),el('p','note','Toque no nome de qualquer item para ver os detalhes. No computador, Shift compra 10 e Ctrl compra o máximo.'));
 
 /* ---------- segurar para confirmar ---------- */
 function hold(b,fn){
@@ -260,7 +260,7 @@ function readLook(v){
   }catch(e){return false}
 }
 const choices=(obj,now,fn,cls='three')=>{const d=el('div',cls);for(const k in obj){const b=el('button','pickm',obj[k],()=>{fn(k);applyOpts()});b.setAttribute('aria-pressed',String(now===k));d.append(b)}return d};
-const toggle=(name,txt,on,fn)=>{const b=el('button','node'+(on?' can':''),null,fn);b.setAttribute('aria-pressed',String(on));b.append(el('b',null,name),el('span',null,on?'Ligado':'Desligado'),el('small',null,txt));return b};
+const toggle=(name,txt,on,fn)=>{const b=el('button','sw',null,fn);b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!on));b.append(el('b',null,name),el('small',null,txt),el('i'));return b};
 /* o controle fica na tela enquanto você arrasta: muda sem redesenhar o painel */
 function slider(name,obj,key,min,max,then){
   const l=el('label','slide',name),v=el('span','note',Math.round(obj[key]*100)+'%'),i=document.createElement('input');
@@ -327,3 +327,5 @@ function wipeAll(){
   toast('Progresso apagado. Dá para desfazer em Ajustes, aba Save',5000);
 }
 buildMenu();
+/* instalar no celular e abrir sem internet: só no site, nunca no arquivo aberto direto */
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

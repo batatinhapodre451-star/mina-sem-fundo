@@ -271,7 +271,7 @@ function say3(m,t){talk=talk.filter(q=>q.m!==m);talk.push({m,t,life:1.9});if(tal
 function drawTalk(s,dt){
   for(const q of talk){
     q.life-=dt;let x,y;
-    if(q.m&&q.m!=='pet'){x=colX(q.m.col);y=rowY(Math.min(S.dep[q.m.col],P().len))-s*.98}else{x=q.m?px+s*.95:px;y=rowY(toolRow())-s*(q.m?.6:HERO_UP[S.tool]+1.02)}
+    if(q.m&&q.m!=='pet'){x=colX(q.m.col);y=rowY(Math.min(S.dep[q.m.col],P().len))-s*1.2}else{x=q.m?px+s*.95:px;y=rowY(toolRow())-s*(q.m?.6:HERO_UP[S.tool]+1.18)}
     if(y<60||y>H-70)continue;cx.globalAlpha=Math.max(0,Math.min(1,q.life*3));cx.font='600 12px Inter,sans-serif';const w=cx.measureText(q.t).width+18;x=Math.max(w/2+6,Math.min(W-w/2-6,x));
     cx.fillStyle='#f6f2ff';cx.beginPath();cx.roundRect(x-w/2,y-24,w,22,11);cx.fill();cx.beginPath();cx.moveTo(x-5,y-4);cx.lineTo(x+5,y-4);cx.lineTo(x,y+3);cx.fill();cx.fillStyle='#17131c';cx.textAlign='center';cx.fillText(q.t,x,y-9);cx.globalAlpha=1;
   }

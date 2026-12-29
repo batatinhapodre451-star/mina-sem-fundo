@@ -1,7 +1,9 @@
 /* ---------- progresso longo: pó, forja, alquimia, gemas, builds, expedições, salas e duplas ----------
    Carrega entre extras.js e regras.js. Não toca na página, então roda nos testes e no simulador. */
 const freshP=()=>({gem:0,poT:0,up:{},pity:{},pedra:0,abOn:[true,true,true,true,true],petOn:true,crewOn:true,
-  builds:[null,null,null],exp:[],expN:0,salas:[],salaN:0,tut:{},rank:{},wk:null,tw:-1,qx:null,skT:0,falas:true});
+  builds:[null,null,null],exp:[],expN:0,salas:[],salaN:0,tut:{},rank:{},wk:null,tw:-1,qx:null,skT:0,falas:true,
+  /* baús: chaves, barra da garantia, abertos, dia da última chave certa, e os contadores das peças exclusivas */
+  bk:{},bp:0,bn:0,bd:-1,uB:0,uT:0});
 const plural=(n,a,b)=>`${fmt(n)} ${n===1?a:b}`;
 
 /* ---------- Pó Estelar ---------- */

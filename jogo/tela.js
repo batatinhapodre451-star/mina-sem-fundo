@@ -517,7 +517,7 @@ const HERO_UP=[0,0,0,.82,.82,.82,.86,1.9,1.9];
 /* o traje troca as cores; sem traje, vale a cor do equipamento */
 function person(g,x,y,u,arm=0,id=S.x.skin){
   const dress=SKIN[id].c,at={capacete:0,armadura:1,calca:2,botas:2};
-  const c=(k,d)=>{if(id!=='operario'&&k in at)return dress[at[k]];const it=gearOn(k);return it?RAR[it.r].c:d};
+  const c=(k,d)=>{if(id!=='operario'&&k in at)return dress[at[k]];const it=gearOn(k);return it?it.u?UNI[it.u].c:RAR[it.r].c:d};
   g.save();if(id==='espectro')g.globalAlpha=.72;
   const box=(col,a,b,w,h)=>{g.fillStyle=col;g.fillRect(x+a*u,y+b*u,w*u,h*u)};
   box(c('calca','#3a4a6a'),-1.4,-2.6,1.2,2);box(c('calca','#3a4a6a'),.2,-2.6,1.2,2);
@@ -542,7 +542,21 @@ function person(g,x,y,u,arm=0,id=S.x.skin){
   if(id==='vazio'){g.fillStyle='#8a4fff66';g.beginPath();g.moveTo(x-1.8*u,y-5.2*u);g.lineTo(x-3.8*u,y);g.lineTo(x+3.8*u,y);g.lineTo(x+1.8*u,y-5.2*u);g.fill();box(c('calca','#160a30'),-1.4,-2.6,1.2,2);box(c('calca','#160a30'),.2,-2.6,1.2,2);box(c('armadura','#3a1a6a'),-1.7,-5.2,3.4,2.8);box('#05020c',-1.2,-7.2,2.4,2.1);box('#e0b0ff',-.8,-6.4,.5,.35);box('#e0b0ff',.35,-6.4,.5,.35);dot('#c9a0ff',0,-3.9,.45)}
   if(id==='meteoros'){for(let i=0;i<4;i++){const a=i*1.57+.6;dot('#5a3020',Math.cos(a)*3.7,-4.6+Math.sin(a)*3,.6);dot('#ff9a5a',Math.cos(a)*3.7+.15,-4.7+Math.sin(a)*3,.3)}box('#ffd23f',-1.7,-3.9,3.4,.35);g.fillStyle='#ff7a2f';g.beginPath();for(const[a,b]of[[-1.3,-8],[-1,-10],[-.3,-8.8],[.2,-10.6],[.7,-8.8],[1.2,-9.8],[1.3,-8]])g.lineTo(x+a*u,y+b*u);g.fill()}
   if(id==='cronos'){g.strokeStyle='#fff0a0';g.lineWidth=u*.25;g.beginPath();g.arc(x,y-6.4*u,2.9*u,0,7);g.stroke();for(let i=0;i<12;i++){const a=i*.5236;dot('#fff0a0',Math.cos(a)*2.9,-6.4+Math.sin(a)*2.9,.2)}dot('#fff',0,-3.9,.75);g.strokeStyle='#3a5ab0';g.lineWidth=u*.2;g.beginPath();g.moveTo(x,y-4.4*u);g.lineTo(x,y-3.9*u);g.lineTo(x+.4*u,y-3.7*u);g.stroke()}
+  if(id===S.x.skin)uniArt(g,x,y,u,box,dot);
   g.restore();
+}
+/* cada peça exclusiva vestida aparece no boneco */
+function uniArt(g,x,y,u,box,dot){
+  const on=new Set(S.gear.filter(i=>i.u&&i.on).map(i=>i.u));if(!on.size)return;
+  const poly=(col,p)=>{g.fillStyle=col;g.beginPath();for(const[a,b]of p)g.lineTo(x+a*u,y+b*u);g.fill()};
+  if(on.has('coroa')){poly('#ffcf4a',[[-1.7,-7.9],[-1.7,-9.5],[-.85,-8.6],[0,-10],[.85,-8.6],[1.7,-9.5],[1.7,-7.9]]);dot('#ff5f7a',0,-8.5,.32)}
+  if(on.has('casaca'))poly('#ffd23f',[[-1.3,-5],[-.7,-4.2],[-1,-3.6],[-.2,-2.7],[-.5,-3.7],[-.2,-4.3]]);
+  if(on.has('grevas')){box('#d8ffe4',-1.4,-1.7,1.2,.3);box('#d8ffe4',.2,-1.7,1.2,.3)}
+  if(on.has('passos'))for(const k of[-1,1])poly('#e8fbff',[[k*1.9,-1.7],[k*3.1,-1.9],[k*2.4,-1.1],[k*3.3,-1.1],[k*1.8,-.2]]);
+  if(on.has('bornal')){box('#8a5f38',-3.1,-4.6,1.3,2.1);box('#c99a6a',-3.1,-4.6,1.3,.6)}
+  if(on.has('nebulosa')){dot('#d08bff88',.7,-4.2,.95);dot('#fff',.7,-4.2,.35)}
+  if(on.has('olho')){dot('#9affd8',-.55,-4.4,.6);dot('#04251a',-.55,-4.4,.24)}
+  if(on.has('punhos'))for(const k of[-1,1]){dot('#ff5f7a66',k*2.15,-3,1);dot('#ffd23f',k*2.15,-3,.3)}
 }
 function heroAt(mid,top,s){
   const y=top-s*HERO_UP[S.tool],x=S.tool<3?mid-s*.3:mid;

@@ -20,7 +20,7 @@ function drawTeam(){
           chipsOf(chip('◀',()=>post2(m,-1),{off:1}),el('span','note',`Coluna ${m.col+1}`),chip('▶',()=>post2(m,1),{off:1}))]});
       r.m=m;teamRows.push(r);out.push(r);
     });
-    out.push(el('p','note','Toque num ajudante para ver os detalhes e escolher a coluna dele.'));return out;
+    out.push(el('p','note','Toque no nome de um ajudante para ver os detalhes e escolher a coluna dele.'));return out;
   });
   for(const r of teamRows){const m=r.m,ready=!(m.cd>0);set(r.desc,m.out>0?'Atordoado: toque nele na mina':`${fmt(cDmg(m)*cHits(m)*avgCrit(m.i))}/s${mate(m)?' • em dupla':''}`);set(r.b.lastChild,m.act>0?`ativa ${Math.ceil(m.act)} s`:ready?'pronta':`${Math.ceil(m.cd)} s`);r.classList.toggle('can',ready);r.classList.toggle('poor',!ready)}
 }
@@ -63,7 +63,7 @@ function upRow(k){
   const n=upN(k),c=upCost(k),odds=upOdds(k),max=n>=UP_MAX,st=!!c.frag&&stoneOn&&S.x.pedra>0,can=canUp(k,st),sure=odds>=1;
   const val=u=>{if(arm){const v=1+.025*u+.05*Math.floor(u/5);return pct(+(v-1).toFixed(3))}return pct(+(GEAR[k].v[g.r]*gearMul()*(1+.06*u+.1*Math.floor(u/5))).toFixed(3))};
   const what=arm?'dano':SHORT[GEAR[k].type],lack=[S.po+1e-6<c.po&&'pó',S.money<c.money&&'dinheiro',c.frag&&!st&&S.x.frag<c.frag&&'fragmentos'].filter(Boolean);
-  const r=row3({id:'up:'+k,name:`${arm?ARMS[S.x.w].name:GEAR[k].name}${n?' +'+n:''}`,tag:arm?'Arma':tagR(g.r),ico:arm?ARMICO[S.x.w]:GEARICO[k],c:arm?ARMS[S.x.w].c:RAR[g.r].c,
+  const r=row3({id:'up:'+k,name:`${arm?ARMS[S.x.w].name:nameOf(g)}${n?' +'+n:''}`,tag:arm?'Arma':tagR(g.r),ico:arm?ARMICO[S.x.w]:GEARICO[k],c:arm?ARMS[S.x.w].c:g.u?UNI[g.u].c:RAR[g.r].c,
     txt:max?`+${val(n)} ${what}`:`+${val(n)} → +${val(n+1)} ${what}`,btn:max?'+15':`${fmt(c.po)} pó`,sub:max?'no máximo':sure?`vira +${n+1}`:`${Math.round(odds*100)}% de +${n+1}`,off:!can,state:max?'max':can?'can':'poor',k:max?undefined:Math.min(1,S.po/c.po),
     fn:()=>{const o=doUp(k,st);if(!o)return;lastUp={k,ok:o.ok,t:performance.now()};sfx(o.ok?'win':'stun');toast(o.ok?`Deu certo: +${o.n}${[5,10,15].includes(o.n)?'! Sua aura mudou':''}`:'Falhou, mas nada se perde: a piedade subiu',2500)},
     more:[max?'Chegou ao limite. Trocar a peça não perde o nível.':`Custa ${fmt(c.po)} de pó e $ ${fmt(c.money)}${c.frag?` e ${c.frag} fragmentos`:''}.${lack.length?` Falta ${lack.join(' e ')}.`:''}`,
@@ -76,16 +76,18 @@ function upRow(k){
 function drawForge(){
   const st=[['Dano',fmt(pDmg())],['Golpes/s',fmt1(pHits())],['Crítico',pct(+critP().toFixed(3))],['Minério',pct(+pLoot().toFixed(2))],['Em chefes',pct(+hunter('me').toFixed(2))]];
   const keys=['arma',...Object.keys(GEAR)];
-  panel('hero',[S.gear,st,S.po,S.x.up,S.x.pity,S.x.w,S.x.pedra,stoneOn,S.x.skin,keys.map(k=>canUp(k)),keys.map(k=>canUp(k)?0:Math.round(S.money/upCost(k).money*20))],()=>{
+  panel('hero',[S.gear,Math.floor(S.po*2),S.x.up,S.x.pity,S.x.w,S.x.pedra,stoneOn,S.x.skin,keys.map(k=>canUp(k)),keys.map(k=>canUp(k)?0:Math.round(S.money/upCost(k).money*20))],()=>{
     const out=[],top=el('div','hero'),c=document.createElement('canvas');c.width=224;c.height=250;const g=c.getContext('2d');auraAt(g,112,150,96);person(g,112,232,25);
-    const box=el('div','stats');for(const[a,b]of st)box.append(el('span','note',a),el('b',null,b));
-    const bag=S.gear.filter(i=>!i.on),n=fusable(bag),two=el('div','two'),fb=el('button','big off','Fundir tudo',()=>{fuseUi(true);wearBest()});fb.disabled=!n;
+    const box=el('div','stats');box.id='herost';for(const[a,b]of st)box.append(el('span','note',a),el('b',null,b));
+    const bag=S.gear.filter(i=>!i.on),n=fusable(bag.filter(i=>!i.u)),two=el('div','two'),fb=el('button','big off','Fundir tudo',()=>{fuseUi(true);wearBest()});fb.disabled=!n;
     two.append(el('button','big','Vestir melhores',wearBest),fb);const side=el('div','heroside');side.append(box,two);top.append(c,side);out.push(top);
     for(const k of keys)out.push(upRow(k));
     out.push(breakCard(S.gear,'equipamentos'),h3('Guardados',bag.length));
-    bag.sort((a,b)=>b.r-a.r).slice(0,40).forEach(it=>out.push(row3({id:'g'+it.id,name:GEAR[it.k].name,tag:tagR(it.r),ico:GEARICO[it.k],c:RAR[it.r].c,txt:`+${pct(GEAR[it.k].v[it.r])} ${SHORT[GEAR[it.k].type]}${it.a&&it.a.length?` • ${it.a.length} ${it.a.length===1?'extra':'extras'}`:''}`,btn:'Vestir',fn:()=>wear(it.id),more:gearMore(it,'Vestir')})));
+    bag.sort((a,b)=>b.r-a.r).slice(0,40).forEach(it=>out.push(row3({id:'g'+it.id,name:nameOf(it),tag:it.u?'Exclusivo':tagR(it.r),ico:GEARICO[it.k],c:it.u?UNI[it.u].c:RAR[it.r].c,txt:`+${pct(GEAR[it.k].v[it.r])} ${SHORT[GEAR[it.k].type]}${it.a&&it.a.length?` • ${it.a.length} ${it.a.length===1?'extra':'extras'}`:''}`,btn:'Vestir',fn:()=>wear(it.id),more:gearMore(it,'Vestir')})));
     out.push(el('p','note','O nível fica no lugar da peça, então trocar de capacete não perde o +10. Três peças da mesma raridade viram uma da próxima ao fundir.'));return out;
   });
+  /* os números mudam a cada golpe: troca só o texto, sem recriar os botões */
+  const q=$('herost');if(q)st.forEach(([,b],i)=>set(q.children[i*2+1],b));
 }
 function drawBag(){
   const who=['me',...S.crew.map(m=>m.i)],spare=S.items.filter(i=>i.on===null).sort((a,b)=>b.r-a.r||a.type.localeCompare(b.type));
@@ -146,6 +148,8 @@ function drawCodex(){
     ['gema','Gema',fmt(x.gem),`Missões, semana e conquistas`,`Missão ${MIS_GEM}, meta da semana ${WEEK_GEM}, conquista ${ACH_GEM}, duelo com nota S 1.`,'#5aa9ff'],
     ['escudo','Pedra de Proteção',fmt(x.pedra),'Meta da semana e expedição longa','Também fica à venda na Loja por gemas.','#a5b4fc'],
     ['chave','Chave Cósmica',fmt(x.key),'Contrato do dia e sétimo login','Abre um minijogo do Arcade fora do horário.','#ffe08a'],
+    ['chave','Chave de baú',fmt(Object.values(x.bk).reduce((a,b)=>a+b,0)),'Titã, no Arcade','A primeira vitória do dia sempre dá uma. Abra o baú na Loja.','#ffcf4a'],
+    ['capacete','Peça exclusiva',`${Object.keys(UNI).filter(uniOwn).length}/8`,'3% no Baú de Ferro, 75% no Cósmico','Uma para cada lugar do corpo, com um poder próprio.','#ffcf4a'],
     ['ficha','Ficha',fmt(x.ficha),'Eventos, meteoros e Arcade','Troque na loja de fichas, em Eventos, Agenda.','#34d399'],
     ['porta','Sala secreta',fmt(x.salaN),'3 portas em cada planeta','Quebre o bloco com a porta piscando. O sonar mostra onde ela está.','#7ff0ff'],
     ['bomba','Boneco TNT',ownSkin('tnt')?'Achado':'Oculto','0,000001% por bloco',`Você já tentou ${x.tnt.toLocaleString('pt-BR')} vezes.`,'#fb7185']];

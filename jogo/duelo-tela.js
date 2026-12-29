@@ -269,7 +269,7 @@ function drawDuel(dt){
   cx.fillStyle='#0008';cx.beginPath();cx.ellipse(heroX,a.fy+u*.4,u*3,u*.8,0,0,7);cx.fill();
   if(ghostT>0){cx.globalAlpha=ghostT*1.4;person(cx,heroX-lean*u*3,a.fy,u,0);cx.globalAlpha=1}
   cx.save();cx.translate(heroX,a.fy);if(f.ko>0)cx.rotate(1.45);else cx.rotate(lean*.3);if(f.inv>0&&!calm&&Math.floor(t*14)%2)cx.globalAlpha=.45;person(cx,0,f.phase==='die'&&!calm?-Math.abs(Math.sin(t*7))*u*2:0,u,calm?0:swing*3+Math.sin(t*9));cx.restore();cx.globalAlpha=1;
-  if(f.phase==='fight'){for(let i=0;i<HEARTS;i++)heart(heroX+(i-1)*u*2.4,a.fy-u*10.6,u*.8,i<f.guard);if(f.ko>0)label(`${Math.ceil(f.ko)}`,heroX,a.fy-u*12.5,'700 20px Chakra Petch,sans-serif','#ff6b81')}
+  if(f.phase==='fight'){const hn=hearts();for(let i=0;i<hn;i++)heart(heroX+(i-(hn-1)/2)*u*2.4,a.fy-u*10.6,u*.8,i<f.guard);if(f.ko>0)label(`${Math.ceil(f.ko)}`,heroX,a.fy-u*12.5,'700 20px Chakra Petch,sans-serif','#ff6b81')}
   for(const h of f.haz)fallKind(h,a);
   /* pedras que dá para rebater */
   for(const r of f.rocks){const[X,Y]=rockAt(r),m=a.R*.19,k=1-r.t/r.T,g=cx.createRadialGradient(X,Y,0,X,Y,m*2.6);g.addColorStop(0,'#ffd23f99');g.addColorStop(1,'#ffd23f00');cx.fillStyle=g;cx.fillRect(X-m*3,Y-m*3,m*6,m*6);cx.save();cx.translate(X,Y);cx.rotate(t*3);poly(cx,'#ffd23f',-m,-m*.2,-m*.4,-m,m*.5,-m*.9,m,0,m*.5,m*.9,-m*.6,m*.8);poly(cx,'#fff3b8',-m,-m*.2,-m*.4,-m,m*.5,-m*.9,0,-m*.1);poly(cx,'#b8860b',m,0,m*.5,m*.9,-m*.6,m*.8,0,m*.2);cx.restore();cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,m*(2.4-1.1*k),0,7);cx.stroke()}

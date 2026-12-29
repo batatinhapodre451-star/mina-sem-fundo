@@ -217,7 +217,7 @@ function special(c,r){
 }
 const maxHp=r=>(rule('veios')?1.3:1)*(dusty(r)?.5:1)*(S.planet?S.ph:P().hp*S.tm)*Math.pow(S.oldHp&&P().grow?1.0869:P().grow||1.012,r);
 const base=r=>(S.planet?S.pv:P().val)*Math.pow(P().a?Math.pow(S.oldHp?1.0869:P().grow,P().a):1.012,r)*(1+.25*S.lv.refino);
-const worth=(c,r)=>base(r)*(special(c,r)?SPECIALS[special(c,r)].x:1);
+const worth=(c,r)=>base(r)*(special(c,r)?SPECIALS[special(c,r)].x*(uni('grevas')?1.5:1):1);
 const layerAt=r=>{const L=P().layers,n=L.length*2-1,i=Math.min(n-1,Math.max(0,Math.floor(r/P().len*n)));return L[i<L.length?i:n-1-i]};
 const done=c=>S.dep[c]>=P().len;
 const percent=()=>Math.floor(S.dep.reduce((a,b)=>a+b,0)/(COLS*P().len)*100);
@@ -231,7 +231,7 @@ const PACE=[0,17,44,11,24,20,24],FEW=[0,55,160,130,170,170,180],SLOWEST=[0,22,45
 /* parte do bônus permanente não entra na medida, então ele acelera de verdade */
 const EDGE=.3;
 /* cada sistema é um pouco mais longo que o anterior; já desconta o ganho da febre e das regras */
-const longer=()=>2.3+3.6*S.gal+.8*S.gal*Math.max(0,S.gal-1);
+const longer=()=>2.65+6.4*S.gal+.4*S.gal*Math.max(0,S.gal-1);
 const power=()=>Math.max(pDmg()*3,pDmg()*pHits()*tool().wide*meAvg()+S.crew.reduce((a,m)=>a+cDmg(m)*cHits(m)*avgCrit(m.i),0));
 function measure(){
   const deep=Math.pow(1.012,Math.max(...S.dep)),u=UPS[0];
@@ -302,17 +302,19 @@ const ODDS={bau:[68,25,6,.9,.09,.01,0],boss:[30,52,15,2.6,.37,.03,0],final:[0,34
 let events=[];
 const pct=v=>String(+(v*100).toFixed(2)).replace('.',',')+'%';
 const info=it=>it.k?GEAR[it.k]:ENCH[it.type];
-const title=it=>`${mark(it.r)}${info(it).name} (${RAR[it.r].name.toLowerCase()})`;
-const desc=it=>it.k?`+${pct(GEAR[it.k].v[it.r])} ${ENCH[GEAR[it.k].type].txt}${it.a&&it.a.length?', '+afixTxt(it):''}`:`+${pct(ENCH[it.type].v[it.r])} ${ENCH[it.type].txt}`+(it.r>3?`, ${pct(LINE[it.r-4])} de quebrar a linha, ${pct(COLUMN[it.r-4])} de quebrar a coluna`:'');
+const nameOf=it=>it.u?UNI[it.u].name:info(it).name;
+const title=it=>`${mark(it.r)}${nameOf(it)} (${RAR[it.r].name.toLowerCase()})`;
+const desc=it=>it.k?`+${pct(GEAR[it.k].v[it.r])} ${ENCH[GEAR[it.k].type].txt}${it.a&&it.a.length?', '+afixTxt(it):''}${it.u?'. '+UNI[it.u].txt:''}`:`+${pct(ENCH[it.type].v[it.r])} ${ENCH[it.type].txt}`+(it.r>3?`, ${pct(LINE[it.r-4])} de quebrar a linha, ${pct(COLUMN[it.r-4])} de quebrar a coluna`:'');
 const pickOf=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};
 function addItem(r){const it={id:S.nextId++,type:pickOf(ENCH),r,on:null};S.items.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});return it}
-function addGear(r){
-  const it={id:S.nextId++,k:pickOf(GEAR),r,on:false};rollAfix(it);S.gear.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});
+function addGear(r,k=pickOf(GEAR)){
+  const it={id:S.nextId++,k,r,on:false};rollAfix(it);S.gear.push(it);S.st.best=Math.max(S.st.best,r);events.push({k:'item',it});
   if(!gearOn(it.k))it.on=true;
   return it;
 }
+const rollW=from=>{const luck=1+.1*T('sortudo')+.3*S.gal+.1*lvShop('epico');return(ODDS[from]||BAU_ODDS[from]).map((w,r)=>r>2?w*luck:w)};
 function rollR(from){
-  const luck=1+.1*T('sortudo')+.3*S.gal+.1*lvShop('epico'),o=ODDS[from].map((w,r)=>r>2?w*luck:w);
+  const o=rollW(from);
   let n=Math.random()*o.reduce((a,b)=>a+b,0),r=0;
   while(r<TOP_R&&(n-=o[r])>=0)r++;
   return r;
@@ -321,7 +323,7 @@ const roll=from=>addItem(rollR(from));
 const rollGear=from=>addGear(rollR(from));
 const gearOn=k=>S.gear.find(g=>g.k===k&&g.on);
 function wear(id){const it=S.gear.find(g=>g.id===id);if(!it)return;const old=gearOn(it.k);if(old)old.on=false;if(old!==it)it.on=true}
-const wearBest=()=>{for(const k in GEAR){const a=S.gear.filter(g=>g.k===k).sort((x,y)=>y.r-x.r);a.forEach((g,i)=>g.on=!i)}};
+const wearBest=()=>{for(const k in GEAR){const a=S.gear.filter(g=>g.k===k).sort((x,y)=>y.r+(y.u?.5:0)-x.r-(x.u?.5:0));a.forEach((g,i)=>g.on=!i)}};
 const worn=who=>S.items.filter(i=>i.on===who);
 /* soma de um tipo; 2 ou 3 iguais formam conjunto e rendem mais */
 function bonus(who,type){
@@ -353,7 +355,7 @@ function equipBest(mode=S.mode){
 /* funde o que sobra e equipa de novo */
 function tidy(){equipBest();fuseAll(false);fuseAll(true);equipBest();wearBest()}
 function fuse(r,gear=false){
-  const key=gear?'gear':'items',spare=S[key].filter(i=>i.r===r&&(gear?!i.on:i.on===null)).slice(0,3);
+  const key=gear?'gear':'items',spare=S[key].filter(i=>i.r===r&&(gear?!i.on&&!i.u:i.on===null)).slice(0,3);
   if(r>=TOP_R||spare.length<3)return null;
   S[key]=S[key].filter(i=>!spare.includes(i));S.st.fuses++;
   return gear?addGear(r+1):addItem(r+1);
@@ -364,7 +366,7 @@ function fuseAll(gear){let n=0,top=0;for(let r=0;r<TOP_R;r++)for(let it;it=fuse(
 /* reciclar vale o mesmo que fundir (3 viram 1); escolher o resultado custa mais caro */
 const dustOf=it=>Math.pow(3,it.r)*cutMul();
 const raiseCost=it=>4*Math.pow(3,it.r),rerollCost=it=>2*Math.pow(3,it.r)*(it.lk?2:1)*forgeCut();
-const loose=it=>it.k?!it.on:it.on===null;
+const loose=it=>it.k?!it.on&&!it.u:it.on===null;
 const findItem=id=>S.items.find(i=>i.id===id)||S.gear.find(i=>i.id===id);
 /* só recicla o que ninguém está usando */
 function recycle(ids){

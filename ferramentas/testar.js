@@ -1,7 +1,7 @@
 // Confere as regras sem abrir o navegador. Uso: node ferramentas/testar.js
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const ler=f=>fs.readFileSync(path.join(__dirname,'..','jogo',f),'utf8');
-const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('regras.js')+ler('duelo.js');
+const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('baus.js')+ler('regras.js')+ler('duelo.js');
 /* cada teste roda num jogo novo e isolado */
 const tests={
 'compra em lote: x100 soma cem níveis e respeita o teto'(){
@@ -76,7 +76,8 @@ const tests={
   assert.ok(S.st.blocks>=14);assert.equal(events.filter(e=>e.k==='pot'&&e.c!==undefined).length,S.st.chests);assert.equal(bombing,false);
 },
 'forja: +1 a +5 nunca falha, e daí em diante a piedade garante'(){
-  const g=addGear(3);S.po=1e6;S.money=1e30;S.x.frag=1e4;const v=pLoot()+pDmg()+critP()+pHits()+bonus('me','fortuna')+bonus('me','matador')+bonus('me','eco');Math.random=()=>.9999;
+  /* com a mão não há golpe automático, e a bota não teria o que acelerar */
+  S.tool=1;const g=addGear(3);S.po=1e6;S.money=1e30;S.x.frag=1e4;const v=pLoot()+pDmg()+critP()+pHits()+bonus('me','fortuna')+bonus('me','matador')+bonus('me','eco');Math.random=()=>.9999;
   for(let i=1;i<=5;i++)assert.deepEqual(doUp(g.k),{ok:true,n:i});
   assert.ok(pLoot()+pDmg()+critP()+pHits()+bonus('me','fortuna')+bonus('me','matador')+bonus('me','eco')>v);
   let fails=0;for(let i=0;i<60&&upN(g.k)<15;i++){const n=upN(g.k),r=doUp(g.k);if(!r.ok)fails++;assert.ok(upN(g.k)>=n)}
@@ -156,12 +157,41 @@ const tests={
 'duelo: sozinho vence quase sempre, sem nota alta, e vencer abre o veio'(){
   S.tool=3;S.lv.forca=15;S.crew=[{i:0,col:2},{i:1,col:4}];let win=0;
   for(let i=0;i<40;i++){S.queue=[{k:i%4,hp:bossHp(i%4)}];F=newDuel(S.queue[0]);F.idle=9;while(F.phase==='rise'||F.phase==='fight')duelTick(.05);if(F.phase==='die')win++;assert.ok('BC'.includes(duelRank()))}
-  assert.ok(win>=32,win);const v=pLoot();F.phase='die';S.queue=[{k:0,hp:1}];const p=duelPrize();assert.ok(p.money>0&&p.rank);assert.ok(Math.abs(pLoot()/v-2)<1e-9);
+  assert.ok(win>=32,win);F.phase='die';S.queue=[{k:0,hp:1}];const p=duelPrize();assert.ok(p.money>0&&p.rank);
+  /* o prêmio pode vestir uma peça de minério: a conta do veio é com e sem ele, depois do prêmio */
+  const v=pLoot();delete S.x.on.tesouro;assert.ok(Math.abs(v/pLoot()-2)<1e-9);
 },
 'duelo: quem foge volta ferido, nunca abaixo de 40%'(){S.queue=[{k:1,hp:1000}];F=newDuel(S.queue[0]);F.hp=700;duelLost();assert.equal(S.queue[0].hp,700);F=newDuel(S.queue[0]);assert.equal(F.max,1000);F.hp=10;duelLost();assert.equal(S.queue[0].hp,400)},
+'baús: custam gemas, a chave vale antes, e sem nenhum dos dois não abre'(){
+  assert.equal(openBau('ferro'),null);S.x.gem=30;assert.equal(openBau('ferro').length,2);assert.equal(S.x.gem,0);
+  S.x.gem=500;S.x.bk.cosmico=1;assert.equal(openBau('cosmico').length,5);assert.equal(S.x.gem,500);assert.equal(S.x.bk.cosmico,0);assert.equal(events.length,0);
+},
+'baús: quanto mais caro, maior a chance de exclusivo'(){
+  const got={};for(const k in BAUS){let n=0;for(let i=0;i<1500;i++){S.x.bk={[k]:1};S.x.bp=0;S.gear=[];S.items=[];S.x.skins=['operario'];if(openBau(k).some(p=>p.exc))n++}got[k]=n/1500;assert.ok(Math.abs(got[k]-BAUS[k].exc)<.045,k+got[k])}
+  assert.ok(got.ferro<got.ouro&&got.ouro<got.estelar&&got.estelar<got.cosmico);
+  const by=Object.values(BAUS).map(b=>b.exc/b.cost);assert.deepEqual([...by].sort((a,b)=>a-b),by);
+},
+'baús: a barra cheia garante, e nenhuma peça repete antes de ter as oito'(){
+  Math.random=()=>.99;S.x.gem=1e6;let n=0;while(!bauFull()){assert.ok(!openBau('ferro').some(p=>p.exc));n++}assert.equal(n,25);
+  assert.ok(openBau('ferro').some(p=>p.t==='uni'));assert.equal(S.x.bp,0);
+  const seen=new Set(S.gear.filter(g=>g.u).map(g=>g.u));while(seen.size<8){S.x.bp=100;const p=openBau('ferro').find(p=>p.exc);assert.ok(!seen.has(p.u));seen.add(p.u)}
+  S.x.bp=100;assert.ok(openBau('ferro').find(p=>p.exc).up);S.gear.forEach(g=>{if(g.u)g.r=TOP_R});S.x.bp=100;assert.equal(openBau('ferro').find(p=>p.exc).t,'po');
+},
+'baús: peça exclusiva não funde nem desmonta, e o conjunto completo soma'(){
+  S.tool=3;for(const u in UNI)addUni(u);assert.equal(uniN(),8);assert.equal(uniSet(),1.6);assert.equal(hearts(),4);
+  S.gear.forEach(g=>g.on=false);assert.equal(uniSet(),1);assert.equal(fuseAll(true),null);assert.equal(recycle(S.gear.map(g=>g.id)),0);assert.equal(S.gear.length,8);
+  const it=S.gear[0],same={id:999,k:it.k,r:it.r,on:true};S.gear.push(same);wearBest();assert.equal(gearOn(it.k),it);
+},
+'baús: a primeira vitória do dia contra o Titã sempre dá chave'(){
+  Math.random=()=>.95;assert.equal(titanKey(0),null);assert.equal(titanKey(1),'ferro');assert.equal(titanKey(4),null);
+  NOW=()=>Date.now()+DAY;assert.equal(titanKey(4),'cosmico');assert.deepEqual(S.x.bk,{ferro:1,cosmico:1});
+  for(const w of KEY_LV)assert.equal(Object.values(w).reduce((a,b)=>a+b),100);
+},
 'terreno: cada planeta tem sua mania'(){
-  S.planet=0;reset();S.hp=S.hp.map((_,c)=>maxHp(0));const h=S.hp[2];S.dep[3]=1;breakBlock(3,1);assert.ok(Math.abs(S.hp[2]/h-.92)<1e-9);
-  S.planet=1;measure();reset();Math.random=()=>.1;breakBlock(3,1);assert.equal(S.dep[3],2);Math.random=()=>.99;breakBlock(3,1);assert.equal(S.dep[3],3);
+  /* bloco raro explode e leva outros junto: aqui a coluna precisa ser só de pedra comum */
+  const liso=()=>{while([0,1,2,3,4].some(r=>special(3,r)||formAt(3,r)))S.seed++};
+  S.planet=0;reset();liso();S.hp=S.hp.map((_,c)=>maxHp(0));const h=S.hp[2];S.dep[3]=1;breakBlock(3,1);assert.ok(Math.abs(S.hp[2]/h-.92)<1e-9);
+  S.planet=1;measure();reset();liso();Math.random=()=>.1;breakBlock(3,1);assert.equal(S.dep[3],2);Math.random=()=>.99;breakBlock(3,1);assert.equal(S.dep[3],3);
   S.planet=2;measure();reset();const v=armH();terrain(0,0,1);assert.ok(Math.abs(armH()/v-1.3)<1e-9);assert.equal(without(armH),v);
   S.planet=3;reset();for(let i=0;i<25;i++)tickLand(1);assert.ok(Math.abs(softRock()-1.4)<1e-9);S.pos=0;tickLand(1);assert.equal(softRock(),1);
   S.planet=5;measure();assert.ok(maxHp(3)<maxHp(4)&&maxHp(12)<maxHp(11));

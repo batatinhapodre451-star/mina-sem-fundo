@@ -4,7 +4,7 @@
    Cada resposta certa enche a postura dele. Cheia, ele cai e leva dano de sobra.
    Quem deixa o jogo aberto continua lutando sozinho, só que pior. */
 let F=null;
-const FAIXAS=5,DUEL_TIME=60,BROKEN=5,HEARTS=3;
+const FAIXAS=5,DUEL_TIME=60,BROKEN=5,HEARTS=3,hearts=()=>HEARTS+(uni('casaca')?1:0);
 const LAIR=[
   {name:'Engole-Trilhos',line:'Comeu a última equipe. Deixou os capacetes.',tip:'Ele mergulha e sai por baixo de você. Troque de faixa quando ela acender.'},
   {name:'Casco-Velho',line:'Onze brocas já quebraram nesse casco.',tip:'Desvie da investida: ele bate na parede e perde a postura.'},
@@ -14,7 +14,7 @@ const LAIR=[
 const bossHp=k=>without(()=>Math.max(teamDps(),pDmg()*3)*Math.pow(hunter('me'),.6))*BOSS_TIME*[1.35,1.45,1.45,1.55][k];
 
 function newDuel(b){
-  return{k:b.k,max:b.max||b.hp,hp:b.hp,shown:b.hp,time:DUEL_TIME,phase:'rise',t:0,stage:b.hp>(b.max||b.hp)*2/3?0:1,lane:2,guard:HEARTS,stun:0,ko:0,inv:0,brk:0,broken:0,weak:null,weakN:0,
+  return{k:b.k,max:b.max||b.hp,hp:b.hp,shown:b.hp,time:DUEL_TIME,phase:'rise',t:0,stage:b.hp>(b.max||b.hp)*2/3?0:1,lane:2,guard:hearts(),stun:0,ko:0,inv:0,brk:0,broken:0,weak:null,weakN:0,
     shield:0,shieldMax:1,combo:0,best:0,haz:[],rocks:[],shout:null,q:[],next:1.4,last:-1,idle:0,man:0,acc:0,gid:0,ev:[],good:0,auto:0,hits:0,breaks:0,perf:0};
 }
 const tele=f=>[1.55,1.3,1.1][f.stage];
@@ -101,7 +101,7 @@ function duelTick(dt){
   if(f.phase==='rise'){if(f.t>=2.6){f.phase='fight';f.t=0;f.ev.push({k:'ja'})}return}
   if(f.phase!=='fight')return;
   f.time-=dt;f.inv=Math.max(0,f.inv-dt);f.stun=Math.max(0,f.stun-dt);
-  if(f.ko>0&&(f.ko-=dt)<=0){f.ko=0;f.guard=HEARTS;f.inv=1.2;f.ev.push({k:'levantou'})}
+  if(f.ko>0&&(f.ko-=dt)<=0){f.ko=0;f.guard=hearts();f.inv=1.2;f.ev.push({k:'levantou'})}
   /* fase nova a cada terço de vida */
   const st=f.hp>f.max*2/3?0:f.hp>f.max/3?1:2;
   if(st>f.stage){f.stage=st;f.next=Math.max(f.next,1.3);if(f.broken<=0&&f.k===3)f.shield=f.shieldMax=f.max*.07;f.ev.push({k:'fase',n:st})}

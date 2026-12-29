@@ -2,7 +2,7 @@
 // Uso: node ferramentas/simular.js 2          (2 = número de sistemas)
 //      node ferramentas/simular.js 2 ninho 42 (força uma regra; 42 = sorteio)
 const fs=require('fs'),ler=f=>fs.readFileSync(require('path').join(__dirname,'..','jogo',f),'utf8');
-let src=ler('extras.js')+ler('sistemas.js')+ler('regras.js')+ler('duelo.js');
+let src=ler('extras.js')+ler('sistemas.js')+ler('baus.js')+ler('regras.js')+ler('duelo.js');
 const [,,systems='1',regra='',seeds='42,977,31337',patch='']=process.argv;
 for(const p of patch.split(';;').filter(Boolean)){const [a,b]=p.split('=>');if(!src.includes(a))throw a;src=src.replace(a,b)}
 const bot=`
