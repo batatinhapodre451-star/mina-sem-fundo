@@ -18,11 +18,11 @@ Pedido do dono do projeto: fazer tudo o que está em `docs/roadmap.md`, com layo
 ## Etapas (cada uma testada e publicada antes da próxima)
 - [x] 1. Temas por tokens, barra superior, dock/menu, gaveta e carregador de texturas
 - [x] 2. Sensação de jogo, transições curtas, x100, segurar para confirmar, prévia de compra, cópia de sessão, relatório offline
-- [ ] 3. Calendário de eventos e cartão ao vivo
-- [ ] 4. Calamidade, extrair ou descer, refinador, ligas, coleta (OPM), museu, geodos, marcos de fundo
-- [ ] 5. Seis armas com marcos e maestria, habilidades 1 a 5, passivas, equipamentos com afixos
-- [ ] 6. Pets, prestígio com duas moedas, loja, conquistas por nível
-- [ ] 7. Personalização completa e áudio com controles separados
-- [ ] 8. Trajes e Boneco TNT
+- [x] 3. Calendário de eventos e cartão ao vivo
+- [x] 4. Calamidade, extrair ou descer, refinador, ligas, coleta (OPM), museu, geodos, marcos de fundo
+- [x] 5. Seis armas com marcos e maestria, habilidades 1 a 5, passivas, equipamentos com afixos
+- [x] 6. Pets, prestígio com duas moedas, loja, conquistas por nível
+- [x] 7. Personalização completa e áudio com controles separados
+- [x] 8. Trajes e Boneco TNT
 - [ ] 9. Arcade com os seis minijogos
 - [ ] 10. Equilíbrio no simulador, incluindo a espera longa no começo do segundo sistema, e revisão final

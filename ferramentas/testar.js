@@ -11,6 +11,66 @@ const tests={
   S.opts.not='engenharia';assert.equal(fmt(1240000),'1,24E6');assert.equal(fmt(12400000),'12,40E6');
   S.opts.not='completo';assert.equal(fmt(1240000),'1.240.000');
 },
+'coleta: sem capacidade o minério fica no chão, e recolher devolve com bônus'(){
+  S.x.flow=0;S.money=0;haul(100);assert.equal(S.money,0);assert.equal(S.x.pile.n,1);
+  sweep(Infinity,1.1);assert.ok(Math.abs(S.money-110)<1e-6);assert.equal(S.x.pile.n,0);
+  for(let i=0;i<PILE_MAX;i++)haul(1);haul(100);assert.equal(S.x.pile.n,PILE_MAX);assert.ok(Math.abs(S.x.pile.v-PILE_MAX-50)<1e-6);
+},
+'coleta: o tempo esvazia o chão'(){S.tool=1;for(let i=0;i<10;i++)haul(5);tickX(10,false);assert.equal(S.x.pile.n,0);assert.ok(S.money>=50)},
+'calamidade: enche, atordoa na Lua e acalma com quatro respostas'(){
+  S.planet=1;measure();S.crew=[0,1,2].map(i=>({i,col:i}));S.x.cal=99.99;tickX(1,true);shakeUp(.5);assert.ok(S.x.cala);assert.equal(S.crew.filter(m=>m.out>0).length,3);
+  assert.equal(crewHit(S.crew[0]),null);S.crew.forEach(wake);const g=S.x.geo;answer(1);assert.equal(S.x.cala,null);assert.equal(S.x.geo,g+1);
+},
+'calamidade: sem resposta passa sozinha e a equipe volta'(){S.crew=[{i:0,col:0},{i:1,col:1}];S.x.cal=100;startCalamity();for(let i=0;i<40;i++)tickX(1,false);assert.equal(S.x.cala,null);assert.ok(S.crew.every(m=>!(m.out>0)))},
+'bônus de momento não entram na medida do planeta'(){
+  S.tool=3;S.planet=4;const a=without(()=>[pDmg(),pHits(),pLoot()].join());S.x.cala={k:3,t:9,got:0};S.x.on.sobrecarga=5;S.x.pile.n=40;S.x.tax=5;S.x.w='sonda';S.x.xp.sonda=1e6;
+  const w=S.x.w;S.x.xp.sonda=0;assert.equal(without(()=>[pDmg(),pHits(),pLoot()].join()),a);S.x.w=w;
+},
+'elevador: sacar paga o lote vezes o andar, e o escudo zerado deixa 40%'(){
+  S.x.lote=value(60);const v=S.x.lote;assert.ok(dive());S.x.dive.n=2;S.money=0;cashOut();assert.ok(Math.abs(S.money-v*1.9)<1e-6);
+  S.x.lote=v;dive();S.x.dive.shield=1;S.money=0;assert.equal(descend().lost,true);assert.ok(Math.abs(S.money-v*.4)<1e-6);assert.equal(S.x.dive,null);
+},
+'refinador: toda bola cai numa faixa em todos os planetas'(){
+  S.x.ref={bolas:10,pinos:10,dup:10,buraco:10};for(let p=0;p<7;p++){const b=plinko(p);assert.ok(b.length>=28&&b.length<=60);assert.ok(b.every(x=>x.slot>=0&&x.slot<7&&x.path.length<2400&&x.win>0),'planeta '+p)}
+},
+'ligas: gastam os dois minérios e aumentam o bônus'(){
+  S.x.ore=S.x.ore.map(()=>1e4);S.x.bar=5;const a=without(pLoot);assert.ok(forgeLiga(0));assert.ok(S.x.ore[0]<1e4&&S.x.ore[1]<1e4&&S.x.ore[2]===1e4);assert.ok(without(pLoot)>a);S.x.bar=0;assert.equal(forgeLiga(0),false);
+},
+'geodo: todo prêmio funciona, e o imposto passa'(){
+  const r=Math.random;for(let i=0;i<60;i++){S.x.geo=1;Math.random=()=>(i+.5)/60;const g=openGeode();Math.random=r;assert.ok(g.txt)}
+  S.x.tax=15;tickX(16,true);assert.equal(S.x.tax,0);assert.equal(openGeode(),null);
+},
+'armas: o nível fica guardado ao trocar e no prestígio'(){
+  S.x.wOpen=Object.keys(ARMS);gainXp(400);const l=wl('sismica');assert.ok(l>5);wield('martelo');assert.equal(wl(),0);wield('sismica');assert.equal(wl(),l);S.planet=2;prestige();assert.equal(wl('sismica'),l);
+},
+'armas: nenhum marco trava o golpe'(){
+  S.tool=6;for(const k in ARMS){S.planet=k==='sonda'?4:1;measure();reset();S.x.w=k;S.x.xp[k]=1e7;for(let i=0;i<300&&!S.arrived;i++){swingOnce();follow();events=[]}hammer(1);saw(S.pos,.1);assert.ok(S.st.blocks>0)}
+},
+'habilidades: precisam de ponto, recarregam e a dobra acelera só a equipe'(){
+  assert.equal(useAb(0),false);learnAb(0);assert.equal(learnAb(1),false);assert.ok(useAb(0));assert.equal(useAb(0),false);assert.ok(S.x.on.sobrecarga>0);tickX(61,true);assert.ok(useAb(0));
+  S.x.on.dobra=1;assert.equal(crewRush(false),15);
+},
+'pets: repetido vira essência e todos os poderes funcionam'(){
+  addPet('toupeira');const e=S.x.ess;addPet('toupeira');assert.ok(S.x.ess>e);S.planet=5;measure();reset();
+  for(const k in PETS){S.x.pets[k]=30;S.x.act=[k];S.x.qcd=0;assert.ok(usePet());assert.equal(usePet(),null)}
+},
+'prestígio: dá fragmentos, volta à Terra e guarda o que é permanente'(){
+  assert.equal(prestige(),0);S.planet=3;S.tool=6;S.money=1e9;S.rel={2:3};S.x.pets={sonda:4};const g=S.gal,n=fragGain();assert.ok(n>10);assert.equal(prestige(),n);
+  assert.deepEqual([S.planet,S.tool,S.money,S.gal,S.rel[2],S.x.pets.sonda,S.x.frag],[0,0,0,g,3,4,n]);
+},
+'loja: custo cresce e o ramo sem limite não acaba'(){S.x.frag=1e9;const a=shopCost('ressonancia');for(let i=0;i<60;i++)assert.ok(buyShop('ressonancia'));assert.ok(shopCost('ressonancia')>a*100);buyShop('autobuy');assert.equal(buyShop('autobuy'),false)},
+'calendário: cada tipo aparece a cada 6 horas, por 25 minutos'(){
+  const t=Date.UTC(2026,0,5);assert.equal(calendar(t+60e3).on!==null,true);assert.equal(calendar(t+26*60e3).on,null);const ids=[0,1,2].map(i=>calendar(t+i*QUICK_CYCLE).on.id);assert.equal(new Set(ids).size,3);assert.equal(calendar(t+3*QUICK_CYCLE).on.id,ids[0]);assert.ok(calendar(t).next.every((n,i,a)=>!i||n.at-a[i-1].at===QUICK_CYCLE));
+},
+'contrato: planeta do dia conta em dobro e só paga uma vez'(){
+  S.planet=dayPlanet();contractStep(0);assert.equal(contract().n[0],2);contract().n=[250,25,2];assert.ok(claimContract());assert.equal(claimContract(),null);assert.equal(S.x.key,2);
+},
+'Boneco TNT: chance exata, sem depender do tamanho do pacote'(){
+  assert.equal(TNT_CHANCE,1e-8);const r=Math.random;try{Math.random=()=>.99999e-8;S.x.tnt=0;assert.equal(rollTnt(1),true);assert.equal(S.x.tnt,1);S.x.skins=['operario'];Math.random=()=>1.0001e-8;assert.equal(rollTnt(1),false);
+  Math.random=()=>9.999e-7;assert.equal(rollTnt(100),true);S.x.skins=['operario'];Math.random=()=>1.0001e-6;assert.equal(rollTnt(100),false)}finally{Math.random=r}
+},
+'Boneco TNT: guarda a arma e devolve ao trocar'(){S.x.xp.sismica=5000;const l=wl();gainSkin('tnt');wearSkin('tnt');assert.equal(has('sismica',10),false);S.tool=3;for(let i=0;i<6;i++)tntBlast(S.pos);assert.ok(S.st.blocks>0);wearSkin('operario');assert.equal(S.x.w,'sismica');assert.ok(wl()>=l);assert.ok(has('sismica',10))},
+'quem já jogava recebe pets, armas e pontos do caminho feito'(){S.st.blocks=9;S.st.bosses=5;S.gal=1;S.planet=2;veteran();assert.equal(S.x.sp,10);assert.equal(S.x.frag,20);assert.ok(S.x.wOpen.length===6&&S.x.pets.baleia)},
 'rotas: duas, uma de cada tipo, estáveis e sem repetir a atual'(){
   for(let s=0;s<300;s++)for(const r of['',...Object.keys(RULES)]){
     S.seed=s;S.rule=r;const a=routes();

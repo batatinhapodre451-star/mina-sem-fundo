@@ -3,18 +3,19 @@ const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 /* cada grupo do menu abre suas abas; id da aba = id do painel, menos nos três com nome antigo */
 const PANEL={shop:'list',ev:'evs'},pid=t=>PANEL[t]||t;
 const GROUPS=[
-  {name:'Arsenal',icon:'<path d="M4 20 14 10M9 5c5-3 10 0 11 1-1 1-1 6-1 9-2-4-6-8-10-10z"/>',tabs:{shop:'Melhorias',bag:'Encantos',hero:'Equipamentos',tal:'Talentos'}},
-  {name:'Equipe',icon:'<path d="M5 13a7 7 0 0 1 14 0M3 13h18M12 6V4M8 13v2a4 4 0 0 0 8 0v-2"/>',tabs:{team:'Ajudantes'}},
-  {name:'Meta',icon:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8"/>',tabs:{col:'Museu',ach:'Conquistas'}},
-  {name:'Eventos',icon:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 14l2 2 4-4"/>',tabs:{ev:'Hoje'}},
-  {name:'Ajustes',icon:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',tabs:{cfg:'Tela e som',sav:'Save'}}];
-const DRAW={bag:()=>drawBag(),ev:()=>drawEvents(),hero:()=>drawHero(),tal:()=>drawTalents(),col:()=>drawCollection(),ach:()=>drawAchs(),cfg:()=>drawConfig(),sav:()=>drawSave()};
+  {name:'Arsenal',icon:'<path d="M4 20 14 10M9 5c5-3 10 0 11 1-1 1-1 6-1 9-2-4-6-8-10-10z"/>',tabs:{shop:'Melhorias',arm:'Armas',hab:'Habilidades',bag:'Encantos',hero:'Equipamentos',tal:'Talentos'}},
+  {name:'Equipe',icon:'<path d="M5 13a7 7 0 0 1 14 0M3 13h18M12 6V4M8 13v2a4 4 0 0 0 8 0v-2"/>',tabs:{team:'Ajudantes',pet:'Pets'}},
+  {name:'Meta',icon:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8"/>',tabs:{pre:'Prestígio',loj:'Loja',ref:'Refinaria',ach:'Conquistas',col:'Museu'}},
+  {name:'Eventos',icon:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 14l2 2 4-4"/>',tabs:{ev:'Hoje',cal:'Agenda'}},
+  {name:'Oficina',icon:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',tabs:{ski:'Trajes',cfg:'Tela e som',sav:'Save'}}];
+const DRAW={arm:()=>drawArms(),hab:()=>drawAbils(),pet:()=>drawPets(),pre:()=>drawPrestige(),loj:()=>drawShop(),ref:()=>drawRefinery(),cal:()=>drawCalendar(),ski:()=>drawSkins(),bag:()=>drawBag(),ev:()=>drawEvents(),hero:()=>drawHero(),tal:()=>drawTalents(),col:()=>drawCollection(),ach:()=>drawAchs(),cfg:()=>drawConfig(),sav:()=>drawSave()};
 /* quantas coisas prontas há em cada aba: só salto de verdade, não qualquer compra barata */
 const BADGE={
   shop:()=>{const n=TOOLS[S.tool+1];return n&&S.planet>=(n.planet||0)&&S.money>=price(n)?1:0},
   tal:()=>TREE.some((b,bi)=>b.nodes.some((_,i)=>canTalent(bi,i)))?S.pts:0,
   team:()=>{const w=CREW[S.crew.length];return w&&S.tool&&S.planet>=w.planet&&S.money>=price(w)?1:0},
-  ach:()=>ACHS.filter((_,i)=>canAch(i)).length,
+  ach:()=>ACHS.filter((_,i)=>canAch(i)).length+Object.keys(FEATS).filter(canFeat).length,
+  hab:()=>S.x.sp,pet:()=>S.x.act.length<Math.min(petSlots(),Object.keys(S.x.pets).length)?1:0,ref:()=>LIGAS.filter((_,i)=>canLiga(i)).length,cal:()=>(canContract()?1:0)+(canTrail()?1:0),
   ev:()=>claimable()};
 const badge=t=>BADGE[t]?BADGE[t]():0;
 let grp=0;const lastTab=[];
@@ -64,10 +65,12 @@ function perMinute(){
 }
 function topUi(){
   set($('opm'),`${fmt(perMinute())} blocos/min`);
-  const e=S.ev;$('live').classList.toggle('on',!!e);
-  set($('live'),e?`${EVENTS[e.type].name} · ${clock(e.left)}`:`Evento em ${clock(Math.max(0,S.evWait))}`);
+  const e=S.ev,q=calendar(NOW(),0).on;$('live').classList.toggle('on',!!e||!!q);liveTab=q?'cal':'ev';
+  $('coins2').hidden=!S.x.frag&&!S.x.selo;set($('coins2'),`${fmt(S.x.frag)} frag. · ${S.x.selo} ${S.x.selo===1?'selo':'selos'}`);$('opm').classList.toggle('warn',saturated());
+  set($('live'),q?`${q.name} · ${span2(q.left)}`:e?`${EVENTS[e.type].name} · ${clock(e.left)}`:`Evento em ${clock(Math.max(0,S.evWait))}`);
 }
-$('live').addEventListener('click',()=>setTab('ev'));
+let liveTab='ev';
+$('live').addEventListener('click',()=>setTab(liveTab));
 $('mute').addEventListener('click',()=>{S.mute=!S.mute;muteIcon();ambient();if(!S.mute)sfx('buy');save()});
 $('zen').addEventListener('click',()=>zen(true));$('unzen').addEventListener('click',()=>zen(false));
 $('theme').addEventListener('click',()=>{const k=themes(),i=k.indexOf(S.opts.theme);S.opts.theme=k[(i+1)%k.length];applyOpts();toast('Tema: '+THEMES[S.opts.theme],1500);save()});
@@ -81,6 +84,7 @@ function preview(u,n){
   S.lv[u.id]=l+n;const b=dpsParts().total,m2=pLoot()*(1+.25*S.lv.refino),h2=hunter('me');S.lv[u.id]=l;
   const up=(x,y)=>{const v=(y/x-1)*100;return v>=1000?`${fmt(y/x)}x`:`+${fmt1(v)}%`},o=[];
   if(b>a*1.0001)o.push(up(a,b)+' de dano');if(m2>m*1.0001)o.push(up(m,m2)+' de minério');if(h2>h*1.0001)o.push(up(h,h2)+' em chefes');
+  if(u.id==='coleta')o.push(`+${fmt(20*n)} blocos por minuto, antes dos bônus`);
   if(u.id==='forca'){const left=10-l%10;o.push(n>=left?'passa pela dobra':`dobra em ${left} ${left===1?'nível':'níveis'}`)}
   return o.length?'→ '+o.join(', '):'';
 }
@@ -210,6 +214,6 @@ function drawSave(){
 }
 function wipeAll(){
   keepPrevious();const opts=S.opts;S=fresh();S.opts=opts;gold=null;reset();cam=0;F=null;lastTier=null;redraw();save();setTab('shop');
-  toast('Progresso apagado. Dá para desfazer em Ajustes, na aba Save',5000);
+  toast('Progresso apagado. Dá para desfazer na Oficina, aba Save',5000);
 }
 buildMenu();
