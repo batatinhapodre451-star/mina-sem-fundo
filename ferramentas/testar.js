@@ -71,6 +71,14 @@ const tests={
 },
 'Boneco TNT: guarda a arma e devolve ao trocar'(){S.x.xp.sismica=5000;const l=wl();gainSkin('tnt');wearSkin('tnt');assert.equal(has('sismica',10),false);S.tool=3;for(let i=0;i<6;i++)tntBlast(S.pos);assert.ok(S.st.blocks>0);wearSkin('operario');assert.equal(S.x.w,'sismica');assert.ok(wl()>=l);assert.ok(has('sismica',10))},
 'quem já jogava recebe pets, armas e pontos do caminho feito'(){S.st.blocks=9;S.st.bosses=5;S.gal=1;S.planet=2;veteran();assert.equal(S.x.sp,10);assert.equal(S.x.frag,20);assert.ok(S.x.wOpen.length===6&&S.x.pets.baleia)},
+'bomba: os blocos que ela abre não soltam poção'(){
+  S.tool=3;S.lv.alquimia=10;measure();reset();const r=Math.random;Math.random=()=>.0101;try{bomb()}finally{Math.random=r}
+  assert.ok(S.st.blocks>=14);assert.equal(events.filter(e=>e.k==='pot'&&e.c!==undefined).length,S.st.chests);assert.equal(bombing,false);
+},
+'arcade: horários em UTC'(){
+  const d=(...a)=>Date.UTC(...a);assert.ok(arcOpen('radar',d(2026,0,7,3,14)));assert.ok(!arcOpen('radar',d(2026,0,7,3,16)));assert.ok(arcOpen('defesa',d(2026,0,7,5)));assert.ok(!arcOpen('defesa',d(2026,0,8,5)));
+  assert.ok(arcOpen('titan',d(2026,0,10)));assert.notEqual(arcOpen('expresso',d(2026,0,10,5)),arcOpen('expresso',d(2026,0,17,5)));assert.equal(arcOpen('expresso',d(2026,0,10,5)),arcOpen('expresso',d(2026,0,11,5)));for(let i=0;i<60;i++)assert.equal(arcOpen('mergulho',d(2026,0,1+i)),aligned(d(2026,0,1+i)));
+},
 'rotas: duas, uma de cada tipo, estáveis e sem repetir a atual'(){
   for(let s=0;s<300;s++)for(const r of['',...Object.keys(RULES)]){
     S.seed=s;S.rule=r;const a=routes();

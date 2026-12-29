@@ -24,5 +24,5 @@ Pedido do dono do projeto: fazer tudo o que está em `docs/roadmap.md`, com layo
 - [x] 6. Pets, prestígio com duas moedas, loja, conquistas por nível
 - [x] 7. Personalização completa e áudio com controles separados
 - [x] 8. Trajes e Boneco TNT
-- [ ] 9. Arcade com os seis minijogos
-- [ ] 10. Equilíbrio no simulador, incluindo a espera longa no começo do segundo sistema, e revisão final
+- [x] 9. Arcade com os seis minijogos
+- [x] 10. Equilíbrio no simulador, incluindo a espera longa no começo do segundo sistema, e revisão final

@@ -50,7 +50,7 @@ const alignHere=()=>!sober&&aligned()&&alignPair().includes(S.planet);
 const ARCADE={
   radar:{name:'Escavação por Radar',when:'A cada 3 h, por 15 min',open:n=>n%(3*HOUR)<15*60e3},
   esteira:{name:'Esteira do Caos',when:'Uma vez por dia',daily:true,open:()=>true},
-  expresso:{name:'Expresso do Abismo',when:'Fins de semana alternados',open:n=>weekend(n)&&Math.floor((utcDay(n)+4)/7)%2===0},
+  expresso:{name:'Expresso do Abismo',when:'Fins de semana alternados',open:n=>weekend(n)&&Math.floor((utcDay(n)+3)/7)%2===0},
   defesa:{name:'Defesa do Núcleo',when:'Toda quarta-feira',open:n=>new Date(n).getUTCDay()===3},
   titan:{name:'Fissura do Titã',when:'Todo fim de semana',open:n=>weekend(n)},
   mergulho:{name:'Mergulho de Oxigênio',when:'Durante o Alinhamento Orbital',open:n=>aligned(n)}};

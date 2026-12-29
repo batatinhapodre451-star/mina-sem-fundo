@@ -276,3 +276,19 @@ textarea{width:100%;height:64px;background:#0006;color:var(--text-primary);borde
 .skinpic{width:88px;height:110px;margin:0 auto}.card .skinpic{width:132px;height:165px}
 @media (orientation:portrait) and (max-width:900px){.buffs{top:104px;bottom:auto}.game:not(.fechado) .buffs{display:none}.side{left:10px;top:8px}}
 @media (orientation:landscape) and (max-height:500px){.side{max-width:46%}.tick{min-height:34px}.buffs{display:none}}
+
+/* ---------- arcade ---------- */
+.arcade{position:absolute;inset:0;z-index:15;background:var(--bg-deep);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.arcade header{display:flex;align-items:center;gap:12px;padding:2px 4px 2px 12px;border-bottom:1px solid var(--border-subtle);min-height:48px}
+.arcade header b{color:var(--accent-primary)}
+.arcade header span{flex:1;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+#acanvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+.apads{display:flex;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none}
+.apads:empty{display:none}
+.apads button{flex:1;max-width:170px;min-height:54px;border-radius:12px;background:var(--surface-elevated);border:1px solid var(--accent-tech);font-weight:700;font-size:18px;touch-action:none;padding:0 4px}
+.apads button:disabled,.apads .wait{opacity:.35}
+.apads button:active{background:var(--accent-tech);color:var(--ink)}
+.acard{position:absolute;inset:0;display:grid;place-items:center;background:#05070cb0;padding:12px}
+@media (orientation:portrait) and (max-width:480px){.arcade header b{display:none}.arcade header span{text-align:left}}
+@media (orientation:landscape) and (max-height:500px){.apads{position:absolute;right:env(safe-area-inset-right);left:0;bottom:0;padding:6px;justify-content:space-between;pointer-events:none}.apads button{pointer-events:auto;flex:0 1 84px;min-height:46px;opacity:.85}}
+@media (orientation:landscape) and (max-height:500px){[data-g=esteira] .apads{display:none}}
