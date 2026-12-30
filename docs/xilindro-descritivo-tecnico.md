@@ -1,6 +1,6 @@
 # Xilindró: descritivo técnico completo
 
-Versão 3.0.1, de 30 de dezembro de 2026.
+Versão 3.2.0, de 30 de dezembro de 2026.
 Jogar: https://batatinhapodre451-star.github.io/mina-sem-fundo/prisao/
 
 ## 1. Resumo
@@ -14,10 +14,10 @@ Xilindró é um jogo de administrar uma prisão em 3D, no estilo tycoon. O ônib
 | Motor 3D | Three.js 0.188.0 |
 | Linguagem | JavaScript puro, em módulos, sem etapa de montagem |
 | Tamanho | Cerca de 0,95 MB sem compressão, dos quais 0,58 MB são o Three.js |
-| Código próprio | 15 módulos e 503 funções |
+| Código próprio | 15 módulos e 599 funções |
 | Servidor | Nenhum. O save fica no aparelho |
 | Pagamento real, anúncio e login | Não tem |
-| Testes automáticos | 106 verificações |
+| Testes automáticos | 156 verificações |
 
 ## 2. Motores e tecnologias
 
@@ -96,13 +96,14 @@ Um dia dura 278 segundos no ritmo 1x.
 
 | Fase | Duração | Relógio do jogo | O que acontece |
 |---|---|---|---|
-| Banho | 38 s | 06:30 a 08:00 | Banho |
-| Café | 42 s | 08:00 a 09:30 | Refeição |
-| Trabalho | 44 s | 09:30 a 13:00 | Cozinha, Oficina e Lavanderia. Quem sobra faz faxina |
-| Banho de sol | 42 s | 13:00 a 15:00 | Pátio e Quadra |
-| Visita | 38 s | 15:00 a 17:00 | Visita e Biblioteca. Dura 14 s se nenhuma das duas existir |
-| Jantar | 38 s | 17:00 a 19:00 | Refeição |
-| Cela | 36 s | 19:00 a 06:30 | Sono na cela, que paga a diária |
+| Banho | 34 s | 06:00 a 07:30 | Banho |
+| Café | 34 s | 07:30 a 08:30 | Refeição |
+| Plantação | 48 s | 08:30 a 11:00 | Plantação, com escolta de quem se recusa |
+| Trabalho | 46 s | 11:00 a 14:00 | Cozinha, Oficina e Lavanderia. Quem sobra faz faxina |
+| Banho de sol | 36 s | 14:00 a 15:30 | Pátio e Quadra |
+| Visita | 34 s | 15:30 a 17:30 | Visita e Biblioteca. Dura 14 s se nenhuma das duas existir |
+| Jantar | 34 s | 17:30 a 19:00 | Refeição |
+| Cela | 38 s | 19:00 a 06:00 | Sono na cela, que paga a diária |
 
 ## 5. Etapas e alas
 
@@ -116,9 +117,12 @@ Um dia dura 278 segundos no ritmo 1x.
 | Banho de sol | R$ 9 | 12 s | 2 → 8 | R$ 45 | ×1,114 | já vem pronta | – | 0 / 0 |
 | Cozinha | R$ 45 | 15 s | 1 → 4 | R$ 340 | ×1,116 | R$ 280 | – | 2 / 3 |
 | Visita | R$ 130 | 12 s | 2 → 6 | R$ 4,20 mil | ×1,116 | R$ 7,00 mil | 4 | 0 / 1 |
+| Plantação | R$ 300 | 13 s | 2 → 8 | R$ 16,0 mil | ×1,116 | R$ 22,0 mil | – | 3 / 1 |
 | Oficina | R$ 600 | 15 s | 2 → 6 | R$ 50,0 mil | ×1,116 | R$ 70,0 mil | 9 | 0 / 3 |
 | Quadra | R$ 3,20 mil | 13 s | 4 → 8 | R$ 600 mil | ×1,117 | R$ 800 mil | 16 | 0 / 1 |
 | Lavanderia | R$ 15,0 mil | 14 s | 2 → 6 | R$ 8,00 mi | ×1,117 | R$ 12,0 mi | 26 | 3 / 3 |
+| Refeitório Oeste | R$ 2,60 mil | 6 s | 2 → 4 | R$ 450 mil | ×1,116 | R$ 300 mil | – | 1 / 2 |
+| Academia | R$ 36,0 mil | 13 s | 3 → 8 | R$ 24,0 mi | ×1,117 | R$ 30,0 mi | – | 0 / 2 |
 | Enfermaria | R$ 90,0 mil | 14 s | 2 → 5 | R$ 80,0 mi | ×1,117 | R$ 60,0 mi | 34 | 1 / 2 |
 | Biblioteca | R$ 260 mil | 13 s | 3 → 6 | R$ 800 mi | ×1,117 | R$ 200 mi | 42 | 0 / 1 |
 | Audiência | R$ 40 | 9 s | 1 → 3 | R$ 700 | ×1,11 | R$ 1,10 mil | – | 0 / 1 |
@@ -127,7 +131,7 @@ Marcos nos níveis 10, 25, 50, 75, 100, 150 e 200: cada um **dobra** o ganho. A 
 
 ## 6. Celas
 
-São 32 celas em quatro blocos de 8. A primeira cela extra custa R$ 40, e cada uma custa 1,7 vez a anterior.
+São 32 celas em quatro blocos de 8 nos três primeiros presídios, 40 no quarto e 48 a partir do quinto. Com beliches, cabem até 96 presos. A primeira cela extra custa R$ 40, e cada uma custa 1,7 vez a anterior.
 
 | Bloco | Abre por | Bônus de bloco completo |
 |---|---|---|
@@ -135,6 +139,8 @@ São 32 celas em quatro blocos de 8. A primeira cela extra custa R$ 40, e cada u
 | Bloco B | R$ 18,0 mil | Trabalho pesado: +40% no trabalho |
 | Bloco C | R$ 16,0 mi | Segurança máxima: 60% menos túnel e fuga |
 | Bloco D | R$ 1,50 bi | Ala VIP: +50% no check-in |
+| Bloco E | R$ 30,0 bi | Cozinha própria: +40% nas refeições |
+| Bloco F | R$ 1,50 tri | Ala modelo: +20% em todo o dinheiro |
 
 O bônus pede as 8 celas prontas, com os dez itens no nível 3 ou acima.
 
@@ -216,6 +222,10 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 | Patrulha K9 | Cachorro, 40% mais veloz e acha 85% dos túneis |
 | Negociador | Acalma a turma e encerra rebelião na conversa |
 | Inspetor | Acha objeto proibido e dobra o prêmio |
+| Médico | Machucado sara em metade do tempo e volta logo para a rotina |
+| Blindado | 35% mais força contra preso perigoso. Com dois, ninguém derruba a guarda |
+| Atirador de elite | Dardo tranquilizante: age antes dos outros chegarem |
+| Comandante | A equipe toda fica 15% mais forte. Só um conta |
 
 **Forja:** três peças iguais viram uma da raridade seguinte.
 
@@ -249,8 +259,19 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 | Passarela dos guardas | R$ 400 mil | Guardas vigiam do alto e agem de cima: força +20% |
 | Capela e terapia | R$ 120 mil | Conversa toda semana: a tensão da prisão cai 25% |
 | Painéis solares | R$ 1,50 mi | Energia +20% |
+| Uniforme de trabalho | R$ 28,0 mil | Bota e luva para todos: 5% menos recusa na Plantação |
+| Cerca e sombrite | R$ 35,0 mil | Chuva e calor não atrapalham a horta: 8% menos recusa |
+| Capataz | R$ 55,0 mil | Um guarda fixo na horta: 7% menos recusa |
+| Equipe de manutenção | R$ 60,0 mil | Mais um técnico: consertos 60% mais rápidos |
+| Cisterna da chuva | R$ 110 mil | Com chuva, a horta não gasta água e a reserva enche mais rápido |
+| Detector de metais | R$ 300 mil | Recolhe 85% dos objetos na saída da horta e da oficina |
+| Ala disciplinar | R$ 450 mil | A Solitária passa a caber 8, com um guarda fixo na escolta |
+| Pátio de logística | R$ 900 mil | Dois caminhões: a doca é atendida na metade do tempo |
+| Portão expresso | R$ 3,00 mi | Check-in 30% mais rápido |
+| Centro de logística agrícola | R$ 250 mi | A horta exporta safra premium: a sobra rende quase 4 vezes mais |
 | Drone de vigilância | R$ 9,00 mi | Patrulha o muro: 35% menos fuga e fujão pego mais rápido |
 | Guarita e canil | R$ 3,50 mi | Libera a patrulha com cachorro e faz a guarda chegar 20% antes. Pede reputação 20. |
+| Arsenal | R$ 20,0 mi | Libera o guarda blindado e o atirador de elite, para segurar preso de alta periculosidade. Pede o presídio 3. |
 
 ## 11. Direção e progresso
 
@@ -260,12 +281,15 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 |---|---|---|---|
 | Linha-dura | Contenção | 10 | Força da guarda +10% |
 | Linha-dura | Torres de vigia | 3 | 12% menos fuga e tensão |
-| Linha-dura | Revista rápida | 4 | Revista geral volta 20s antes |
+| Linha-dura | Revista rápida | 4 | Revista geral volta 35s antes |
+| Linha-dura | Protocolo de contenção | 4 | Trancar bloco volta 25s antes |
+| Linha-dura | Disciplina de ferro | 5 | Castigo 12% mais rápido e a turma sente mais |
 | Humanista | Acolhimento | 10 | Reabilitação +12% |
 | Humanista | Cursos | 5 | Trabalho paga +10% |
 | Humanista | Escuta | 5 | 8% menos briga |
 | Engenharia | Economia | 8 | Gasta 8% menos água e energia |
-| Engenharia | Autorreparo | 3 | Conserto sozinho em 29s |
+| Engenharia | Autorreparo | 3 | Conserto sozinho em 63s |
+| Engenharia | Mecanização da lavoura | 5 | Horta 6% mais rápida, com 8% menos água |
 | Engenharia | Check-in expresso | 5 | Check-in 10% mais rápido |
 
 **Políticas** (compradas com estrelas de presos reabilitados):
@@ -275,6 +299,7 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 | Verba do governo | 12 | 2 | Tudo paga +20% |
 | Encarregado de obras | 1 | 3 | Libera o botão que compra o que está barato |
 | Escola | 5 | 4 | Reabilitação 15% mais rápida |
+| Trabalho remunerado | 5 | 4 | Recusa 10% menor, e a horta reabilita mais |
 | Psicóloga | 5 | 5 | 12% menos confusão |
 | Turno da noite | 6 | 4 | Rende 9 horas com o jogo fechado |
 | Plantão reforçado | 5 | 6 | Rende 68% com o jogo fechado |
@@ -288,12 +313,75 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 | Hora extra | Trabalho paga 40% a mais | Tensão +10 |
 | Visita ampliada | Reabilitação 25% mais rápida | 50% mais objetos proibidos |
 | Toque de recolher | 40% menos confusão | Reabilitação 25% mais lenta |
+| Turno de enxada | Plantação paga 60% a mais e dobra as caixas | Recusa +15% e tensão +10 |
 | Racionamento | Gasta 25% menos água e energia | Tensão +7 |
 | Triagem rápida | Check-in 25% mais rápido | 50% mais objetos proibidos |
 
 **Contas:** ganho por minuto de cada fonte, menos salários (0,6% da renda por guarda), água (2%) e energia (2%, ou 1,2% com painéis solares).
 
-**Rede de unidades (recomeço com bônus):** a primeira pede R$ 3 bi ganhos e 40 reabilitados. Cada unidade seguinte pede 12 vezes mais dinheiro e 20 reabilitados a mais. Recomeça a prisão em outro cenário (deserto, montanha ou ilha) e dá estrelas de diretor: +15% de renda e +5% de reabilitação cada, com teto de 2,5 vezes na reabilitação. Cada unidade soma também +50% de renda.
+**Prestígio:** ao ganhar a meta de dinheiro no presídio atual, dá para inaugurar o próximo. Prédio, celas, presos e dinheiro recomeçam. Equipe, talentos, políticas, gemas e passe vão junto.
+
+| Presídio | Meta para inaugurar o próximo | Paga | Libera |
+|---|---|---|---|
+| 1 | R$ 200 mi | ×1 | Começo do jogo |
+| 2 | R$ 5,00 bi | ×3 | Beliches: 2 presos por cela. Ala oeste com o Refeitório Oeste. Guarda médico |
+| 3 | R$ 125 bi | ×8 | Presos de alta periculosidade. Academia. Arsenal, com guarda blindado e atirador de elite |
+| 4 | R$ 3,13 tri | ×20 | Bloco E, com mais 8 celas. Guarda comandante. Até 3 presos perigosos de uma vez |
+| 5 | R$ 78,1 tri | ×50 | Bloco F, com mais 8 celas. Até 4 presos perigosos de uma vez |
+
+Depois do quinto, cada presídio paga 2,2 vezes o anterior e a meta cresce 25 vezes. Cada inauguração dá estrelas de diretor: +15% de renda e +5% de reabilitação cada, com teto de 2,5 vezes na reabilitação.
+
+**Beliches (a partir do presídio 2):** dormem dois por cela. Quem divide paga 75% da diária e fica um pouco mais estressado.
+
+| Bloco | Beliches |
+|---|---|
+| Bloco A | R$ 4,00 mil |
+| Bloco B | R$ 150 mil |
+| Bloco C | R$ 60,0 mi |
+| Bloco D | R$ 5,00 bi |
+| Bloco E | R$ 200 bi |
+| Bloco F | R$ 8,00 tri |
+
+**Presos de alta periculosidade (a partir do presídio 3):** pagam 2,8 vezes a segurança supermáxima, rendem 8 vezes mais se saírem reabilitados e levantam depois de cair.
+
+| Preso | Quedas até ser contido | Jeito |
+|---|---|---|
+| Zé Muralha | 3 | Aguenta pancada como ninguém: levanta duas vezes |
+| Ligeirinho | 2 | O mais rápido da prisão: tenta fugir muito mais |
+| Mestre Toupeira | 2 | Cava duas vezes e meia mais rápido |
+| Nonato Sem Medo | 4 | Não teme guarda: levanta três vezes e não aceita conversa |
+| Dom Baltazar | 2 | Nunca vem sozinho: chama quatro capangas |
+
+**Plantação e Solitária:**
+
+| Nível da Plantação | Preço | Efeito |
+|---|---|---|
+| Horta simples | inicial | Rega na mão |
+| Aspersores | R$ 90,0 mil | Metade do braço, mais ritmo |
+| Adubo orgânico | R$ 2,50 mi | Cresce 35% mais rápido |
+| Estufa | R$ 80,0 mi | Chuva e calor não atrapalham |
+| Hidroponia | R$ 450 mi | Produção altíssima com menos recusa |
+
+| Cultura | Efeito |
+|---|---|
+| Verduras | Rápida. Enche a cozinha de comida fresca |
+| Café | Paga 60% a mais e exporta em dobro. Trabalho pesado: +6% de recusa |
+| Ervas medicinais | Abastece a enfermaria e cura machucado na metade do tempo |
+
+| Regime | Efeito |
+|---|---|
+| Padrão | Pagamento normal e pouca recusa |
+| Duro | Trabalho paga 45% a mais. Menos banho de sol e mais recusa |
+| Severo | Trabalho paga 110% a mais. Tem meta diária na horta: falhar dá multa |
+
+| Nível da Solitária | Castigo | Preço | Efeito |
+|---|---|---|---|
+| Concreto cru | 60 s | inicial | O preso sai mais estressado |
+| Porta de aço e ventilação | 52 s | R$ 9,00 mil | O preso não sai mais estressado |
+| Cama, vaso e câmera | 45 s | R$ 120 mil | Quem entra machucado sai curado |
+| Isolamento e luz | 38 s | R$ 6,00 mi | Às vezes o preso sai mais perto da reabilitação |
+| Triagem psicológica | 30 s | R$ 160 mi | Reabilita durante o castigo e diminui a recusa |
+
 
 **Ajuda do Estado:** uma única vez, se o caixa ficar abaixo de R$ 30 depois do primeiro dia.
 
@@ -340,6 +428,9 @@ Até 16, com 20 níveis de treino geral. Cada um ganha experiência, vai até o 
 38. Abra o Bloco D
 39. Dê jato d'água para a guarda
 40. Encha as 32 celas
+41. Construa a Plantação
+42. Leve a Solitária ao nível 3
+43. Construa a Estufa na Plantação
 
 ### Contratos
 Quatro ofertas por dia de prisão, até três aceitos.
@@ -449,7 +540,7 @@ Só se ganham jogando. Compram baú (30), baú raro (75), uma hora de renda (20)
 | Segurança sentida | `100 × força ÷ (força + presos × 0,24 × perigo)` |
 | Intervalo do ônibus | `46 s × 0,88^nível` |
 | Presos por ônibus | `2 + nível ÷ 2 + reputação ÷ 34`, arredondando cada parte para baixo |
-| Estrelas de diretor | `raiz(ganho na unidade ÷ 330 milhões)`, no mínimo 3 |
+| Estrelas de diretor | `3 × raiz(ganho no presídio ÷ meta)`, no mínimo 3 |
 | Jogo fechado | `renda × tempo × 60% × (1 − custos)`, até 8 horas |
 
 As políticas Turno da noite e Plantão reforçado sobem o limite até 14 horas e o rendimento até 100%.
@@ -466,7 +557,7 @@ As políticas Turno da noite e Plantão reforçado sobem o limite até 14 horas 
 - **Qualidade:** Auto, Baixa, Média e Alta. No Auto, com 60 quadros, o jogo reduz a nitidez e depois as sombras se o aparelho sofrer.
 
 ### Som
-49 eventos com som próprio, mais música que acelera durante confusões e chuva ao fundo. Volumes separados para geral, música, efeitos e sirene.
+61 eventos com som próprio, mais música que acelera durante confusões e chuva ao fundo. Volumes separados para geral, música, efeitos e sirene.
 
 ### Controles
 
@@ -495,7 +586,7 @@ As políticas Turno da noite e Plantão reforçado sobem o limite até 14 horas 
 
 Lista tirada do código com um analisador, sem o Three.js. Entram as funções com nome no nível principal de cada arquivo.
 
-### `js/dados.js` (16 funções)
+### `js/dados.js` (20 funções)
 Planta, tabelas e caminhos. Só números e posições, sem regra.
 
 | Função | O que faz |
@@ -513,8 +604,12 @@ Planta, tabelas e caminhos. Só números e posições, sem regra.
 | `saida` | Ponto por onde se sai de um lugar |
 | `caminho` | Calcula a rota entre dois lugares, por portas e corredores |
 | `comprimento` | Mede a rota em metros |
+| `periodo` | Diz se é dia, tarde ou noite |
+| `ladoB` | Lado do bloco: direita ou esquerda |
+| `vagaSol` | Lugar de cada um dentro da Solitária |
+| `mesaDe` | Cadeira do refeitório principal |
 
-### `js/regras.js` (206 funções)
+### `js/regras.js` (207 funções)
 O motor do jogo: dinheiro, fila, rotina, crise e save. Não conhece tela nem 3D.
 
 | Função | O que faz |
@@ -565,7 +660,7 @@ O motor do jogo: dinheiro, fila, rotina, crise e save. Não conhece tela nem 3D.
 | `op`, `liquida`, `porMin`, `contas` | Custo de operação, renda líquida, ganho por minuto e cobrança a cada segundo |
 | `conta` | Soma nos contadores usados em metas |
 | `recebe` | Paga por um preso atendido |
-| `celaLivre`, `livres` | Acham cela vazia e contam quantas há |
+| `livres` | Acham cela vazia e contam quantas há |
 | `media` | Média das cinco necessidades |
 | `sorteiaNv`, `sorteiaTr` | Sorteiam segurança e traços de quem chega |
 | `acha` | Sorteia se o preso arranja um objeto proibido |
@@ -601,8 +696,46 @@ O motor do jogo: dinheiro, fila, rotina, crise e save. Não conhece tela nem 3D.
 | `missao`, `valorMissao`, `pegaMissao` | Missão da vez, prêmio e resgate |
 | `horasFora`, `efFora`, `fora` | Limite, rendimento e pagamento do tempo com o jogo fechado |
 | `codifica`, `nivel`, `decodifica`, `gira` | Gravam o save, leem com conferência e rodam as cópias |
+| `pula` | Pula uma fase quando não há sala para ela |
+| `faltaUn` | Quantos presídios faltam para liberar uma sala |
 
-### `js/direcao.js` (34 funções)
+### `js/disciplina.js` (54 funções)
+Plantação, Solitária, regime, greve e boletim do dia.
+
+| Função | O que faz |
+|---|---|
+| `emDisc`, `domado` | Se o preso está em castigo ou ainda intimidado |
+| `regime`, `poeRegime`, `abrigo` | Regime atual, troca de regime e proteção do clima |
+| `fHorta`, `tHorta`, `aguaHorta`, `fresca` | Ganho, tempo e água da Plantação, e comida fresca |
+| `custoLav`, `sobeLav`, `planta`, `colheu` | Nível da Plantação, troca de cultura e colheita |
+| `chanceRecusa`, `recusou`, `decideGreve` | Recusa de trabalho e greve no canteiro |
+| `valvula`, `custoRamal`, `consertaRamal` | Ramal de água da Plantação |
+| `tetoSol`, `livreSol`, `custoVagaSol`, `maisVagaSol`, `sobeSol` | Vagas e níveis da Solitária |
+| `castigoT`, `castiga`, `castigaBriga`, `escoltaJa`, `discPreso`, `voltaSol` | Do algemar até a volta para a cela |
+| `acalma` | Acalma a turma antes da rebelião |
+| `meta`, `exemplar`, `viraDia`, `detector` | Meta da horta, selo, boletim e detector de metal |
+| `lockEm`, `cargaEm`, `custoDoca`, `sobeDoca`, `podeObra` | Esperas, doca e obras |
+| `ruimTempo`, `avanca`, `horta`, `naHorta` | Clima ruim, etapas do dia e estado da Plantação |
+| `vagasSol`, `presosSol`, `esperaSol`, `custoSol` | Lotação, espera e preço da Solitária |
+| `escoltas`, `leva`, `solto` | Guardas livres para escolta e o trajeto do preso |
+| `valorSobra`, `temOb` | Venda da sobra e se uma obra existe |
+| `tickDisc` | Passo de tempo da disciplina |
+
+### `js/prestigio.js` (26 funções)
+O que cada presídio libera, beliches e presos de alta periculosidade.
+
+| Função | O que faz |
+|---|---|
+| `un`, `libera`, `falta`, `oeste`, `novidades` | Presídio atual e o que já está liberado |
+| `pagaUn` | Quanto o presídio multiplica a renda |
+| `blocos`, `tetoCelas`, `tetoG` | Limites de blocos, celas e guardas |
+| `dupla`, `lugares`, `colegas`, `vagaCela`, `leitos`, `parte` | Camas, quem divide a cela e quanto paga |
+| `custoBel`, `beliche` | Preço e compra dos beliches |
+| `chefes`, `tetoChefes`, `sorteiaChefe`, `prontos` | Quantos perigosos há, sorteio e quem está para explodir |
+| `contra`, `levanta`, `furia` | Força contra eles, levantar depois da queda e derrubar a guarda |
+| `pode`, `porque` | Se uma classe de guarda está liberada, e o motivo quando não está |
+
+### `js/direcao.js` (35 funções)
 Passe, missões do dia, eventos, baús, forja, conquistas e gemas.
 
 | Função | O que faz |
@@ -622,6 +755,7 @@ Passe, missões do dia, eventos, baús, forja, conquistas e gemas.
 | `pegaIlha` | Resgata meta da Ilha |
 | `novidade` | Acende o ponto vermelho quando há prêmio |
 | `segundo` | Atualiza eventos a cada segundo |
+| `relogioVoltou` | Percebe se a data do aparelho andou para trás |
 
 ### `js/contratos.js` (11 funções)
 Contratos do governo, até três ao mesmo tempo.
@@ -632,7 +766,7 @@ Contratos do governo, até três ao mesmo tempo.
 | `andamento`, `pronto`, `premioC`, `temPronto` | Progresso, conclusão, prêmio e aviso de pronto |
 | `ofertas`, `aceita`, `larga`, `recebe` | Ofertas do dia, aceite, desistência e pagamento |
 
-### `js/gente.js` (11 funções)
+### `js/gente.js` (13 funções)
 Quem aparece andando. A regra decide o lugar, aqui a pessoa caminha até lá.
 
 | Função | O que faz |
@@ -643,8 +777,10 @@ Quem aparece andando. A regra decide o lugar, aqui a pessoa caminha até lá.
 | `posto`, `guardas` | Escolhem o posto e movem a guarda, inclusive na passarela |
 | `equipe` | Funcionários fixos, visitas, pedestres e técnico |
 | `tickGente`, `posiciona` | Atualizam todo mundo e colocam cada um no lugar ao abrir |
+| `noAlto` | Guardas que ficam na passarela |
+| `escolta` | Guarda que leva o preso algemado |
 
-### `js/arte.js` (26 funções)
+### `js/arte.js` (29 funções)
 Modelos 3D e texturas, todos feitos por código.
 
 | Função | O que faz |
@@ -658,13 +794,15 @@ Modelos 3D e texturas, todos feitos por código.
 | `estatua` | Estátua do prêmio |
 | `base` | Terreno, muro, torres, rua e cenário da unidade |
 | `estrutura` | As sete obras |
-| `temSala2`, `ETAPASDE` | Consultas de sala para o desenho das redes |
 | `tunel` | Corte mostrando o túnel |
 | `redes` | Canos e fios da visão técnica |
 | `boneco` | Pessoa montada para o cartão 3D |
 | `barco`, `onibus`, `caminhao`, `carro` | Veículos |
+| `deLonge` | Versão das peças com menos lados, para a vista de longe |
+| `horta`, `castigo`, `exemplar` | Plantação, Solitária e selo de presídio exemplar |
+| `gastoDe` | Quais salas usam água e luz |
 
-### `js/mundo.js` (56 funções)
+### `js/mundo.js` (57 funções)
 A cena: câmera, luz, clima, partículas, toque e desenho.
 
 | Função | O que faz |
@@ -696,6 +834,7 @@ A cena: câmera, luz, clima, partículas, toque e desenho.
 | `chuva` | Gotas em volta da câmera |
 | `info` | Dados de desempenho |
 | `qualidade` | Aplica a qualidade gráfica |
+| `refazExe` | Mostra o selo de presídio exemplar |
 
 ### `js/giro.js` (4 funções)
 Cartão 3D giratório no topo do painel.
@@ -705,7 +844,7 @@ Cartão 3D giratório no topo do painel.
 | `liga`, `tira` | Criam o segundo renderizador e limpam o modelo |
 | `mostra`, `gira` | Escolhem o que aparece e giram a câmera |
 
-### `js/tela.js` (96 funções)
+### `js/tela.js` (100 funções)
 Painéis, barra, balões e janelas.
 
 | Função | O que faz |
@@ -741,6 +880,8 @@ Painéis, barra, balões e janelas.
 | `voa`, `vendas` | Dinheiro subindo na tela |
 | `avisa`, `vib` | Avisos curtos e vibração |
 | `mostra`, `janela`, `confirma`, `fechaJan` | Janelas de aviso e confirmação |
+| `telaHorta`, `regimeE`, `telaSol` | Painéis da Plantação, do regime e da Solitária |
+| `dica` | Explica como diminuir uma espera |
 
 ### `js/desafios.js` (9 funções)
 Três desafios de 8 segundos, todos com botão Pular.
@@ -798,16 +939,15 @@ Liga tudo: save, relógio, teclado e laço principal.
 
 ## 16. Testes e desempenho
 
-- **`ferramentas/testar.mjs`:** 106 verificações de preço, rotina, crise, save, eventos e uma hora simulada sem preso travado.
-- **`ferramentas/simular.mjs`:** um robô joga e mostra quando cada ala abre. Na última simulação, a Cozinha abriu aos 18 minutos, o Bloco B aos 33, o Bloco C aos 91 e o Bloco D perto de 4h20.
+- **`ferramentas/testar.mjs`:** 156 verificações de preço, rotina, crise, save, eventos e uma hora simulada sem preso travado.
+- **`ferramentas/simular.mjs`:** um robô joga e mostra quando cada ala abre. Na última simulação, o Bloco B abriu perto dos 30 minutos, e o segundo presídio perto de 1h55. Os seguintes levaram 37, 39, 51, 68 e 91 minutos.
 - **Telas conferidas:** 320×568, 390×844, 844×390 e 1920×1080, em navegador simulado.
-- **Peso medido com a prisão cheia, em tela de celular:** 101 chamadas de desenho e cerca de 423 mil triângulos.
+- **Peso medido no celular simulado, com 96 presos e vista de longe:** 107 chamadas de desenho e cerca de 400 mil triângulos.
 
 ## 17. Limites conhecidos
 
 - Ainda não foi testado num celular de verdade, e o som não foi conferido de ouvido.
 - Com a prisão cheia, passa da meta de 60 chamadas de desenho no celular.
-- Entre 2h05 e 2h45 de jogo quase não abre ala nova.
 - O save fica só no aparelho. Limpar os dados do navegador apaga o progresso, a não ser que o código tenha sido copiado.
 - Sem jogo entre pessoas nem placar online.
-- Eventos usam o relógio do aparelho, então mudar a data muda os eventos.
+- Eventos usam o relógio do aparelho, então mudar a data para a frente muda os eventos.
