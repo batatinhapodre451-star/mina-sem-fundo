@@ -17,7 +17,7 @@ const SONS={
   sirene:()=>sirene(0,.028),bus:()=>{nota(311,.22,{tipo:'sawtooth',v:.05});nota(392,.3,{tipo:'sawtooth',v:.05,em:.26})},voltou:()=>arp([392,330,262],{p:.12}),saiu:d=>d.bom?arp([523,784,1047,1319,1568],{d:.4}):nota(392,.2),encomenda:()=>arp([784,988,1319],{tipo:'square',v:.05,p:.05}),
   crise:d=>d.k==='rebeliao'?sirene(0,.09):d.k==='tunel'?[0,.2,.4].forEach(e=>chia(.09,{f:700,q:3,v:.25,em:e})):(chia(.4,{f:900,ate:250,v:.22}),[0,.2].forEach(e=>nota(1900,.13,{tipo:'square',v:.05,em:e}))),
   bate:()=>{chia(.08,{f:1400,q:2,v:.3});nota(210,.12,{tipo:'square',v:.07,ate:120})},acao:d=>{if(d.k==='jato')chia(.9,{f:2600,ate:900,v:.25});else arp([392,523,659])},fim:d=>d.venceu?arp([523,659,784,1047]):arp([392,330,262],{p:.14}),tenso:()=>nota(130,.8,{tipo:'sawtooth',v:.08}),
-  falha:d=>d.k==='luz'?nota(420,1.1,{tipo:'sawtooth',v:.1,ate:60}):chia(1,{f:3000,ate:900,v:.18}),religou:()=>arp([330,494,659,988],{d:.4}),missao:()=>arp([523,784,1047,1319,1568],{d:.4})};
+  geral:()=>sirene(0,.06),geralFim:d=>d.n?arp([659,880,1175]):nota(392,.2),apreendeu:()=>{if(!R.rev)arp([880,1175],{d:.15})},diretor:()=>arp([523,659,784,1047,1319],{d:.4}),tempestade:()=>{chia(1.6,{f:400,ate:90,v:.4});chia(1.2,{f:200,ate:60,v:.4,em:.5})},sobreviveu:()=>arp([523,784,1047,1319,1568],{d:.4}),seca:()=>arp([330,262,196],{p:.15}),falha:d=>d.k==='luz'?nota(420,1.1,{tipo:'sawtooth',v:.1,ate:60}):chia(1,{f:3000,ate:900,v:.18}),religou:()=>arp([330,494,659,988],{d:.4}),missao:()=>arp([523,784,1047,1319,1568],{d:.4})};
 ouvintes.push((n,d)=>{if(AC&&S.opts.sfxVolume*S.opts.masterVolume>0&&SONS[n])SONS[n](d)});
 export const clique=()=>{if(AC)nota(720,.05,{v:.07})};
 /* ambiente: uma batida leve, que acelera durante a confusão */

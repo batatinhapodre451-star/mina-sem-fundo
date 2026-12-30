@@ -4,6 +4,7 @@ Tycoon de prisão em 3D visto de cima, feito para abrir por link no celular e no
 
 - `js/dados.js`: planta, etapas, preços, equipamentos, missões. Mudou o ritmo? É aqui.
 - `js/regras.js`: economia e rotina, sem nada de desenho. `S` é o que vai para o save, `R` é o momento.
+- `js/direcao.js`: passe, missões do dia, eventos, baús, loja de gemas e ilha. As datas seguem o relógio do aparelho.
 - `js/gente.js`: onde cada boneco está e o que faz na tela.
 - `js/arte.js` e `js/mundo.js`: modelos, câmera, luz, partículas e toque.
 - `js/tela.js`: painéis, balões e avisos. `js/jogo.js`: relógio, salvamento e teclado.
