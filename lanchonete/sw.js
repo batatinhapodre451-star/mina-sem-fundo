@@ -1,0 +1,6 @@
+/* abre sem internet: tenta a rede primeiro e guarda uma cópia */
+const CASA='podrao-1',BASE=['./','estilo.css?v=1','manifest.webmanifest',...['dados','regras','arte','som','cena','painel','jogo'].map(f=>`js/${f}.js?v=1`),'fontes/lilita-one-latin-400-normal.woff2','fontes/nunito-latin-wght-normal.woff2','icones/icone-192.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CASA).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('podrao-')&&n!==CASA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
+  e.respondWith(fetch(q).then(r=>{if(r.ok){const c=r.clone();caches.open(CASA).then(k=>k.put(q,c))}return r}).catch(()=>caches.open(CASA).then(k=>k.match(q).then(r=>r||(q.mode==='navigate'?k.match('./'):Response.error())))))});
