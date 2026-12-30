@@ -1,0 +1,25 @@
+// Regras e rotina da fábrica. Uso: node fabrica/ferramentas/testar.mjs
+import assert from'node:assert/strict';import*as Q from'../js/regras.js';import{G,equipe,posiciona,esvazia,tickGente,visita}from'../js/gente.js';import{SALAS,MISSOES}from'../js/dados.js';
+let n=0,mal=0;const t=(nome,f)=>{Q.poeEstado(Q.novoJogo());esvazia();try{f(Q.S,Q.R);n++}catch(e){mal++;console.log('FALHOU',nome,e.message)}};
+const roda=(s,g=true)=>{for(let i=0;i<s*20;i++){Q.tick(.05);if(g)tickGente(.05)}};
+const cheio=()=>{const s=Q.novoJogo();s.lin.forEach(l=>{l.on=true;l.v=10;l.e.forEach(e=>{e.l=30;e.o=3})});for(const k in SALAS){s.sala[k]=1;for(const d of SALAS[k].itens)s.it[d.id]=d.max}Q.poeEstado(s);posiciona()};
+t('começa rendendo sem tocar em nada',s=>{posiciona();roda(40);assert(s.total>0)});
+t('não compra sem dinheiro',s=>{s.din=0;assert(!Q.sobeEtapa(0,0));assert(!Q.abreSala('refeit'));assert(!Q.abreLinha(1));assert(!Q.sobeItem('estoque'));assert.equal(s.din,0)});
+t('dinheiro nunca fica negativo comprando no máximo',s=>{for(const d of[9,57.3,1e4,1e9]){s.din=d;Q.sobeEtapa(0,0,'max');assert(s.din>=-1e-6*d)}});
+t('comprar 10 custa o mesmo que 10 vezes 1',s=>{const c=Q.custoNivel(0,0,10);s.din=1e6;for(let i=0;i<10;i++)Q.sobeEtapa(0,0);assert(Math.abs(1e6-s.din-c)<1e-3)});
+t('linhas abrem em ordem',s=>{s.din=1e12;assert(!Q.abreLinha(2));assert(Q.abreLinha(1));assert(Q.abreLinha(2))});
+t('marco aumenta o valor de verdade',s=>{s.lin[0].e[0].l=9;const a=Q.preco(0);s.lin[0].e[0].l=10;assert(Q.preco(0)>a*1.3)});
+t('faltar energia ou matéria desacelera',s=>{s.lin[0].v=5;s.it.estoque=5;const a=Q.ritmo(0);s.it.estoque=0;s.it.carga=0;assert(Q.ritmo(0)<a)});
+t('máquina quebrada para a linha e conserta com 3 toques',(s,r)=>{Q.comeca('quebra');assert.equal(Q.ritmo(0),0);Q.bateQuebra();Q.bateQuebra();Q.bateQuebra();assert(!r.quebra);assert(Q.ritmo(0)>0)});
+t('quebra se resolve sozinha com o tempo',(s,r)=>{Q.comeca('quebra');r.evT=1e9;roda(50,false);assert(!r.quebra)});
+t('mecânico conserta sem ninguém tocar',(s,r)=>{cheio();const R=Q.R;Q.comeca('quebra');R.evT=1e9;let q=0;while(R.quebra&&q<44){roda(1);q++}assert(!R.quebra&&q<43,'levou '+q)});
+t('caixinha é paga uma vez só',(s,r)=>{r.caixinha=50;const a=s.din;assert.equal(Q.pegaCaixinha(),50);assert.equal(Q.pegaCaixinha(),0);assert.equal(s.din,a+50)});
+t('brinquedo dourado entra na coleção uma vez',s=>{const o={raro:true};Q.pegaRaro(o);assert(!Q.pegaRaro(o));assert.equal(Object.keys(s.col).length,1)});
+t('missão só paga cumprida',s=>{assert(!Q.pegaMissao());s.lin[0].e[0].l=3;assert(Q.pegaMissao());assert.equal(s.mis,1)});
+t('todas as missões são possíveis',()=>{cheio();const s=Q.S;s.lin.forEach(l=>{l.v=25;l.e.forEach(e=>e.l=100)});for(let k=0;k<12;k++)s.col[k]=1;equipe();MISSOES.forEach((m,i)=>assert(m.ok(s),'missão '+i+' '+m.t))});
+t('fora do jogo rende com limite de horas',s=>{assert.equal(Q.fora(30),0);const a=Q.fora(3600),b=Q.fora(1e9);assert(a>0&&Math.abs(b/a-Q.horasFora())<.01)});
+t('salva e carrega igual',()=>{cheio();const a=JSON.parse(Q.codifica()),b=Q.decodifica(JSON.stringify(a));for(const k of['lin','sala','it','col','din','mis'])assert.deepEqual(b[k],a[k],k)});
+t('salvamento estragado não derruba o jogo',()=>{for(const x of['','{}','null','[]','x','{"lin":[],"it":{},"sala":{}}','{"lin":[null,{"on":1,"e":[{"l":1e99}]}],"it":{"mesas":-5},"sala":{"refeit":1},"din":"a"}']){const r=Q.decodifica(x);if(r){assert(r.din>=0);assert(r.lin[0].e[0].l>=1);assert(!r.sala.refeit||r.it.mesas>=1)}}});
+t('fábrica cheia por 20 minutos: ninguém trava, nem sai do terreno, nem divide cadeira',()=>{cheio();let e;const parado=new Map();for(let m=0;m<1200;m++){roda(1);for(const p of G){assert(Number.isFinite(p.x+p.z));assert(Math.abs(p.x)<38&&p.z>-13.5&&p.z<25,p.papel+' '+p.x+','+p.z);const k=p.x.toFixed(1)+p.z.toFixed(1)+p.est,q=parado.get(p.id);parado.set(p.id,q&&q[0]===k?[k,q[1]+1]:[k,0]);assert(parado.get(p.id)[1]<75||p.papel==='mecanico','parado: '+p.papel+' '+p.est)}const v=G.filter(p=>p.vaga&&p.est==='fica'&&['come','senta'].includes(p.anim)).map(p=>p.vaga.join());assert.equal(new Set(v).size,v.length)}assert(Q.R.itens.length<200)});
+t('visita chega, passeia e vai embora',()=>{cheio();visita();assert(G.filter(p=>p.papel==='crianca').length===8);roda(150);assert(!G.some(p=>p.papel==='crianca'||p.papel==='guia'))});
+console.log(n+' passaram, '+mal+' falharam');process.exit(mal?1:0);
