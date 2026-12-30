@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Xilindró</title>
+<meta name="claude:search" content="Jogo de tycoon em 3D, em português: uma prisão vista de cima. O ônibus traz presos, que passam pelo check-in, vão para a cela e seguem a rotina: banho, refeição, trabalho, banho de sol, visita e sono. Melhore celas, equipe a guarda e controle brigas, fugas e rebeliões. Idle, simulação, gestão, prison tycoon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="description" content="Toque sua própria prisão em 3D: receba, cuide, vigie e reabilite.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+<div id="jogo">
+  <canvas id="tela" tabindex="0" role="application" aria-label="Prisão vista de cima. Setas movem, mais e menos aproximam. O botão Melhorias lista tudo que dá para comprar"></canvas>
+  <div id="baloes"></div><div id="voos" aria-hidden="true"></div>
+  <header class="ui">
+    <div class="cx din"><b id="din">R$ 0</b><small id="renda"></small></div>
+    <button type="button" class="cx" id="bEst" data-pag="programas" aria-label="Estrelas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14 10l7.5 2-7.5 2-2 7.5L10 14l-7.5-2L10 10z"/></svg><b></b></button>
+    <button type="button" class="cx" data-pag="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <div class="cx chips"><span id="cFase"></span><span id="cPre" title="Presos e celas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-10 16-10 16 0M7 17h10"/></svg><b></b></span><span id="cBus" title="Próximo ônibus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v11H3zM3 11h18M9 6v5M15 6v5"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/></svg><b></b></span><span id="cAgua" title="Água" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><b></b></span><span id="cLuz" title="Energia" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg><b></b></span><span id="cTen" title="Tensão" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 9v5M12 17v.5"/></svg><b></b></span></div>
+  </header>
+  <div class="lado esq ui"><button type="button" id="missao"><span id="mT"></span><b id="mP"></b></button></div>
+  <div class="lado dir ui"><button type="button" class="rd" id="upar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 8 7-8 7zM12 5l8 7-8 7z"/></svg>Upar</button></div>
+  <div class="meio ui"><button type="button" id="ev" hidden></button><div id="acoes" hidden><button type="button" data-ac="reforco">Reforço</button><button type="button" data-ac="negociar">Negociar</button><button type="button" data-ac="jato" hidden>Jato d'água</button></div><div id="avisos" aria-live="polite"></div></div>
+  <section id="folha" class="ui" aria-labelledby="tit" hidden><div class="cab"><h2 id="tit"></h2><button type="button" id="fecha" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="corpo"></div></section>
+  <nav class="ui" aria-label="Menu"><button type="button" data-pag="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6 19l3-6 3 6M12 19l3-9 4 9"/></svg>Melhorias</button><button type="button" data-pag="presos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-10 16-10 16 0M7 17h10"/></svg>Presos<i class="pt"></i></button><button type="button" data-pag="guarda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Guarda</button><button type="button" data-pag="programas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14 10l7.5 2-7.5 2-2 7.5L10 14l-7.5-2L10 10z"/></svg>Programas<i class="pt"></i></button></nav>
+  <div id="modal" hidden><div id="jan" role="dialog" aria-modal="true"></div></div>
+  <div id="carga"><b>Xilindró</b>Abrindo o portão</div>
+</div>
+<script type="module" src="js/jogo.js?v=1"></script>
+</body>
+</html>
