@@ -42,7 +42,7 @@ export const celasDe=b=>Array.from({length:Math.max(0,Math.min(8,S.celas-b*8))},
 export const minMob=(b,m)=>{const l=celasDe(b);return l.length?Math.min(...l.map(c=>niv(c,m))):0};
 const mediaMob=m=>{let v=0;for(let c=0;c<S.celas;c++)v+=niv(c,m);return v/S.celas};
 export const espec=b=>S.celas>=(b+1)*8&&MOBILIA.every(m=>minMob(b,m.id)>=2);
-const extraE=e=>(CHECKIN.includes(e)?(1+S.rep*.005)*(espec(3)?1.5:1):1)*(TRAB.includes(e)?(espec(1)?1.4:1)*(1+.1*tal('curso')):1)*(e==='visita'&&R.mod==='massa'?3:1)*(SUP[e]&&S.ob.doca?S.sup[e]>0?1.25:.8:1);
+const extraE=e=>(CHECKIN.includes(e)?(1+S.rep*.005)*(espec(3)?1.5:1):1)*(TRAB.includes(e)?(espec(1)?1.4:1)*(1+.1*tal('curso'))*(dec('extra')?1.4:1):1)*(e==='visita'&&R.mod==='massa'?3:1)*(SUP[e]&&S.ob.doca?S.sup[e]>0?1.25:.8:1);
 export const valor=(e,n=S.et[e].n)=>ETAPAS[e].v*(1+.24*(n-1))*2**marcos(n)*geral()*extraE(e);
 export const tempo=(e,n=S.et[e].n)=>ETAPAS[e].t*(.25+.75*.955**(n-1))/(CHECKIN.includes(e)?(1+.05*(S.g-1))/(1-.1*tal('expresso'))*(dec('triagem')?1/.75:1):1);
 /* falta de água ou luz alonga o atendimento */
