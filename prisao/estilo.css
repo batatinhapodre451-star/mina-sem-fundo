@@ -97,3 +97,22 @@ header .chips{display:flex;padding:0;gap:5px;width:100%;pointer-events:auto;font
 @media(max-width:819px){header .chips{justify-content:flex-start}#jogo:not(.aberto) .meio{top:calc(150px + env(safe-area-inset-top));padding:0 78px}}
 @media(max-height:480px){header{flex-wrap:nowrap}header .chips{order:-1;width:auto}#jogo:not(.aberto) .meio{top:56px}}
 @media(max-width:374px){.chips .cx{padding:2px 6px;gap:7px}.hora{padding-left:6px}nav{gap:3px}nav button{font-size:11.5px}.celinhas{grid-template-columns:54px repeat(8,1fr);gap:3px}#cFase b{max-width:none}}
+
+/* terceira leva: câmera, negociação, cartão que gira */
+.rd[aria-pressed=true]{background:var(--az);color:#fff}#bRx,#bTec{width:62px}
+.cab h2{flex:1}#giro{width:104px;height:78px;border-radius:12px;background:linear-gradient(#cfe8f8,#e9edf4);margin:0 12px 2px -6px;flex:none}
+#neg{pointer-events:auto;background:#fff;border-radius:14px;padding:12px 14px;width:min(350px,100%);box-shadow:0 6px 24px #1b2a4a77;display:grid;gap:9px;font-size:15px;line-height:1.25}#neg .barra u{background:var(--ver)}#neg .preco{width:100%}
+#segue{pointer-events:auto;background:var(--az);color:#fff;border-radius:11px;min-height:44px;padding:8px 14px;font-weight:800}
+.tags b{font-weight:900}.linha{display:flex;gap:8px;margin-bottom:8px}.linha>.preco{flex:1}
+.conta{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #e1e6ee}.conta b{font-variant-numeric:tabular-nums}.conta.menos b{color:#b8283c}.conta.fim{border:0;font-size:17px}
+@media(max-height:480px){#giro{width:78px;height:58px}.lado.dir{grid-auto-flow:column}}
+#bVel{width:62px}#bVel b{font:400 19px/1.1 var(--tit)}#bVel.parado{background:var(--ama)}
+#desafio{position:absolute;inset:0;display:grid;place-items:center;background:#0b1a3388;z-index:6;padding:14px}#desafio>div{background:#fff;border-radius:18px;padding:16px;width:min(360px,100%);display:grid;gap:10px;text-align:center}#desafio b{font:400 21px/1.1 var(--tit)}#desafio .barra u{background:var(--ver)}
+.malas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.malas button{position:relative;height:84px;border-radius:12px;background:#dcebf7;color:#7a8fa8}.malas button>svg{width:68px;height:68px;stroke-width:1.3}.malas i{position:absolute;inset:0;display:grid;place-items:center;padding-top:14px;color:#1b2a4a}.malas i svg{width:26px;height:26px}.malas .certo{background:#a9ecc4}.malas .erro{background:#ffc9d1}
+.disj{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.disj button{height:92px;border-radius:9px;background:#2c3444;position:relative}.disj button:after{content:'';position:absolute;left:18%;right:18%;height:38%;bottom:9%;border-radius:6px;background:#e8425a}.disj .on:after{bottom:auto;top:9%;background:#4fe08a}
+.mira{position:relative;height:44px;border-radius:12px;background:#e9edf4;overflow:hidden}.mira u{position:absolute;left:37%;width:26%;top:0;bottom:0;background:#2fb765}.mira i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--az)}
+#guia{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 20px));background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px #1b2a4a77;z-index:5;display:grid;gap:8px}#guia b{font:400 19px/1.1 var(--tit)}#guia .dois{margin-top:2px}
+#diag{position:absolute;left:8px;top:70px;z-index:9;background:#0b1220ee;color:#d9f2ff;border-radius:10px;padding:10px;max-width:min(340px,calc(100% - 16px));font-size:13px}#diag pre{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font:12px/1.4 monospace}#diag button{min-height:44px;padding:0 12px;margin:8px 8px 0 0;background:#2f4a8c;color:#fff;border-radius:9px;font-weight:800}
+.tags svg,.selo svg{width:13px;height:13px;stroke:none;vertical-align:-1px}#versao{display:block;margin:14px auto 0;min-height:44px;padding:0 16px;color:var(--cinza)}
+header .cx:has(>#cBus[hidden]){display:none}#neg .dois{margin:0}
+#corpo>.preco.lg{margin:4px 0 14px}.chips button{position:relative}.chips button:after{content:'';position:absolute;inset:-7px 0}

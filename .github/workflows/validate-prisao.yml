@@ -1,0 +1,29 @@
+name: Validar Xilindró
+on:
+  push:
+    paths: ["prisao/**", ".github/workflows/validate-prisao.yml"]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JSON, nomes e tamanho dos arquivos
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          for p in glob.glob("prisao/data/*.json") + ["prisao/manifest.webmanifest"]:
+              json.load(open(p, encoding="utf-8"))
+          for raiz, _, nomes in os.walk("prisao"):
+              for n in nomes:
+                  p = os.path.join(raiz, n)
+                  assert " " not in n, f"Espaço no nome: {p}"
+                  assert os.path.getsize(p) < 5_000_000, f"Arquivo maior que 5 MB: {p}"
+          print("Arquivos certos")
+          PY
+      - name: Regras, rotina e save
+        run: node prisao/ferramentas/testar.mjs
