@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Brinquedópolis</title>
+<meta name="claude:search" content="Jogo de tycoon em 3D, em português: uma fábrica de brinquedos vista de cima, com esteiras, máquinas e funcionários que andam, trabalham, comem e descansam sozinhos. Resolva o gargalo entre produção, transporte e expedição, contrate gerentes, pesquise, suba andares e mude de cidade. Idle, simulação, gestão, factory tycoon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="description" content="Monte sua fábrica de brinquedos em 3D e veja a galera trabalhar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="estilo.css?v=2">
+</head>
+<body>
+<div id="jogo">
+  <canvas id="tela" tabindex="0" role="application" aria-label="Fábrica vista de cima. Setas movem, mais e menos aproximam. O botão Fábrica lista tudo que dá para melhorar"></canvas>
+  <div id="baloes"></div><div id="voos" aria-hidden="true"></div>
+  <header class="ui">
+    <div class="cx din"><b id="din">R$ 0</b><small id="renda"></small></div>
+    <button type="button" class="cx" data-pag="loja" aria-label="Gemas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l4 6-10 11L2 10zM2 10h20M12 21 8 10l4-6 4 6z"/></svg><b id="gem"></b></button>
+    <button type="button" class="cx" id="pre" data-pag="prestigio" aria-label="Caminho até a mudança de cidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/></svg><b></b></button>
+    <button type="button" class="cx" data-pag="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <div class="cx chips"><span id="cLuz" title="Energia: usa e tem"><svg viewBox="0 0 24 24" aria-label="Energia: usa e tem"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><b></b></span><span id="cMat" title="Matéria: usa e tem"><svg viewBox="0 0 24 24" aria-label="Matéria: usa e tem"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/></svg><b></b></span><span id="cAni" title="Ânimo da equipe"><svg viewBox="0 0 24 24" aria-label="Ânimo da equipe"><circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9v1M15 9v1"/></svg><b></b></span><span id="cGen" title="Funcionários"><svg viewBox="0 0 24 24" aria-label="Funcionários"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-10 16-10 16 0"/></svg><b></b></span></div>
+  </header>
+  <div class="lado esq ui"><button type="button" id="missao"><span id="mT"></span><b id="mP"></b></button><button type="button" class="rd" data-pag="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 12h8M8 15h5"/></svg>Metas<i class="pt"></i></button><button type="button" class="rd" data-pag="evento" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/></svg>Evento<i class="pt"></i></button><div id="buffs"></div></div>
+  <div class="lado dir ui"><button type="button" class="rd" id="turbo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg><span id="tT">Extra</span></button><button type="button" class="rd" id="upar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 8 7-8 7zM12 5l8 7-8 7z"/></svg>Upar</button><div id="andares" role="group" aria-label="Andares" hidden></div></div>
+  <canvas id="mini" width="220" height="150" aria-hidden="true"></canvas>
+  <div class="meio ui"><button type="button" id="ev" hidden></button><div id="avisos" aria-live="polite"></div></div>
+  <section id="folha" class="ui" aria-labelledby="tit" hidden><div class="cab"><h2 id="tit"></h2><button type="button" id="fecha" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="corpo"></div></section>
+  <nav class="ui" aria-label="Menu"><button type="button" data-pag="fabrica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V4h6v17zM7 18h2M12 18h2M17 18h1"/></svg>Fábrica<i class="pt"></i></button><button type="button" data-pag="pesquisa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></svg>Pesquisa<i class="pt"></i></button><button type="button" data-pag="gerentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13a7 7 0 0 1 14 0M3 13h18M12 6V4M8 13v2a4 4 0 0 0 8 0v-2"/></svg>Gerentes<i class="pt"></i></button><button type="button" data-pag="prestigio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/></svg>Cidades<i class="pt"></i></button><button type="button" data-pag="loja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/></svg>Loja<i class="pt"></i></button></nav>
+  <div id="modal" hidden><div id="jan" role="dialog" aria-modal="true"></div></div>
+  <div id="carga"><b>Brinquedópolis</b>Ligando as máquinas</div>
+</div>
+<script type="module" src="js/jogo.js?v=2"></script>
+</body>
+</html>
