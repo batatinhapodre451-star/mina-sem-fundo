@@ -7,7 +7,7 @@ const cria=(k,o)=>{const p={id:id++,x:0,z:0,rot:0,cam:[],v:VEL,anda:false,fase:r
 function onde(p){
   if(p.z>11.3)return p.lug&&p.lug.s==='rua2'?'rua2':'rua';if(Math.abs(p.z-H0)<1.75)return'H0';if(Math.abs(p.z)<2)return'H1';if(Math.abs(p.x)<2)return p.z<-8?'H0':'H1';
   for(const s in SALAS){const q=SALAS[s];if(p.x>q.x0&&p.x<q.x1&&p.z>q.z0&&p.z<q.z1)return s}
-  for(let c=0;c<32;c++){const q=cela(c);if(Math.abs(p.x-q.x)<1.7&&p.z>q.z0-.1&&p.z<q.z1+.1)return'c'+c}return'H1';
+  for(let c=0;c<S.celas;c++){const q=cela(c);if(Math.abs(p.x-q.x)<1.7&&p.z>q.z0-.1&&p.z<q.z1+.1)return'c'+c}return'H1';
 }
 /* rápido: chega no tempo da regra, mesmo saindo atrasado */
 export function manda(p,l,vel=VEL,rapido=true){
@@ -46,12 +46,12 @@ function posto(i){
   if(i<2&&S.g>2&&R.fila.revista.length)return['recep',i?9.4:4.4,i?9.9:9.8,.5];
   if(i%2===0&&f.id!=='dormir'){const e=f.et.filter(tem),s=ETAPAS[e[(i>>1)%Math.max(1,e.length)]]?.sala||(f.resto==='patio'?'patio':0);if(s){const q=SALAS[s],k=q.porta<(q.x0+q.x1)/2?1:-1;return[s,q.porta+k*rnd(1,2.2),q.cima?q.z1-.9:q.z0+.9,.6]}}
   if(i===5||i===12)return['rua',i===5?10.2:.5,12.2,1];
-  if(l==='H0'){const c=cela(Math.random()*S.celas|0);return['H0',c.x,-16,1]}return['H1',rnd(-20,24),0,1];
+  if(l==='H0'){const c=cela(Math.random()*S.celas|0);return['H0',c.x,-16,1]}return['H1',rnd(S.et.oeste||S.et.academia?-46:-20,24),0,1];
 }
 function guardas(dt){
   const esc=S.presos.filter(q=>q.est==='escolta'||q.est==='algemado'&&q.ate<3),liv=[];for(let i=S.g-1;i>=0;i--)if(!(S.ob.passarela&&ALTO.includes(i)))liv.push(i);
   for(let i=0;i<S.g;i++){
-    const k='g'+i;let p=por.get(k);const[s,x,z]=POSTOS[i];if(!p)p=cria(k,{tipo:'guarda',x:i?19.8:x,z:i?4:z,lug:i?{s:'guarda',x:19.8,z:4,rot:0,pose:'para'}:null,ds:0,i});
+    const k='g'+i;let p=por.get(k);const[s,x,z]=POSTOS[i%POSTOS.length];if(!p)p=cria(k,{tipo:'guarda',x:i?19.8:x,z:i?4:z,lug:i?{s:'guarda',x:19.8,z:4,rot:0,pose:'para'}:null,ds:0,i});
     const c=R.crise;
     /* três guardas ficam na passarela e agem de cima */
     if(S.ob.passarela&&ALTO.includes(i)){noAlto(p,i,c,dt);continue}
@@ -66,7 +66,7 @@ function guardas(dt){
 function equipe(){
   const q=new Set(),fixa=(k,tipo,s,x,z,rot,pose)=>{q.add(k);if(!por.has(k))cria(k,{tipo,x,z,rot,lug:{s,x,z,rot,pose}})};
   const e=S.et;for(let i=0;i<e.revista.v;i++)fixa('r'+i,'revista','recep',5.55+i*2.3,8.3,-Math.PI/2,'trab');for(let i=0;i<e.foto.v;i++)fixa('f'+i,'foto','recep',6+i*2.3,5.9,-Math.PI/2,'trab');
-  for(let i=0;i<e.comida.v;i++)fixa('m'+i,'cozinheiro','comida',3.6+i*1.95,-9.3,0,'trab');if(tem('enf'))for(let i=0;i<Math.ceil(e.enf.v/2);i++)fixa('n'+i,'enfermagem','enf',-25.4+i*3.9,-5.7,Math.PI,'trab');if(tem('biblio'))fixa('l0','biblio','biblio',27.2,-3.4,-Math.PI/2,'le');
+  for(let i=0;i<e.comida.v;i++)fixa('m'+i,'cozinheiro','comida',3.6+i*1.95,-9.3,0,'trab');if(tem('oeste'))for(let i=0;i<e.oeste.v;i++)fixa('m1'+i,'cozinheiro','oeste',-47.4+i*1.95,-9.3,0,'trab');if(tem('enf'))for(let i=0;i<Math.ceil(e.enf.v/2);i++)fixa('n'+i,'enfermagem','enf',-25.4+i*3.9,-5.7,Math.PI,'trab');if(tem('biblio'))fixa('l0','biblio','biblio',27.2,-3.4,-Math.PI/2,'le');
   if(tem('condicional'))for(let i=0;i<e.condicional.v;i++)fixa('j'+i,'juiz','condicional',31.6+i*1.6,4.35,0,'le');
   if(tem('plantacao')&&S.ob.capataz)fixa('j9','capataz','plantacao',43,0,-Math.PI/2,'para');
   /* técnico vai até o que quebrou */
@@ -78,7 +78,7 @@ function equipe(){
 let te=0;
 export function tickGente(dt){
   const viu=new Set();
-  for(const q of S.presos){const k='p'+q.id;viu.add(k);let p=por.get(k);if(!p)p=cria(k,{tipo:'preso',x:q.lug.x,z:q.ck?15.2:q.lug.z,lug:q.ck?{s:'rua',x:7,z:15.2}:q.lug,ap:q.ap,q});p.q=q;manda(p,q.lug,q.est==='crise'?5.6:VEL)}
+  for(const q of S.presos){const k='p'+q.id;viu.add(k);let p=por.get(k);if(!p)p=cria(k,{tipo:'preso',x:q.lug.x,z:q.ck?15.2:q.lug.z,lug:q.ck?{s:'rua',x:7,z:15.2}:q.lug,ap:q.ap,esc:q.chf?1.3:1,q});p.q=q;manda(p,q.lug,q.est==='crise'?5.6:VEL)}
   for(const o of R.sai){const k='p'+o.p.id;viu.add(k);const p=por.get(k);if(!p)continue;if(p.sai!==o){p.sai=o;p.n=0}if(!p.cam.length||!p.n){p.n++;if(p.n===1)manda(p,{s:'rua',x:o.corre?-9:2.9,z:13.2,rot:0,pose:'festa'},o.corre?6.5:4.2,false);else if(p.n===2)p.esp=o.corre?0:2.2;if(p.n===2||p.n===3){manda(p,{s:'rua',x:o.corre?-60:-38,z:13.4,rot:0,pose:'para'},o.corre?7:3.4,false)}}if(p.esp>0){p.esp-=dt;p.fase+=dt;p.anda=false;p.pose='festa';p.para=true}else p.para=false}
   for(const p of[...G])if(p.tipo==='preso'&&!viu.has(p.k))some(p.k);
   guardas(dt);for(let i=S.g;por.has('g'+i);i++)some('g'+i);if((te-=dt)<=0){te=.4;equipe()}
@@ -86,4 +86,4 @@ export function tickGente(dt){
   const c=R.crise;if(c&&c.k==='fuga'){const p=vis(c.g[0]);if(p&&!p.cam.length){c.ph=(c.ph||0)+dt*.95;const x=c.x+Math.sin(c.ph)*4.5;c.dir=Math.cos(c.ph)>0?Math.PI/2:-Math.PI/2;p.x=x;p.lug.x=x;p.lug.rot=c.dir}c.vx=p?p.x:c.x}
   for(const p of G)if(!p.para)passo(p,dt);
 }
-export function posiciona(){G.length=0;por.clear();te=0;tickGente(.01);for(const p of G)if(p.tipo==='guarda'&&!p.y){const[s,x,z]=POSTOS[p.i];Object.assign(p,{x,z,cam:[],lug:{s,x,z,rot:0,pose:'para'}})}}
+export function posiciona(){G.length=0;por.clear();te=0;tickGente(.01);for(const p of G)if(p.tipo==='guarda'&&!p.y){const[s,x,z]=POSTOS[p.i%POSTOS.length];Object.assign(p,{x,z,cam:[],lug:{s,x,z,rot:0,pose:'para'}})}}

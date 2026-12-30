@@ -1,6 +1,6 @@
 /* Painel escondido: F3, ou 5 toques na versão em Ajustes. */
 import{info}from'./mundo.js';import{S,R}from'./regras.js';import{presosSol,esperaSol}from'./disciplina.js';
-export const VERSAO='3.1.0';
+export const VERSAO='3.2.0';
 const erros=[];const nota=t=>{erros.push(new Date().toLocaleTimeString('pt-BR')+' '+String(t).slice(0,180));if(erros.length>10)erros.shift()};
 addEventListener('error',e=>nota(e.message));addEventListener('unhandledrejection',e=>nota(e.reason&&e.reason.message||e.reason));
 let cx=null,n=0,t0=0,fps=0,to=0,ut=0;
