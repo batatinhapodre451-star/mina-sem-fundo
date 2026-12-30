@@ -37,6 +37,9 @@ function guardas(dt){
   for(let i=0;i<S.g;i++){
     const k='g'+i;let p=por.get(k);const[s,x,z]=POSTOS[i];if(!p)p=cria(k,{tipo:'guarda',x:i?19.8:x,z:i?4:z,lug:i?{s:'guarda',x:19.8,z:4,rot:0,pose:'para'}:null,ds:0,i});
     const c=R.crise;
+    /* três guardas ficam na passarela e agem de cima */
+    if(S.ob.passarela&&[3,6,10].includes(i)){const m=p.x,q=i===3?0:i===6?1:2;p.cam.length=0;p.y=2.5;p.na=(p.na||0)+dt;const al=c&&c.k!=='tunel'?lim((c.vx!=null?c.vx:c.x)+(q-1)*2.4,-9,22):-4+q*10.5+Math.sin(p.na*.22+q)*4.6;p.x+=lim(al-p.x,-3.2*dt,3.2*dt);p.z=-2;const v=(p.x-m)/dt;p.v=Math.abs(v);p.lug={s:'alto',x:p.x,z:-2,rot:c?Math.atan2(c.x-p.x,c.z+2):v>.2?Math.PI/2:v<-.2?-Math.PI/2:0,pose:Math.abs(v)>.3?'anda':'para'};continue}
+    if(!c&&R.troca&&R.troca.pego&&i===Math.min(2,S.g-1)&&p.tc!==R.troca){p.tc=R.troca;p.ds=8;manda(p,{s:R.troca.s,x:R.troca.x,z:R.troca.z-1.3,rot:0,pose:'para'},7,false)}
     if(c){const a=i*2.4,r=c.k==='rebeliao'?0:1.25+(i%3)*.35;const ax=c.k==='rebeliao'?lim(-9+(i%12)*1.75,-12,12):c.vx!=null?c.vx+Math.cos(a)*r:c.x+Math.cos(a)*r,az=c.k==='rebeliao'?(i%2?1.7:-1.7):c.z+Math.sin(a)*(c.k==='tunel'?.8:r*.6);
       if(p.cr!==c){p.cr=c;manda(p,{s:c.s,x:ax,z:az,rot:Math.atan2(c.x-ax,c.z-az),pose:'briga2'},7.2*(1+.12*S.gr.bota+.05*guarda(i).q[1]),false)}else if(c.k==='fuga'&&!p.cam.length){p.lug={...p.lug,x:ax,z:az};p.x+=(ax-p.x)*Math.min(1,dt*3);p.rot=c.dir||0;p.corre=true}}
     else{if(p.cr){p.cr=null;p.ds=rnd(1,2);p.corre=false}if(!p.cam.length&&(p.ds-=dt)<=0){p.ds=rnd(3,9);const[a,b,c2,w]=posto(i);manda(p,{s:a,x:b+rnd(-w,w)*.6,z:c2+rnd(-.7,.7)*w,rot:rnd(-1,1),pose:'para'},guarda(i).c==='k9'?3:2.2,false)}}
@@ -48,9 +51,11 @@ function equipe(){
   const e=S.et;for(let i=0;i<e.revista.v;i++)fixa('r'+i,'revista','recep',5.55+i*2.3,8.3,-Math.PI/2,'trab');for(let i=0;i<e.foto.v;i++)fixa('f'+i,'foto','recep',6+i*2.3,5.9,-Math.PI/2,'trab');
   for(let i=0;i<e.comida.v;i++)fixa('m'+i,'cozinheiro','comida',3.6+i*1.95,-9.3,0,'trab');if(tem('enf'))for(let i=0;i<Math.ceil(e.enf.v/2);i++)fixa('n'+i,'enfermagem','enf',-25.4+i*3.9,-5.7,Math.PI,'trab');if(tem('biblio'))fixa('l0','biblio','biblio',27.2,-3.4,-Math.PI/2,'le');
   if(tem('condicional'))for(let i=0;i<e.condicional.v;i++)fixa('j'+i,'juiz','condicional',31.6+i*1.6,4.35,0,'le');
+  /* técnico vai até o que quebrou */
+  {const c=R.fix?R.fix.c:R.pane.length?R.pane[0].c:-1;if(c>=0){q.add('t0');let p=por.get('t0');if(!p)p=cria('t0',{tipo:'tecnico',x:-24.9,z:3,lug:{s:'luz',x:-24.9,z:3}});if(p.tc!==c){p.tc=c;const o=cela(c);manda(p,{s:'c'+c,x:o.x+.5,z:o.z+.3,rot:2,pose:'trab'},5.5,false)}}}
   if(tem('visita')){const n=e.visita.v,f=FASES[R.f].id==='visita';for(let i=0;i<n;i++){const k='v'+i,v=vaga('visita',i);let p=por.get(k);if(f){q.add(k);if(!p){p=cria(k,{tipo:i%3===2?'crianca':'visita',esc:i%3===2?.74:1,x:20+i*1.3,z:13.2,lug:{s:'rua2',x:20,z:13.2}});manda(p,{s:'visita',x:v.x,z:6.95,rot:Math.PI,pose:'senta'},3.8,false)}}else if(p){q.add(k);if(p.lug.s!=='rua2')manda(p,{s:'rua2',x:30+i,z:13.2,rot:0,pose:'para'},3.8,false);else if(!p.cam.length)q.delete(k)}}}
   for(let i=0;i<(S.pr?0:4);i++){const k='u'+i;q.add(k);let p=por.get(k);if(!p)p=cria(k,{tipo:'visita',x:rnd(-32,32),z:22.6,lug:{s:'rua',x:0,z:22.6}});if(!p.cam.length){p.x=i%2?-36:36;manda(p,{s:'rua',x:-p.x,z:22.3+i*.25,rot:0,pose:'para'},rnd(1.6,2.4),false)}}
-  for(const p of[...G])if(/^[rfmnlvuj]/.test(p.k)&&!q.has(p.k))some(p.k);
+  for(const p of[...G])if(/^[rfmnlvujt]/.test(p.k)&&!q.has(p.k))some(p.k);
 }
 let te=0;
 export function tickGente(dt){

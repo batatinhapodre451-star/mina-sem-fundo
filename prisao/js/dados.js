@@ -55,9 +55,34 @@ export const MI=Object.fromEntries(MOBILIA.map((m,i)=>[m.id,i]));
 /* prêmio do bloco com as 8 celas no nível 3 em tudo */
 export const ESPEC=[{nome:'Reabilitação',txt:'+30% de pontos no Passe'},{nome:'Trabalho pesado',txt:'+40% no trabalho'},{nome:'Segurança máxima',txt:'60% menos túnel e fuga'},{nome:'Ala VIP',txt:'+50% no check-in'}];
 /* presos: o uniforme mostra a periculosidade */
-export const NIVEIS=[{nome:'Mínima',pag:1,pts:1,re:1.15,cor:'#b3cbe2',cal:'#8fabc8',li:'#ffffff'},{nome:'Média',pag:2.5,pts:2,re:1,cor:'#ff8a2b',cal:'#ef7a1a',li:'#ffffff'},{nome:'Máxima',pag:6,pts:3,re:.8,cor:'#9a2747',cal:'#7c1c38',li:'#ffd9e0'},{nome:'Supermax',pag:15,pts:5,re:.6,cor:'#2b2733',cal:'#211e28',li:'#a56be0'}];
+export const NIVEIS=[{nome:'Mínima',pag:1,pts:1,re:1.15,cor:'#b3cbe2',forma:'quadrado',cal:'#8fabc8',li:'#ffffff'},{nome:'Média',pag:2.5,pts:2,re:1,cor:'#ff8a2b',forma:'triangulo',cal:'#ef7a1a',li:'#ffffff'},{nome:'Máxima',pag:6,pts:3,re:.8,cor:'#9a2747',forma:'losango',cal:'#7c1c38',li:'#ffd9e0'},{nome:'Supermax',pag:15,pts:5,re:.6,cor:'#2b2733',forma:'astro',cal:'#211e28',li:'#a56be0'}];
 export const TRACOS={estudioso:{nome:'Estudioso',txt:'Reabilita 40% mais rápido'},brigao:{nome:'Brigão',txt:'Briga dá mais trabalho'},escapista:{nome:'Escapista',txt:'Cava 60% mais rápido'},magnata:{nome:'Magnata',txt:'Paga o dobro no check-in e na visita'},calmo:{nome:'Calmo',txt:'Nunca entra em rebelião'},reincidente:{nome:'Reincidente',txt:'Voltou: paga o dobro e é mais perigoso'}};
-export const PROIBIDO={colher:'Colher',chave:'Chave de fenda',espeto:'Espeto improvisado',celular:'Celular'};
+/* facções: rivais no mesmo bloco brigam mais */
+export const FACCOES={ferro:{nome:'Ferro-Velho',cor:'#ff7a1a',txt:'Trabalho paga 30% a mais, mas some com ferramenta'},sombra:{nome:'Sombra',cor:'#8a4be0',txt:'Cava 40% mais rápido e esconde melhor'},colar:{nome:'Colarinho',cor:'#ffc61a',txt:'Paga 50% a mais em tudo, mas suborna guarda'}};
+/* obras sem sala: aparecem na cena e valem para a prisão toda */
+export const ESTR={
+  cobertura:{nome:'Cobertura do pátio',c:1500,ic:'agenda',txt:'Ninguém se irrita no banho de sol em dia de chuva'},
+  doca:{nome:'Doca de carga',c:9e3,ic:'mala',txt:'Caminhão abastece cozinha, enfermaria, biblioteca e oficina: com estoque, elas pagam 25% a mais. E as encomendas saem por 60% a mais'},
+  eclusa:{nome:'Portão duplo',c:25e3,ic:'cela',txt:'Um portão só abre com o outro fechado: 40% menos fuga'},
+  passarela:{nome:'Passarela dos guardas',c:4e5,ic:'andar',txt:'Guardas vigiam do alto e agem de cima: força +20%'},
+  terapia:{nome:'Capela e terapia',c:12e4,ic:'balao',txt:'Conversa toda semana: a tensão da prisão cai 25%'},
+  solar:{nome:'Painéis solares',c:15e5,ic:'sol',txt:'Energia +20%'},
+  drone:{nome:'Drone de vigilância',c:9e6,ic:'radar',txt:'Patrulha o muro: 35% menos fuga e fujão pego mais rápido'}};
+/* salas que gastam estoque quando há doca */
+export const SUP={cozinha:'Alimentos',oficina:'Madeira e aço',enf:'Remédios',biblio:'Livros'};
+export const CLIMAS={sol:{nome:'Céu limpo',ic:'sol'},chuva:{nome:'Chuva',ic:'gota'},neblina:{nome:'Neblina',ic:'andar'}};
+/* o que o líder da rebelião pede */
+export const DEMANDAS={refeicao:{txt:'Queremos refeição melhor hoje',m:40},folga:{txt:'Pular o próximo turno de trabalho',m:0},dinheiro:{txt:'Queremos uma ajuda em dinheiro',m:60}};
+/* cenário de cada unidade da rede */
+export const UNIDADES=[{id:'vila',nome:'Xilindró da Vila',ceu:'#a9dcf6'},{id:'deserto',nome:'Complexo do Deserto',ceu:'#ffd9a0'},{id:'neve',nome:'Presídio da Montanha',ceu:'#cfe4f5'},{id:'ilha',nome:'Ilha de Segurança Máxima',ceu:'#8fd3ea'}];
+export const CONTRATOS=[
+  {id:'reab',ic:'livro',txt:n=>`Reabilite ${n} presos`,n:[8,15,25],k:['reab']},
+  {id:'at',ic:'comida',txt:n=>`Atenda ${n} presos nas etapas`,n:[150,300,600],k:['at']},
+  {id:'apre',ic:'lupa',txt:n=>`Recolha ${n} objetos proibidos`,n:[4,8,14],k:['apre']},
+  {id:'ordem',ic:'escudo',txt:n=>`Contenha ${n} confusões`,n:[4,8,14],k:['briga','tunel','fuga','rebeliao']},
+  {id:'enc',ic:'mala',txt:n=>`Produza ${n} encomendas na Oficina`,n:[6,15,30],k:['enc'],se:s=>s.et.oficina},
+  {id:'max',ic:'cela',txt:n=>`Aloje ${n} presos de Máxima ou acima por 3 dias sem fuga`,n:[2,5,10],dias:3,se:s=>s.rep>=45}];
+export const PROIBIDO={colher:'Colher',chave:'Chave de fenda',espeto:'Espeto improvisado',celular:'Celular',remedio:'Remédio escondido',dinheiro:'Rolo de dinheiro'};
 export const CLASSES={choque:{nome:'Tropa de choque',ic:'escudo',txt:'25% mais força, e as confusões acabam antes'},k9:{nome:'Patrulha K9',ic:'pata',txt:'Cachorro, 40% mais veloz e acha 85% dos túneis'},negociador:{nome:'Negociador',ic:'balao',txt:'Acalma a turma e encerra rebelião na conversa'},inspetor:{nome:'Inspetor',ic:'lupa',txt:'Acha objeto proibido e dobra o prêmio'}};
 export const RARO=['Nenhum','Comum','Raro','Épico','Lendário'],PECA=['Colete','Botas','Rádio'];
 export const NOMESG=['Moura','Dirce','Tavares','Neide','Rocha','Ivone','Barbosa','Cida','Peixoto','Lurdes','Farias','Zuleide','Bastos','Marlene','Pires','Odete'];
@@ -70,7 +95,11 @@ export const TALENTOS=[
   {nome:'Engenharia',cor:'#1f74b8',l:[t('gasto','Economia',8,'motor',n=>`Gasta ${n*8}% menos água e energia`),t('reparo','Autorreparo',3,'engrenagem',n=>`Conserto sozinho em ${40-n*11}s`),t('expresso','Check-in expresso',5,'avanco',n=>`Check-in ${n*10}% mais rápido`)]}];
 /* um por dia do calendário */
 export const MODS=[{id:'calor',nome:'Onda de calor',ic:'sol',txt:'Tudo paga 35% a mais. A água acaba mais rápido.'},{id:'massa',nome:'Visita em massa',ic:'equipe',txt:'Visita paga 3 vezes mais. Entra mais objeto proibido.'},{id:'auditoria',nome:'Auditoria',ic:'lupa',txt:'Fique 4 minutos sem fuga nem apagão e ganhe a verba federal.'},{id:'transf',nome:'Transferência',ic:'onibus',txt:'Ônibus chega na metade do tempo, com presos mais perigosos.'}];
-export const DIARIAS=[{id:'ordem',nome:'Ordem na casa',txt:'Contenha 3 confusões seguidas sem fuga',n:3},{id:'reab',nome:'Reinserção social',txt:'Reabilite 12 presos hoje',n:12},{id:'gestao',nome:'Gestão impecável',txt:'3 dias de prisão com água e energia acima de 85%',n:3}];
+export const DIARIAS=[{id:'ordem',nome:'Ordem na casa',txt:'Contenha 3 confusões seguidas sem fuga',n:3},{id:'reab',nome:'Reinserção social',txt:'Reabilite 12 presos hoje',n:12},{id:'gestao',nome:'Gestão impecável',txt:'3 dias de prisão com água e energia acima de 85%',n:3},{id:'at',nome:'Casa cheia',txt:'Atenda 400 presos nas etapas',n:400},{id:'apre',nome:'Olho vivo',txt:'Recolha 8 objetos proibidos',n:8},{id:'geral',nome:'Pente-fino',txt:'Faça 3 revistas gerais',n:3}];
+/* 25 conquistas: cinco linhas com cinco degraus */
+export const CONQ=[{id:'reab',nome:'Segunda chance',txt:n=>`Reabilite ${n} presos`,n:[1,10,50,150,400],ic:'livro'},{id:'ordem',nome:'Mão firme',txt:n=>`Contenha ${n} confusões`,n:[1,10,40,120,300],ic:'escudo'},{id:'at',nome:'Casa cheia',txt:n=>`Atenda ${n} presos nas etapas`,n:[100,1e3,5e3,2e4,8e4],ic:'comida'},{id:'apre',nome:'Olho vivo',txt:n=>`Recolha ${n} objetos proibidos`,n:[3,20,60,150,400],ic:'lupa'},{id:'dias',nome:'Tempo de casa',txt:n=>`Dirija por ${n} dias de prisão`,n:[5,25,75,200,500],ic:'agenda'}],CONQ_G=[5,10,15,25,40];
+/* decretos: até dois de cada vez, cada um com um lado bom e um ruim */
+export const DECRETOS={racao:{nome:'Ração reforçada',ic:'comida',bom:'Tensão 30% menor',mau:'Tudo paga 8% a menos'},extra:{nome:'Hora extra',ic:'chave',bom:'Trabalho paga 40% a mais',mau:'Tensão +10'},visita:{nome:'Visita ampliada',ic:'equipe',bom:'Reabilitação 25% mais rápida',mau:'50% mais objetos proibidos'},toque:{nome:'Toque de recolher',ic:'lua',bom:'40% menos confusão',mau:'Reabilitação 25% mais lenta'},racional:{nome:'Racionamento',ic:'gota',bom:'Gasta 25% menos água e energia',mau:'Tensão +7'},triagem:{nome:'Triagem rápida',ic:'relogio',bom:'Check-in 25% mais rápido',mau:'50% mais objetos proibidos'}};
 /* passe: 30 patamares por temporada. os pontos vêm dos presos reabilitados */
 export const passo=n=>5+Math.floor(1.5*(n-1)),PASSE_N=30;
 const G1=[['din',10],['kit',1],['gem',5],['din',15],['bau',1]],V1=[['gem',15],['din',20],['kit',2],['gem',20],['bau',2]];
@@ -92,8 +121,8 @@ export const PROGRAMAS=[
   {id:'upar',nome:'Encarregado de obras',max:1,c:3,f:1,ic:'avanco',txt:()=>'Libera o botão que compra o que está barato'},
   {id:'escola',nome:'Escola',max:5,c:4,f:1.8,ic:'livro',txt:n=>`Reabilitação ${n*15}% mais rápida`},
   {id:'psico',nome:'Psicóloga',max:5,c:5,f:1.8,ic:'escudo',txt:n=>`${n*12}% menos confusão`},
-  {id:'noite',nome:'Turno da noite',max:6,c:4,f:1.7,ic:'relogio',txt:n=>`Rende ${2+n} horas com o jogo fechado`},
-  {id:'plantao',nome:'Plantão reforçado',max:5,c:6,f:1.8,ic:'pilha',txt:n=>`Rende ${50+n*10}% com o jogo fechado`},
+  {id:'noite',nome:'Turno da noite',max:6,c:4,f:1.7,ic:'relogio',txt:n=>`Rende ${8+n} horas com o jogo fechado`},
+  {id:'plantao',nome:'Plantão reforçado',max:5,c:6,f:1.8,ic:'pilha',txt:n=>`Rende ${60+n*8}% com o jogo fechado`},
   {id:'fama',nome:'Formatura',max:8,c:6,f:1.6,ic:'trofeu',txt:n=>`Bônus de saída +${n*40}%`}];
 
 /* ---------- planta ---------- */

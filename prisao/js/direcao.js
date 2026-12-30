@@ -1,6 +1,6 @@
 /* O que fica em volta da prisão: passe, missões do dia, eventos, baús e gemas. */
 import{S,R,ouvintes,aviso,relogio,ganha,premio,guarda,nvG,quantos,espec,rendaDia,dia,um,conta}from'./regras.js';
-import{MODS,DIARIAS,PASSE_N,passo,premioPasse,NIVEIS,METAS_ILHA,SKINS,RARO,PECA,MOBILIA,MI}from'./dados.js';
+import{CONQ,CONQ_G,MODS,DIARIAS,PASSE_N,passo,premioPasse,NIVEIS,METAS_ILHA,SKINS,RARO,PECA,MOBILIA,MI}from'./dados.js';
 /* ---------- calendário, no horário do aparelho ---------- */
 const D=()=>new Date(relogio.agora()),chaveDia=(d=D())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const nDia=(d=D())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
@@ -18,9 +18,17 @@ export const liberado=()=>S.dias>=2&&!S.pr;
 const PESOS=[null,[.68,.27,.045,.005],[0,.68,.27,.05]];
 export function abreBau(tipo){
   let r=Math.random(),q=0;while(q<3&&(r-=PESOS[tipo][q])>=0)q++;q++;const s=Math.random()*3|0;let m=0;for(let i=1;i<S.g;i++)if(guarda(i).q[s]<guarda(m).q[s])m=i;const g=guarda(m);conta('bau');
-  if(g.q[s]>=q){const v=[0,3,8,20,45][q];S.gem+=v;return`${PECA[s]} ${RARO[q].toLowerCase()} repetido: +${v} gemas`}
+  if(g.q[s]>=q){S.frj[s+'.'+q]=(S.frj[s+'.'+q]||0)+1;return`${PECA[s]} ${RARO[q].toLowerCase()} repetido: foi para a forja`}
   g.q[s]=q;aviso('equipou',{k:'raro'});return`${PECA[s]} ${RARO[q].toLowerCase()} para ${g.n}`;
 }
+/* forja: três iguais viram uma melhor. lendária sobrando vira gema */
+export function funde(s,q){const k=s+'.'+q;if(!(S.frj[k]>=(q>3?1:3)))return'';if(q>3){delete S.frj[k];S.gem+=45;return'+45 gemas'}if((S.frj[k]-=3)<1)delete S.frj[k];
+  let m=0;for(let i=1;i<S.g;i++)if(guarda(i).q[s]<guarda(m).q[s])m=i;const g=guarda(m),v=q+1;if(g.q[s]>=v){const n=s+'.'+v;S.frj[n]=(S.frj[n]||0)+1;return`${PECA[s]} ${RARO[v].toLowerCase()} guardado na forja`}g.q[s]=v;aviso('equipou',{k:'raro'});return`${PECA[s]} ${RARO[v].toLowerCase()} para ${g.n}`}
+/* conquistas */
+const totC=id=>id==='ordem'?['briga','tunel','fuga','rebeliao'].reduce((a,k)=>a+(S.cont[k]||0),0):id==='dias'?S.dias:S.cont[id]||0;
+export const conq=c=>{const k=S.cq[c.id]||0;return{k,v:totC(c.id),n:c.n[k],g:CONQ_G[k]}};
+export const temConq=()=>CONQ.some(c=>{const q=conq(c);return q.n&&q.v>=q.n});
+export function pegaConq(id){const c=CONQ.find(x=>x.id===id);if(!c)return 0;const q=conq(c);if(!q.n||q.v<q.n)return 0;S.cq[id]=q.k+1;S.gem+=q.g;aviso('missao',{v:0});return q.g}
 export function lenda(){let i=S.g<16?S.g++:0;if(!i&&S.g===16)for(let j=1;j<16;j++)if(guarda(j).x<guarda(i).x)i=j;Object.assign(guarda(i),{n:'Sargento Pedreira',x:2000,c:guarda(i).c||'choque',q:[4,4,4]});aviso('guarda')}
 export const TXT=([k,v])=>({din:`${v} min de renda`,gem:`${v} gemas`,kit:v>1?`${v} kits de treino`:'1 kit de treino',bau:v>1?'Baú raro':'Baú de equipamento',porta:'Porta eletromagnética em 4 celas',k9:'Libera a Patrulha K9',canhao:"Jato d'água automático",estatua:'Estátua: reabilitação +25%',renda:'Renda +15% para sempre',ilha:'Renda +5% para sempre',lenda:'Guarda lendário',skin:SKINS[v]&&SKINS[v].nome}[k]);
 export const ICP={din:'moeda',gem:'gema',kit:'alvo',bau:'mala',porta:'cela',k9:'pata',canhao:'gota',estatua:'trofeu',renda:'pilha',ilha:'pilha',lenda:'estrela',skin:'equipe'};
@@ -44,13 +52,15 @@ export const PRECO={vip:200,bau:30,bauR:75,hora:20};
 export const umaHora=()=>rendaDia()/dia()*3600;
 export function compraGema(k){if(!PRECO[k]||S.gem<PRECO[k]||k==='vip'&&S.passe.vip)return null;S.gem-=PRECO[k];if(k==='vip'){S.passe.vip=1;aviso('programa',{});return'Trilha VIP aberta nesta temporada'}if(k==='hora'){const v=umaHora();ganha(v);aviso('missao',{v});return''}return abreBau(k==='bau'?1:2)}
 /* ---------- missões do dia ---------- */
+export const doDia=()=>{if(!(S.dia.l&&S.dia.l.length===3))S.dia.l=['ordem','reab','gestao'];return S.dia.l.map(k=>DIARIAS.find(d=>d.id===k))};
+export function trocaDia(id){const l=S.dia.l,i=l?l.indexOf(id):-1;if(i<0||S.dia.tr||S.dia.g[id])return false;l[i]=um(DIARIAS.filter(d=>!l.includes(d.id))).id;S.dia.tr=1;return true}
 export const feita=d=>S.dia[d.id]>=d.n;
 export function pegaDiaria(id){const d=DIARIAS.find(x=>x.id===id);if(!d||!feita(d)||S.dia.g[id])return 0;S.dia.g[id]=1;S.gem+=10;const v=premio(180);ganha(v);aviso('missao',{v});return v}
 export const pegaIlha=()=>{const m=METAS_ILHA[S.ilha.g];if(!m||S.ilha.p<m[0])return'';S.ilha.g++;aviso('missao',{v:0});return da(m[1])};
-export const novidade=()=>pendente()>0||DIARIAS.some(d=>feita(d)&&!S.dia.g[d.id])||!!(METAS_ILHA[S.ilha.g]&&S.ilha.p>=METAS_ILHA[S.ilha.g][0]);
+export const novidade=()=>pendente()>0||doDia().some(d=>feita(d)&&!S.dia.g[d.id])||temConq()||!!(METAS_ILHA[S.ilha.g]&&S.ilha.p>=METAS_ILHA[S.ilha.g][0]);
 function segundo(){
   if(S.pr||!relogio.on){R.mod=null;R.storm=false;return}
-  const c=chaveDia();if(S.dia.d!==c)S.dia={d:c,ordem:0,reab:0,gestao:0,g:{},aud:0};
+  const c=chaveDia();if(S.dia.d!==c)S.dia={d:c,ordem:0,reab:0,gestao:0,at:0,apre:0,geral:0,tr:0,l:DIARIAS.map(d=>[Math.random(),d.id]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]),g:{},aud:0};
   R.mod=liberado()?modHoje().id:null;
   if(R.mod==='auditoria'&&S.dia.aud>=0){S.dia.aud=R.seca.luz||R.falha&&R.falha.k==='luz'?0:S.dia.aud+1;if(S.dia.aud>=240){S.dia.aud=-1;S.gem+=10;const v=premio(420);ganha(v);aviso('subsidio',{v})}}
   const t=liberado()&&S.dias>=4&&naTempestade();if(t&&!R.storm)aviso('tempestade');R.storm=t;
@@ -59,6 +69,6 @@ function segundo(){
 ouvintes.push((n,d)=>{
   if(n==='segundo')segundo();if(S.pr)return;
   if(n==='saiu'&&d.bom){S.dia.reab++;S.passe.p+=NIVEIS[d.p.nv].pts*(espec(0)?1.3:1)}
-  if(n==='diaNovo'&&d.limpo)S.dia.gestao++;
+  if(n==='diaNovo'&&d.limpo)S.dia.gestao++;if(n==='pagou'&&!['revista','foto','uniforme','cela'].includes(d.e))S.dia.at=(S.dia.at||0)+1;if(n==='apreendeu')S.dia.apre=(S.dia.apre||0)+1;if(n==='geral')S.dia.geral=(S.dia.geral||0)+1;
   if(n==='fim'){if(d.venceu)S.dia.ordem++;else if(d.k==='fuga'){if(!S.dia.g.ordem&&S.dia.ordem<3)S.dia.ordem=0;if(R.storm)S.st.f=1;if(S.dia.aud>0)S.dia.aud=0}}
 });

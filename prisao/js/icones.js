@@ -31,5 +31,5 @@ export const ICO={lupa:dot(10,10,6)+'<path d="m14.5 14.5 6 6"/>',balao:'<path d=
   frasco:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>',
   andar:'<path d="M12 3 3 8l9 5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
   mao:'<path d="M9 21c-3-3-5-6-5-8 1-1 2 0 4 2V5a1.5 1.5 0 013 0v6-1a1.5 1.5 0 013 0v1a1.5 1.5 0 013 0v1a1.5 1.5 0 013 0c0 5-1 9-4 9z"/>',
-  mala:'<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',fogo:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 4-4z"/>'};
+  quadrado:'<path fill="currentColor" d="M5 5h14v14H5z"/>',triangulo:'<path fill="currentColor" d="M12 4l9 16H3z"/>',losango:'<path fill="currentColor" d="M12 2l8 10-8 10-8-10z"/>',astro:'<path fill="currentColor" d="m12 2 3 7 7 .6-5.4 4.6L18.400 22 12 17.700 5.600 22l1.800-7.800L2 9.600 9 9z"/>',bola:dot(12,12,8.5)+'<path d="m12 8 4 3-1.500 4.500h-5L8 11z"/>',pausa:'<path d="M8 5v14M16 5v14"/>',mala:'<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',fogo:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 4-4z"/>'};
 export const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
