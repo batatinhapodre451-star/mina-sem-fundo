@@ -1,5 +1,6 @@
 /* As regras: dinheiro, fila, rotina e crise. Não conhece a tela nem o 3D. */
-import{DECRETOS,DIARIAS,CONQ,CONTRATOS,FACCOES,ESTR,SUP,DEMANDAS,PRISOES,VEL,FASES,NEC,ETAPAS,CHECKIN,MARCOS,BLOCOS,CELAS,CELA,MOBILIA,SONO,EQUIP,TRILHAS,GUARDA,FORCAS,ONIBUS,PROGRAMAS,MI,NIVEIS,TRACOS,NOMESG,TRAB,REPUT,OBRAS,MODS,CLASSES,SKINS,PASSE_N,DE_INICIO,NOMES,CRIMES,MISSOES,vaga,fila,mesa,naCela,ehCela,comprimento}from'./dados.js';
+import{DECRETOS,DIARIAS,CONQ,CONTRATOS,FACCOES,ESTR,SUP,DEMANDAS,PRISOES,VEL,FASES,NEC,ETAPAS,CHECKIN,MARCOS,BLOCOS,CELAS,CELA,MOBILIA,SONO,EQUIP,TRILHAS,GUARDA,FORCAS,ONIBUS,PROGRAMAS,MI,NIVEIS,TRACOS,NOMESG,TRAB,REPUT,OBRAS,MODS,CLASSES,SKINS,PASSE_N,DE_INICIO,NOMES,CRIMES,MISSOES,vaga,fila,mesa,naCela,ehCela,comprimento,REGIMES,CULTURAS,SOLIT,LAVOURA}from'./dados.js';
+import*as Z from'./disciplina.js';
 export const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),um=a=>a[Math.random()*a.length|0];
 export const OPTS=()=>({notation:'suffix',floatingNumbers:true,batterySaver:false,quality:'auto',fpsLimit:60,masterVolume:.8,musicVolume:.4,sfxVolume:.8,vibration:true,aneis:true,uiScale:1,sirenVolume:.8,calma:false,vel:1,minis:true});
 const mob=on=>({on});
@@ -7,13 +8,13 @@ const mob=on=>({on});
 export const relogio={agora:()=>Date.now(),on:true};
 const FORA=['enf','condicional'];
 export const novoJogo=()=>{const et={};for(const e in ETAPAS)if(!ETAPAS[e].ala)et[e]={n:1,v:ETAPAS[e].ini||1};
-  return{v:1,pr:0,din:30,total:0,melhor:0,est:0,estT:0,quando:0,foi:0,dias:0,et,celas:2,bl:BLOCOS.map((_,i)=>mob(!i)),g:1,tr:0,eq:0,gr:{colete:0,bota:0,radio:0},agua:0,luz:0,bus:0,enc:0,presos:[],prox:1,pg:{},mis:0,cont:{},cel:Array.from({length:CELAS},()=>Array(MOBILIA.length).fill(0)),ob:{},gs:[],rep:0,xp:0,tal:{},gem:0,kit:0,sem:0,volta:0,res:{agua:100,luz:100},perm:{},skins:{azul:1},skin:'azul',dia:{d:'',ordem:0,reab:0,gestao:0,g:{},aud:0},st:{k:'',t:0,f:0,g:0},passe:{t:1,p:0,g:0,v:0,vip:0},ilha:{k:'',p:0,g:0},av:Array(CELAS).fill(0),sup:Object.fromEntries(Object.keys(SUP).map(k=>[k,100])),lote:0,ct:[],of:[],ed:0,un:0,run:{t:0,r:0},dec:[],frj:{},cq:{},soc:0,busP:0,opts:OPTS()}};
+  return{v:1,pr:0,din:30,total:0,melhor:0,est:0,estT:0,quando:0,foi:0,dias:0,et,celas:2,bl:BLOCOS.map((_,i)=>mob(!i)),g:1,tr:0,eq:0,gr:{colete:0,bota:0,radio:0},agua:0,luz:0,bus:0,enc:0,presos:[],prox:1,pg:{},mis:0,cont:{},cel:Array.from({length:CELAS},()=>Array(MOBILIA.length).fill(0)),ob:{},gs:[],rep:0,xp:0,tal:{},gem:0,kit:0,sem:0,volta:0,res:{agua:100,luz:100},perm:{},skins:{azul:1},skin:'azul',dia:{d:'',ordem:0,reab:0,gestao:0,g:{},aud:0},st:{k:'',t:0,f:0,g:0},passe:{t:1,p:0,g:0,v:0,vip:0},ilha:{k:'',p:0,g:0},av:Array(CELAS).fill(0),sup:Object.fromEntries(Object.keys(SUP).map(k=>[k,100])),lote:0,ct:[],of:[],ed:0,un:0,run:{t:0,r:0},dec:[],frj:{},cq:{},soc:0,busP:0,reg:0,sol:{n:1,v:2},hn:0,cul:'verdura',saf:{e:0,p:0},cx:0,dc:0,exe:0,bol:{},dmax:0,opts:OPTS()}};
 const filas=()=>Object.fromEntries(Object.keys(ETAPAS).map(e=>[e,[]]));
-const novoMomento=()=>({f:0,ft:FASES[0].t,fila:filas(),vg:filas(),sai:[],bus:{e:'longe',t:3,desce:0,sobra:0},crise:null,crT:75,ten:0,paz:0,falha:null,falT:260,renda:0,rT:0,perdeu:{},mesas:new Set(),caminhao:0,seca:{agua:false,luz:false},limpo:true,rev:null,revT:0,mod:null,storm:false,sT:0,clima:'sol',troca:null,trT:25,neg:null,lock:null,lockT:0,pane:[],fix:null,carT:40,folga:false,gan:{},ganT:0});
+const novoMomento=()=>({f:0,ft:FASES[0].t,fila:filas(),vg:filas(),sai:[],bus:{e:'longe',t:3,desce:0,sobra:0},crise:null,crT:75,ten:0,paz:0,falha:null,falT:260,renda:0,rT:0,perdeu:{},mesas:new Set(),caminhao:0,seca:{agua:false,luz:false},limpo:true,rev:null,revT:0,mod:null,storm:false,sT:0,clima:'sol',troca:null,trT:25,neg:null,lock:null,lockT:0,pane:[],fix:null,carT:40,folga:false,gan:{},ganT:0,sol:Array(8).fill(null),crit:0,critN:0,gre:null,greD:-1,ramal:null,ramT:600,dob:0,col:0,rec:0,pes:0,lot:0,metaD:-1});
 export let S=novoJogo(),R=novoMomento();
 export const ouvintes=[];export const aviso=(n,d={})=>{for(const f of ouvintes)f(n,d)};
 /* quem estava na prisão ao salvar volta para a própria cela; tensão e crise não atravessam o jogo fechado */
-export const poeEstado=n=>{S=n;R=novoMomento();for(const p of S.presos)Object.assign(p,{lug:naCela(p.cela),est:'livre',t:0,et:null,vi:-1,feito:true,ck:0,mesa:null,ferido:0});R.renda=rendaS()};
+export const poeEstado=n=>{S=n;R=novoMomento();for(const p of S.presos)Object.assign(p,{lug:naCela(p.cela),est:'livre',t:0,et:null,vi:-1,feito:true,ck:0,mesa:null,ferido:0,slot:-1});for(const p of S.presos)Z.voltaSol(p,p.cas);R.renda=rendaS()};
 
 /* ---------- números ---------- */
 const SUF=['','mil','mi','bi','tri','qua','qui','sex','set','oct','non','dec'],LET=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -35,26 +36,26 @@ export const antMarco=n=>[...MARCOS].reverse().find(m=>m<=n)||1;
 export const MARCOS_ATE=n=>n<MARCOS[MARCOS.length-1];
 export const tal=id=>S.tal[id]||0;
 export const dec=k=>S.dec.includes(k);
-export const geral=()=>(dec('racao')?.92:1)*(1+.2*pg('verba'))*PRISOES[S.pr].m*(S.pr?1:(1+.15*S.ed)*(1+.5*S.un))*(1+(S.perm.renda||0)+(S.perm.ilha||0))*(R.mod==='calor'?1.35:1);
+export const geral=()=>(dec('racao')?.92:1)*(1+.2*pg('verba'))*PRISOES[S.pr].m*(S.pr?1:(1+.15*S.ed)*(1+.5*S.un))*(1+(S.perm.renda||0)+(S.perm.ilha||0))*(R.mod==='calor'?1.35:1)*(S.exe>=5?1.05:1);
 /* celas: cada uma tem os seus dez módulos */
 export const niv=(c,m)=>S.cel[c][MI[m]];
 export const celasDe=b=>Array.from({length:Math.max(0,Math.min(8,S.celas-b*8))},(_,i)=>b*8+i);
 export const minMob=(b,m)=>{const l=celasDe(b);return l.length?Math.min(...l.map(c=>niv(c,m))):0};
 const mediaMob=m=>{let v=0;for(let c=0;c<S.celas;c++)v+=niv(c,m);return v/S.celas};
 export const espec=b=>S.celas>=(b+1)*8&&MOBILIA.every(m=>minMob(b,m.id)>=2);
-const extraE=e=>(CHECKIN.includes(e)?(1+S.rep*.005)*(espec(3)?1.5:1):1)*(TRAB.includes(e)?(espec(1)?1.4:1)*(1+.1*tal('curso'))*(dec('extra')?1.4:1):1)*(e==='visita'&&R.mod==='massa'?3:1)*(SUP[e]&&S.ob.doca?S.sup[e]>0?1.25:.8:1);
+const extraE=e=>(CHECKIN.includes(e)?(1+S.rep*.005)*(espec(3)?1.5:1):1)*(TRAB.includes(e)?(espec(1)?1.4:1)*(1+.1*tal('curso'))*(dec('extra')?1.4:1):1)*(e==='visita'&&R.mod==='massa'?3:1)*(SUP[e]&&S.ob.doca?S.sup[e]>0?1.25:.8:1)*(TRAB.includes(e)||e==='plantacao'?REGIMES[Z.regime()].pag:1)*(e==='plantacao'?Z.fHorta():1)*((e==='comida'||e==='cozinha')&&Z.fresca()?1.15:1);
 export const valor=(e,n=S.et[e].n)=>ETAPAS[e].v*(1+.24*(n-1))*2**marcos(n)*geral()*extraE(e);
-export const tempo=(e,n=S.et[e].n)=>ETAPAS[e].t*(.25+.75*.955**(n-1))/(CHECKIN.includes(e)?(1+.05*(S.g-1))/(1-.1*tal('expresso'))*(dec('triagem')?1/.75:1):1);
+export const tempo=(e,n=S.et[e].n)=>ETAPAS[e].t*(.25+.75*.955**(n-1))/(CHECKIN.includes(e)?(1+.05*(S.g-1))/(1-.1*tal('expresso'))*(dec('triagem')?1/.75:1)*(S.ob.expresso?1/.7:1):1)*(e==='plantacao'?Z.tHorta():1)*(e==='enf'&&S.cul==='ervas'&&tem('plantacao')?.75:1);
 /* falta de água ou luz alonga o atendimento */
-export const usa=k=>{let u=0;for(const e in S.et)u+=S.et[e].v*ETAPAS[e][k==='agua'?'a':'l'];
+export const usa=k=>{let u=0;for(const e in S.et)u+=S.et[e].v*ETAPAS[e][k==='agua'?'a':'l']*(e==='plantacao'&&k==='agua'?Z.aguaHorta():1);
   for(let c=0;c<S.celas;c++)u+=k==='agua'?(niv(c,'vaso')>3?.35:.5):.35*(1-.12*niv(c,'janela'))+.04*(niv(c,'luz')+niv(c,'porta'));
   if(dec('racional'))u*=.75;return Math.ceil(u*(1-.08*tal('gasto'))*(k==='agua'&&R.mod==='calor'?1.8:1))};
 export const oferta=(k,n=S[k])=>Math.round((FORCAS[k].base+FORCAS[k].mais*n)*1.07**n*(k==='luz'&&S.ob.solar?1.2:1));
 export const ef=k=>R.falha&&R.falha.k===k?.35:Math.min(1,oferta(k)*(k==='luz'&&R.storm?.45+.55*Math.abs(Math.sin(S.foi/7)):1)/usa(k));
-/* o reservatório enche e esvazia; abaixo de 15% tudo cai para 35% até voltar a 30% */
-export const anda=k=>R.seca[k]?.35:1;
-function reserva(dt){for(const k in FORCAS){const u=usa(k),f=R.falha&&R.falha.k===k,o=f?0:oferta(k)*(ef(k)<1?ef(k)*u/oferta(k):1),d=(o-u*(R.seca[k]?.35:1))/u*100/75;
-  S.res[k]=lim(S.res[k]+Math.min(2.5,d)*dt,0,100);const a=R.seca[k];R.seca[k]=a?S.res[k]<30:S.res[k]<15;if(R.seca[k]&&!a)aviso('seca',{k});if(S.res[k]<85)R.limpo=false}}
+/* o reservatório enche e esvazia; abaixo de 15% tudo cai para 25% até voltar a 45% */
+export const anda=k=>R.seca[k]?.25:1;
+function reserva(dt){for(const k in FORCAS){const u=usa(k),f=R.falha&&R.falha.k===k,o=f?0:oferta(k)*(ef(k)<1?ef(k)*u/oferta(k):1),d=(o-u*(R.seca[k]?.25:1))/u*100/75+(k==='agua'&&S.ob.cisterna&&molhado()?.5:0);
+  S.res[k]=lim(S.res[k]+Math.min(2.5,d)*dt,0,100);const a=R.seca[k];R.seca[k]=a?S.res[k]<45:S.res[k]<15;if(R.seca[k]&&!a)aviso('seca',{k});if(S.res[k]<85)R.limpo=false}}
 const lento=e=>{const d=ETAPAS[e];return Math.min(d.a?anda('agua'):1,d.l?anda('luz'):1)};
 export const demora=(e,n)=>tempo(e,n)/lento(e);
 export const somaMob=c=>{let v=0;for(let i=0;i<4;i++)v+=S.cel[c][i];return v},outraMob=c=>{let v=0;for(let i=4;i<MOBILIA.length;i++)v+=S.cel[c][i];return v};
@@ -81,33 +82,34 @@ export function classe(i,c){const g=guarda(i);if(i>=S.g||!CLASSES[c]||g.c===c||n
 export function kit(i){if(S.kit<1||i>=S.g||nvG(guarda(i))>=10)return false;S.kit--;guarda(i).x+=80;aviso('treino');return true}
 /* direção */
 export const nivelDir=()=>1+Math.floor(Math.sqrt(S.xp/20)),pontos=()=>nivelDir()-1-Object.values(S.tal).reduce((a,b)=>a+b,0);
-const sabe=n=>{const a=nivelDir();S.xp+=n;if(nivelDir()>a){S.gem+=5;aviso('diretor',{n:nivelDir()})}};
-export const TETO={conten:10,torre:3,revista:4,reab:10,curso:5,escuta:5,gasto:8,reparo:3,expresso:5};
+export const sabe=n=>{const a=nivelDir();S.xp+=n;if(nivelDir()>a){S.gem+=5;aviso('diretor',{n:nivelDir()})}};
+export const TETO={conten:10,torre:3,revista:4,reab:10,curso:5,escuta:5,gasto:8,reparo:3,expresso:5,protocolo:4,ferro:5,mecan:5};
 export function talento(id){if(!TETO[id]||tal(id)>=TETO[id]||pontos()<1)return false;S.tal[id]=tal(id)+1;aviso('programa',{id});return true}
 export const fama=v=>{S.rep=lim(S.rep+(v>0?v*(1.25-S.rep/110):v),0,100)};
 export const bemGeral=()=>S.presos.length?S.presos.reduce((a,p)=>a+p.bem,0)/S.presos.length:70;
 export const perigo=()=>1+.4*(Object.keys(S.et).length-6-(S.et.condicional?1:0))+.7*(S.bl.filter(b=>b.on).length-1)+.3*(S.presos.length?S.presos.reduce((a,p)=>a+p.nv+(traco(p,'reincidente')?1:0),0)/S.presos.length:0);
 export const forca=(g=S.g,t=S.tr,q=S.eq,c=S.gr.colete)=>g*(1+.2*t)*EQUIP[q].f*(1+.15*c)*mediaG()*(S.ob.passarela?1.2:1);
 export const segura=()=>{const f=forca();return 100*f/(f+Math.max(2,S.presos.length)*.24*perigo())};
-export const busT=(n=S.bus)=>ONIBUS.t0*.88**n*(R.mod==='transf'?.5:1),busN=(n=S.bus)=>ONIBUS.q0+Math.floor(n/2)+Math.floor(S.rep/34);
+export const busT=(n=S.bus)=>Math.max(16,ONIBUS.t0*.88**n*(R.mod==='transf'?.5:1)),busN=(n=S.bus)=>ONIBUS.q0+Math.floor(n/2)+Math.floor(S.rep/34);
 /* fase sem lugar pronto passa mais depressa */
-export const duracao=f=>f.id==='visita'&&!f.et.some(tem)?14:f.t;
+export const pula=f=>f.id==='plantio'&&!tem('plantacao');
+export const duracao=f=>pula(f)?0:f.id==='visita'&&!f.et.some(tem)?14:f.id==='sol'&&Z.regime()?f.t*.85:f.t;
 export const dia=()=>FASES.reduce((a,f)=>a+duracao(f),0);
 
 /* ---------- renda média, usada no topo, no jogo fechado e nos prêmios ---------- */
-export const atende=(e,T)=>Math.floor(S.et[e].v*Math.max(0,T-9)/(demora(e)+1));
+export const atende=(e,T)=>Math.floor(S.et[e].v*Math.max(0,T-(e==='plantacao'?17:9))/(demora(e)+1));
 export const faxina=()=>valor('comida')*.4;
-export const ENC=12,valorEnc=()=>valor('oficina')*ENC*.5;
+export const ENC=12,valorEnc=()=>tem('oficina')?valor('oficina')*ENC*.5:0;
 export function rendaDia(){
   const P=S.presos.length;if(!P)return 0;const h=S.presos.reduce((a,p)=>a+humor(p)*peso(p),0)/P;let v=0;
-  for(const f of FASES){let r=P;if(f.id==='dormir'){for(const p of S.presos)v+=valorCela(p.cela);continue}
-    for(const e of ordem(f)){const k=Math.min(r,atende(e,duracao(f)));v+=k*valor(e);if(e==='oficina')v+=k*valorEnc()/ENC;r-=k}if(f.resto==='faxina')v+=r*faxina()}
+  for(const f of FASES){let r=P;if(pula(f))continue;if(f.id==='jantar'&&tem('enf'))v+=Math.min(P,atende('enf',26))*valor('enf');if(f.id==='dormir'){for(const p of S.presos)v+=valorCela(p.cela);continue}
+    for(const e of ordem(f)){const k=Math.min(r,atende(e,duracao(f)));v+=k*valor(e)*(e==='plantacao'?1-REGIMES[Z.regime()].rec*.5:1);if(e==='oficina')v+=k*valorEnc()/ENC;r-=k}if(f.resto==='faxina')v+=r*faxina()}
   const giro=Math.min(P/4.5,busN()*dia()/busT());v*=h;for(const e of CHECKIN)v+=giro*valor(e)*pagMedio();return v;
 }
 export const premio=s=>Math.max(R.renda*s,12);
 
 /* ---------- compras ---------- */
-const paga=c=>S.din>=c&&(S.din-=c,true);
+export const paga=c=>S.din>=c&&(S.din-=c,true);
 export const custoN=(c,r,n)=>c*(r**n-1)/(r-1);
 const cN=e=>ETAPAS[e].c*ETAPAS[e].r**(S.et[e].n-1);
 export const custoEtapa=(e,k=1)=>custoN(cN(e),ETAPAS[e].r,k);
@@ -120,9 +122,10 @@ export const podeCela=()=>S.celas<CELAS&&S.bl[S.celas>>3].on;
 export const podeBloco=b=>!S.bl[b].on&&S.celas>=b*8;
 export const custoMob=(b,m,c=-1)=>{const n=c<0?minMob(b,m):niv(c,m),l=c<0?celasDe(b).filter(q=>niv(q,m)===n).length:1;return n>=4?Infinity:MOBILIA[MI[m]].c*[1,90,6e4,2e7][b]*7**n*l/6};
 /* sobe de uma vez tudo que está mais atrasado no bloco */
-const atraso=b=>{const n=Math.min(...MOBILIA.map(m=>minMob(b,m.id)));return n>=4?[]:MOBILIA.filter(m=>minMob(b,m.id)===n)};
-export const custoRodada=b=>{const l=atraso(b);return l.length?l.reduce((a,m)=>a+custoMob(b,m.id),0):Infinity};
-export function rodada(b){const l=atraso(b);if(!S.bl[b].on||!l.length||S.din<custoRodada(b))return false;for(const m of l)mobilia(b,m.id);return true}
+/* g: 0 os quatro que aumentam a diária, 1 os seis de segurança, nada para todos */
+const atraso=(b,g)=>{const M=g===0?MOBILIA.slice(0,4):g===1?MOBILIA.slice(4):MOBILIA,n=Math.min(...M.map(m=>minMob(b,m.id)));return n>=4?[]:M.filter(m=>minMob(b,m.id)===n)};
+export const custoRodada=(b,g)=>{const l=atraso(b,g);return l.length?l.reduce((a,m)=>a+custoMob(b,m.id),0):Infinity};
+export function rodada(b,g){const l=atraso(b,g);if(!S.bl[b].on||!l.length||S.din<custoRodada(b,g))return false;for(const m of l)mobilia(b,m.id);return true}
 export const custoG=()=>S.g>=GUARDA.max?Infinity:GUARDA.c*GUARDA.r**(S.g-1),custoTr=()=>S.tr>=GUARDA.tm?Infinity:GUARDA.tc*GUARDA.tr**S.tr,custoEq=()=>EQUIP[S.eq+1]?EQUIP[S.eq+1].c:Infinity,custoGr=k=>S.gr[k]>=TRILHAS[k].max?Infinity:TRILHAS[k].c*TRILHAS[k].r**S.gr[k];
 export const custoForca=k=>FORCAS[k].c*FORCAS[k].r**S[k],custoBus=()=>S.bus>=ONIBUS.max?Infinity:ONIBUS.c*ONIBUS.r**S.bus;
 export function sobe(e,k=1){if(!tem(e)||!(k>=1)||!paga(custoEtapa(e,k)))return false;const a=marcos(S.et[e].n);S.et[e].n+=k;sabe(k);aviso(marcos(S.et[e].n)>a?'marco':'subiu',{e,s:ETAPAS[e].sala});return true}
@@ -145,7 +148,7 @@ export function compras(){
   for(const e in ETAPAS)if(tem(e)){p(ETAPAS[e].sala,custoEtapa(e),()=>sobe(e));p(ETAPAS[e].sala,custoVaga(e),()=>maisVaga(e))}else p(e,custoAla(e),()=>abreAla(e),true);
   for(const e in OBRAS)if(!S.ob[e])p(e,custoAla(e),()=>abreAla(e),true);
   BLOCOS.forEach((b,i)=>{if(S.bl[i].on)for(const m of MOBILIA)p('b'+i,custoMob(i,m.id),()=>mobilia(i,m.id));else if(podeBloco(i))p('b'+i,b.c,()=>abreBloco(i),true)});
-  if(podeCela())p('b'+(S.celas>>3),custoCela(),maisCela);p('guarda',custoG(),contrata);p('guarda',custoTr(),treina);p('guarda',custoEq(),equipa);for(const k in TRILHAS)p('guarda',custoGr(k),()=>trilha(k));for(const k in FORCAS)if(ef(k)<1||S[k]<30)p(k,custoForca(k),()=>maisForca(k));p('bus',custoBus(),maisBus);return o;
+  if(podeCela())p('b'+(S.celas>>3),custoCela(),maisCela);p('guarda',custoG(),contrata);p('guarda',custoTr(),treina);p('guarda',custoEq(),equipa);for(const k in TRILHAS)p('guarda',custoGr(k),()=>trilha(k));for(const k in FORCAS)if(ef(k)<1||S[k]<30)p(k,custoForca(k),()=>maisForca(k));p('bus',custoBus(),maisBus);if(tem('plantacao'))p('plantacao',Z.custoLav(),Z.sobeLav);if(S.cont.castigo||S.cont.recusa){p('solitaria',Z.custoVagaSol(),Z.maisVagaSol);p('solitaria',Z.custoSol(),Z.sobeSol)}return o;
 }
 export function uparTudo(parte=.2){let n=0;while(n<200){const c=compras().filter(x=>!x.novo&&x.c<=S.din*parte).sort((a,b)=>a.c-b.c)[0];if(!c||!c.f())break;n++}return n}
 
@@ -193,29 +196,32 @@ export function intercepta(mao=true){const t=R.troca;if(!t)return false;R.troca=
 export function confisca(p,k=4){if(!p.it)return 0;const v=premio(k)*(quantos('inspetor')?2:1),it=p.it;p.it='';p.tun=0;ganha(v);conta('apre');aviso('apreendeu',{p,it,v});return v}
 export function chegaPreso(){
   const c=celaLivre();if(c<0)return null;const n=new Set(S.presos.map(p=>p.nome));
-  const p={id:S.prox++,nome:um(NOMES.filter(x=>!n.has(x)))||'Zé',crime:um(CRIMES),cela:c,pena:3+Math.random()*5|0,reab:0,nec:{fome:rnd(50,75),hig:rnd(35,60),sono:rnd(55,80),lazer:rnd(45,70),seg:60},bem:60,ferido:0,ap:[Math.random()*6|0,Math.random()*7|0,Math.random()*6|0,Math.random()*6|0,Math.random()*5|0],nv:sorteiaNv(),tr:sorteiaTr(),fac:S.dias>=2&&Math.random()<.5?um(Object.keys(FACCOES)):'',x9:0,it:'',tun:0,ck:1,est:'',t:0,et:null,vi:-1,feito:false,mesa:null};
+  const p={id:S.prox++,nome:um(NOMES.filter(x=>!n.has(x)))||'Zé',crime:um(CRIMES),cela:c,pena:3+Math.random()*5|0,reab:0,nec:{fome:rnd(50,75),hig:rnd(35,60),sono:rnd(55,80),lazer:rnd(45,70),seg:60},bem:60,ferido:0,ap:[Math.random()*6|0,Math.random()*7|0,Math.random()*6|0,Math.random()*6|0,Math.random()*5|0],nv:sorteiaNv(),tr:sorteiaTr(),fac:S.dias>=2&&Math.random()<.5?um(Object.keys(FACCOES)):'',x9:0,it:'',tun:0,ck:1,dom:0,slot:-1,est:'',t:0,et:null,vi:-1,feito:false,mesa:null};
   p.pena0=p.pena;p.lug={s:'rua',x:7,z:15.2,rot:Math.PI,pose:'para'};S.presos.push(p);entra(p,'revista');aviso('chegou',{p});return p;
 }
-const vaiPara=(p,l,est)=>{p.t=comprimento(p.lug,l)/VEL;p.lug=l;p.est=est};
+export const vaiPara=(p,l,est)=>{p.t=comprimento(p.lug,l)/VEL;p.lug=l;p.est=est};
 /* entra na fila já ao sair de onde está; só é atendido quando chega */
 function entra(p,e){const f=R.fila[e];f.push(p);p.et=e;p.fi=f.length-1;vaiPara(p,fila(e,p.fi),'fila')}
 export function larga(p){
+  if(p.slot>=0){if(R.sol[p.slot]===p)R.sol[p.slot]=null;p.slot=-1}
   if(p.et&&R.fila[p.et]){const f=R.fila[p.et],i=f.indexOf(p);if(i>=0)f.splice(i,1);if(p.vi>=0&&R.vg[p.et][p.vi]===p)R.vg[p.et][p.vi]=null}
   if(p.mesa!=null){R.mesas.delete(p.mesa);p.mesa=null}p.et=null;p.vi=-1;p.tarde=false;
 }
 const ordem=f=>f.et.filter(tem).sort((a,b)=>valor(b)-valor(a));
 /* no começo da fase, divide a turma entre as etapas até onde cada uma dá conta */
 function reparte(){
-  const f=FASES[R.f],et=ordem(f),q=S.presos.filter(p=>!p.ck).sort((a,b)=>a.id-b.id);
+  const f=FASES[R.f],et=ordem(f),q=S.presos.filter(p=>!p.ck&&!Z.emDisc(p)).sort((a,b)=>Z.domado(b)-Z.domado(a)||a.id-b.id);
   et.forEach((e,i)=>{const k=i===et.length-1&&!['faxina','livre'].includes(f.resto)?q.length:atende(e,duracao(f));for(const p of q.splice(0,k))p.vez=e});for(const p of q)p.vez=null;
 }
 /* próximo passo de um preso desocupado */
-function rumo(p){
-  if(p.ck||p.est==='crise'||p.est==='revista')return;const f=FASES[R.f];
+export function rumo(p){
+  if(p.ck||Z.emDisc(p)||p.est==='crise'||p.est==='revista')return;const f=FASES[R.f];
   if(R.lock&&R.lock.b===p.cela>>3&&f.id!=='dormir'){p.et=null;vaiPara(p,naCela(p.cela),'trancado');return}
   if(p.reab>=100&&tem('condicional')&&f.id!=='dormir'){entra(p,'condicional');return}
   if(p.ferido>0&&tem('enf')&&f.id!=='dormir'){entra(p,'enf');return}
   if(f.id==='dormir'){const novo=p.lug.pose!=='dorme';if(p.feito&&!novo){p.est='dorme';p.t=9;return}p.et=null;vaiPara(p,naCela(p.cela,'dorme'),'dorme');p.dur=tempoSono(p.cela);p.t+=p.dur;if(p.it&&Math.random()<.24*niv(p.cela,'armario'))confisca(p);return}
+  /* exame de rotina depois do jantar */
+  if(f.id==='jantar'&&p.feito&&tem('enf')&&p.exa!==S.dias&&R.ft>8&&R.fila.enf.length<S.et.enf.v){p.exa=S.dias;entra(p,'enf');return}
   if(!p.feito&&f.et.length){
     if(p.vez&&tem(p.vez)&&f.et.includes(p.vez)){entra(p,p.vez);return}
     if(f.resto==='faxina'){vaiPara(p,{s:'H1',x:rnd(-16,16),z:rnd(-1,1),rot:rnd(-3,3),pose:'varre'},'faz');p.dur=11;p.t+=11;return}
@@ -224,10 +230,12 @@ function rumo(p){
   else{vaiPara(p,naCela(p.cela),'livre');p.t+=30}
 }
 function atendido(p,e){
-  const d=ETAPAS[e];recebe(p,e,valor(e));if(!CHECKIN.includes(e))conta('at');if(SUP[e]&&S.ob.doca)S.sup[e]=Math.max(0,S.sup[e]-1.5);if(e==='condicional'){liberta(p,true);return}for(const k in d.n)p.nec[k]=lim(p.nec[k]+d.n[k]*(1+.012*Math.min(50,S.et[e].n)),0,100);
+  const d=ETAPAS[e];recebe(p,e,valor(e)*(e==='plantacao'?Z.PAGA_SAF[S.saf.e]*(R.dob?2:1):1));if(!CHECKIN.includes(e))conta('at');if(SUP[e]&&S.ob.doca)S.sup[e]=Math.max(0,S.sup[e]-1.5);if(e==='condicional'){liberta(p,true);return}for(const k in d.n)p.nec[k]=lim(p.nec[k]+d.n[k]*(1+.012*Math.min(50,S.et[e].n)),0,100);
   if(e==='enf'){p.ferido=0;p.nec.seg=lim(p.nec.seg+20,0,100)}else if(!CHECKIN.includes(e)){if(p.tarde)p.tarde=false;else p.feito=true}
   if((e==='patio'||e==='quadra')&&molhado()&&!S.ob.cobertura){p.nec.lazer=lim(p.nec.lazer-22,0,100);R.ten=Math.min(100,R.ten+.8)}
   if(e==='biblio')p.reab+=5;if(e==='visita')p.reab+=2;if(TRAB.includes(e)){p.reab+=2.5;acha(p,'chave',p.fac==='ferro'?.08:.035)}if(e==='comida')acha(p,'colher',.025);if(e==='visita')acha(p,Math.random()<.4?'dinheiro':'celular',.04);if(e==='enf')acha(p,'remedio',.05);if(e==='patio'||e==='quadra')acha(p,'espeto',.02);p.reab=Math.min(100,p.reab);
+  if(e==='comida'&&tem('plantacao')&&S.cx>=1){S.cx-=.4;p.nec.fome=lim(p.nec.fome+10,0,100);p.nec.lazer=lim(p.nec.lazer+6,0,100)}
+  if(e==='plantacao'){p.reab=Math.min(100,p.reab+2+.5*pg('peculio'));acha(p,'enxada',p.fac==='ferro'?.09:.03);Z.colheu(p)}if(e==='plantacao'||e==='oficina')Z.detector(p);
   if(e==='oficina'&&++S.enc>=ENC){S.enc=0;conta('enc');if(S.ob.doca){S.lote=Math.min(9,S.lote+1);aviso('lote')}else{const v=valorEnc();ganha(v,'encomenda');R.caminhao=9;aviso('encomenda',{v})}}
   larga(p);
   if(CHECKIN.includes(e)){const i=CHECKIN.indexOf(e)+1;p.ck=i+1;if(i<3)entra(p,CHECKIN[i]);else{p.ck=0;p.vez=ordem(FASES[R.f])[0]||null;p.feito=R.ft<22;vaiPara(p,naCela(p.cela),'livre');aviso('instalado',{p})}return}
@@ -237,7 +245,7 @@ function atendido(p,e){
 function etapasTick(){
   for(const e in S.et){
     const f=R.fila[e],v=R.vg[e];
-    for(let i=0;i<S.et[e].v;i++)if(!v[i]){const j=f.findIndex(p=>p.t<=0);if(j<0)break;const p=f.splice(j,1)[0];v[i]=p;p.vi=i;const l=vaga(e,i),d=comprimento(p.lug,l)/VEL;p.lug=l;p.est='usa';p.dur=demora(e);p.at=(p.at||0)+1;p.t=d+p.dur}
+    for(let i=0;i<S.et[e].v;i++)if(!v[i]){const j=f.findIndex(p=>p.t<=0);if(j<0)break;const p=f[j];if(e==='plantacao'&&p.tst!==S.dias){p.tst=S.dias;if(Z.recusou(p)){i--;continue}}f.splice(j,1);v[i]=p;p.vi=i;const l=vaga(e,i),d=comprimento(p.lug,l)/VEL;p.lug=l;p.est='usa';p.dur=demora(e);p.at=(p.at||0)+1;p.t=d+p.dur}
     f.forEach((p,i)=>{if(p.fi!==i){p.fi=i;p.lug=fila(e,i)}});
   }
 }
@@ -245,9 +253,9 @@ function presosTick(dt){
   const sg=segura(),ks=1-Math.exp(-dt/25);
   for(const p of[...S.presos]){
     if(p.t>0)p.t-=dt;const n=p.nec;
-    if(!p.ck){const d=p.est==='dorme',q=dt*(d?.45:1);n.fome=Math.max(0,n.fome-.42*q);n.hig=Math.max(0,n.hig-.2*q);n.lazer=Math.max(0,n.lazer-.17*q);if(!d)n.sono=Math.max(0,n.sono-.2*dt)}
-    n.seg+=(sg*(p.ferido>0?.6:1)-n.seg)*ks;p.bem=media(p);if(p.ferido>0&&!tem('enf'))p.ferido-=dt;
-    if(p.est==='dorme'&&p.tun>=0&&(p.it==='colher'||p.it==='chave'))cava(p,dt);
+    if(!p.ck){const d=p.est==='dorme'||p.est==='solitaria',q=dt*(d?.45:1)*REGIMES[Z.regime()].des*.93;n.fome=Math.max(0,n.fome-.42*q);n.hig=Math.max(0,n.hig-.2*q);n.lazer=Math.max(0,n.lazer-.17*q);if(!d)n.sono=Math.max(0,n.sono-.2*dt)}
+    n.seg+=(sg*(p.ferido>0?.6:1)-n.seg)*ks;p.bem=media(p);if(p.ferido>0&&!tem('enf'))p.ferido-=dt*(S.cul==='ervas'&&tem('plantacao')?2:1);if(Z.emDisc(p)){Z.discPreso(p,dt);continue}
+    if(p.est==='dorme'&&p.tun>=0&&(p.it==='colher'||p.it==='chave'||p.it==='enxada'))cava(p,dt);
     if(p.t>0||p.est==='crise'||p.est==='fila'||p.est==='revista'||p.est==='trancado')continue;
     if(p.est==='usa')atendido(p,p.et);
     else if(p.est==='dorme'){if(p.feito)continue;const m=S.cel[p.cela];recebe(p,'cela',valorCela(p.cela));n.sono=lim(n.sono+38+8*m[0],0,100);n.hig=lim(n.hig+(temPane('cano',p.cela>>3)?0:6*m[1]),0,100);n.lazer=lim(n.lazer+4*m[2]+6*m[3],0,100);p.feito=true}
@@ -257,17 +265,17 @@ function presosTick(dt){
 }
 /* cavar leva umas duas noites. sensor, cachorro e ronda têm chance de ouvir */
 function cava(p,dt){
-  if(R.crise||S.presos.length<4)return;const pi=niv(p.cela,'piso');p.tun+=dt*1.5*(p.it==='chave'?1.4:1)*(traco(p,'escapista')?1.6:1)*(p.fac==='sombra'?1.4:1)*(1-.16*pi)*(espec(2)?.4:1);
+  if(R.crise||S.presos.length<4)return;const pi=niv(p.cela,'piso');p.tun+=dt*1.5*(p.it==='chave'||p.it==='enxada'?1.4:1)*(traco(p,'escapista')?1.6:1)*(p.fac==='sombra'?1.4:1)*(1-.16*pi)*(espec(2)?.4:1);
   if(p.tun<5)p.pf=0;if(p.tun>60&&!p.pf){p.pf=1;if(Math.random()<.35){pane('cano',p.cela>>3,p.cela);comeca('tunel',p);return}}
   let v=pi>3&&p.tun>2;if(!v&&p.tun>25&&!p.fk){p.fk=1;v=quantos('k9')>0&&Math.random()<.85}if(!v&&p.tun>50&&!p.fr){p.fr=1;v=Math.random()<.25+segura()/160}
   if(v)comeca('tunel',p);else if(p.tun>=100){aviso('tunelPronto',{p});comeca('fuga',p)}
 }
 /* revista geral: todo mundo para a frente da cela por 12 segundos, e a rotina espera */
-export const revistaEm=()=>180-20*tal('revista');
+export const revistaEm=()=>(300-35*tal('revista'))*(S.ob.canil?.8:1);
 export function revistaGeral(){
   if(R.rev||R.revT>0||!S.presos.some(p=>!p.ck)||R.crise&&R.crise.k!=='tunel')return false;if(R.crise)acaba(true);
   R.rev={t:18};R.revT=revistaEm();conta('geral');
-  for(const p of S.presos){if(p.ck)continue;larga(p);const q=naCela(p.cela);vaiPara(p,{s:'H0',x:q.x,z:q.z<-16?-17.15:-14.85,rot:q.z<-16?0:Math.PI,pose:'bracos'},'revista')}
+  for(const p of S.presos){if(p.ck||Z.emDisc(p))continue;larga(p);const q=naCela(p.cela);vaiPara(p,{s:'H0',x:q.x,z:q.z<-16?-17.15:-14.85,rot:q.z<-16?0:Math.PI,pose:'bracos'},'revista')}
   aviso('geral');return true;
 }
 function revistaTick(dt){
@@ -280,13 +288,13 @@ function ronda(){const q=.0012*S.g+.02*quantos('inspetor');for(const p of S.pres
 /* sirene: quem está no meio de um atendimento termina; o resto muda de lugar */
 function sirene(){
   const de=FASES[R.f];R.perdeu={};if(de.et.length&&de.id!=='dormir')for(const p of S.presos)if(p.est==='fila'&&!p.ck&&!FORA.includes(p.et))R.perdeu[p.et]=(R.perdeu[p.et]||0)+1;
-  R.f=(R.f+1)%FASES.length;if(R.folga&&FASES[R.f].id==='trabalho'){R.folga=false;R.f++}R.ft+=duracao(FASES[R.f]);if(!R.f)amanhece();reparte();
-  for(const p of S.presos){p.feito=false;p.tarde=false;if(p.ck||p.est==='crise'||FORA.includes(p.et))continue;if(p.est==='usa'){p.tarde=true;continue}larga(p);rumo(p)}
+  if(de.id==='plantio')R.dob=0;do R.f=(R.f+1)%FASES.length;while(pula(FASES[R.f]));if(R.folga&&FASES[R.f].id==='trabalho'){R.folga=false;R.f++}R.ft+=duracao(FASES[R.f]);if(!R.f)amanhece();reparte();
+  for(const p of S.presos){p.feito=false;p.tarde=false;if(p.ck||p.est==='crise'||Z.emDisc(p)||FORA.includes(p.et))continue;if(p.est==='usa'){p.tarde=true;continue}larga(p);/* apito da horta: sai um bloco de cada vez */if(FASES[R.f].id==='plantio'&&p.cela>7){p.est='livre';p.t=(p.cela>>3)*1.5;continue}rumo(p)}
   aviso('sirene',{f:FASES[R.f],perdeu:R.perdeu});
 }
 function amanhece(){
-  S.dias++;S.sem++;fama(.25);if(S.dias>1&&S.presos.length>2){const v=premio(5+Math.min(10,S.sem));ganha(v);aviso('semFuga',{n:S.sem,v})}aviso('diaNovo',{limpo:R.limpo});R.limpo=true;{const r=Math.random(),c=S.dias<3?'sol':r<.2?'chuva':r<.36?'neblina':'sol';if(c!==R.clima){R.clima=c;aviso('clima',{c})}}
-  for(const p of[...S.presos]){if(p.ck||p.est==='crise')continue;p.pena--;p.reab=Math.min(100,p.reab+Math.min(36,(7+p.bem*.16)*(1+.15*pg('escola'))*(1+.12*tal('reab'))*(1+.375*niv(p.cela,'mesa'))*(niv(p.cela,'tv')>3?1.15:1)*(traco(p,'estudioso')?1.4:1)*(S.perm.estatua?1.25:1)*NIVEIS[p.nv].re*Math.min(2.5,1+.05*S.ed)*(dec('visita')?1.25:1)*(dec('toque')?.75:1)));if(p.pena<=0)liberta(p)}
+  Z.viraDia();S.dias++;S.sem++;fama(.25);if(S.dias>1&&S.presos.length>2){const v=premio(5+Math.min(10,S.sem));ganha(v);aviso('semFuga',{n:S.sem,v})}aviso('diaNovo',{limpo:R.limpo});R.limpo=true;{const r=Math.random(),c=S.dias<3?'sol':r<.2?'chuva':r<.36?'neblina':'sol';if(c!==R.clima){R.clima=c;aviso('clima',{c})}}
+  for(const p of[...S.presos]){if(p.ck||p.est==='crise')continue;p.pena--;if(p.est!=='solitaria')p.reab=Math.min(100,p.reab+Math.min(36,(7+p.bem*.16)*(1+.15*pg('escola'))*(1+.12*tal('reab'))*(1+.375*niv(p.cela,'mesa'))*(niv(p.cela,'tv')>3?1.15:1)*(traco(p,'estudioso')?1.4:1)*(S.perm.estatua?1.25:1)*(Z.domado(p)?.75:1)*NIVEIS[p.nv].re*Math.min(2.5,1+.05*S.ed)*(dec('visita')?1.25:1)*(dec('toque')?.75:1)));if(p.pena<=0)liberta(p)}
 }
 export const REAB=60,bonusSaida=()=>Math.max(40,rendaDia()/Math.max(1,S.presos.length))*(1+.4*pg('fama'));
 /* o que entra por minuto, já com os bônus de saída */
@@ -299,9 +307,9 @@ function liberta(p,aud){
 
 /* ---------- doca, avarias e tranca ---------- */
 export const molhado=()=>R.storm||R.clima==='chuva';
-export function constroi(k){if(!ESTR[k]||S.ob[k]||!paga(ESTR[k].c))return false;S.ob[k]=1;sabe(20);aviso('estrutura',{k});return true}
+export function constroi(k){if(!ESTR[k]||S.ob[k]||!Z.podeObra(k)||!paga(ESTR[k].c))return false;S.ob[k]=1;sabe(20);aviso('estrutura',{k});return true}
 export const valorLote=()=>S.lote*valorEnc()*1.6;
-function carga(dt){if(!S.ob.doca||(R.carT-=dt)>0)return;R.carT=100;R.caminhao=9;for(const k in S.sup)S.sup[k]=100;const v=valorLote(),n=S.lote;S.lote=0;if(v){ganha(v,'encomenda')}aviso('carga',{v,n})}
+function carga(dt){if(!S.ob.doca||(R.carT-=dt)>0)return;R.carT=Z.cargaEm();R.caminhao=9;for(const k in S.sup)S.sup[k]=100;const sb=Z.valorSobra(),v=valorLote()+sb,n=S.lote;if(sb)S.cx=Z.SOBRA;S.lote=0;if(v){ganha(v,'encomenda')}aviso('carga',{v,n,sb})}
 export const custoCarga=()=>premio(10);
 export function chama(){if(!S.ob.doca||R.carT<8||!paga(custoCarga()))return false;R.carT=0;return true}
 /* cano e quadro de luz de um bloco; os técnicos consertam sozinhos */
@@ -311,19 +319,19 @@ export const estragadas=()=>S.av.reduce((a,x,c)=>a+(x&&c<S.celas?1:0),0),custoRe
 function quebra(b){const l=celasDe(b).filter(c=>!S.av[c]);if(!l.length)return;const c=um(l);S.av[c]=1;aviso('dano',{c,b})}
 export function reparaJa(){if(!estragadas()&&!R.pane.length||!paga(custoReparo()))return false;S.av.fill(0);R.pane=[];R.fix=null;aviso('reparou',{todos:1});return true}
 function tecnicos(dt){
-  if(R.crise&&R.crise.k==='rebeliao')return;const v=1+.4*tal('reparo');if(R.pane.length&&(R.pane[0].t-=dt*v)<=0){const p=R.pane.shift();aviso('reparou',{b:p.b})}
+  if(R.crise&&R.crise.k==='rebeliao')return;const v=(1+.4*tal('reparo'))*(S.ob.manut?1.6:1);if(R.pane.length&&(R.pane[0].t-=dt*v)<=0){const p=R.pane.shift();aviso('reparou',{b:p.b})}
   if(!R.fix){const c=S.av.findIndex((x,i)=>x&&i<S.celas);if(c<0)return;R.fix={c,t:24}}if((R.fix.t-=dt*v)<=0){const c=R.fix.c;S.av[c]=0;R.fix=null;aviso('reparou',{c,b:c>>3})}
 }
 /* tranca só um bloco; o resto da prisão segue a rotina */
 export function tranca(b){
-  if(R.lock||R.lockT>0||R.rev||!S.bl[b]||!S.bl[b].on)return false;R.lock={b,t:35};R.lockT=130;const c=R.crise;if(c&&c.k==='rebeliao'&&c.b===b){c.tr=1;c.f-=c.F*.25}
-  for(const p of S.presos)if(!p.ck&&p.cela>>3===b&&!['crise','dorme','usa'].includes(p.est)){larga(p);p.t=0;p.est='livre';rumo(p)}aviso('trancou',{b});if(c&&R.crise===c&&c.f<=0)acaba(true);return true;
+  if(R.lock||R.lockT>0||R.rev||!S.bl[b]||!S.bl[b].on)return false;R.lock={b,t:30};R.lockT=Z.lockEm();if(R.crit){R.crit=0;R.ten=Math.max(0,R.ten-14)}const c=R.crise;if(c&&c.k==='rebeliao'&&c.b===b){c.tr=1;c.f-=c.F*.25}
+  for(const p of S.presos)if(!p.ck&&p.cela>>3===b&&!Z.emDisc(p)&&!['crise','dorme','usa'].includes(p.est)){larga(p);p.t=0;p.est='livre';rumo(p)}aviso('trancou',{b});if(c&&R.crise===c&&c.f<=0)acaba(true);return true;
 }
 function trancaTick(dt){R.lockT=Math.max(0,R.lockT-dt);if(!R.lock||(R.lock.t-=dt)>0)return;const b=R.lock.b;R.lock=null;for(const p of S.presos)if(p.est==='trancado'){p.est='livre';p.t=0;rumo(p)}aviso('abriu',{b})}
 /* decretos: no máximo dois, com um minuto entre uma troca e outra */
 export function decreta(k){if(!DECRETOS[k])return false;if(dec(k)){S.dec=S.dec.filter(x=>x!==k);return true}if(S.dec.length>1)return false;S.dec.push(k);aviso('decreto',{k});return true}
 /* socorro do Estado: uma vez só, quando o caixa zera */
-export const podeSocorro=()=>!S.soc&&!S.pr&&S.dias>=1&&S.din<30;
+export const podeSocorro=()=>!S.soc&&!S.pr&&S.dias>=1&&S.din<30&&liquida()<=0;
 export function socorro(){if(!podeSocorro())return false;S.soc=1;const v=Math.max(300,premio(240));ganha(v);aviso('missao',{v});return true}
 /* em quantos segundos a compra de n níveis se paga */
 export function retorno(e,n){const x=S.et[e],a=rendaDia();x.n+=n;const b=rendaDia();x.n-=n;return b>a?custoEtapa(e,n)/((b-a)/dia()):Infinity}
@@ -332,7 +340,7 @@ export const metaUn=()=>({t:3e9*12**S.un,r:40+20*S.un}),feitoUn=()=>({t:S.total-
 export const podeUn=()=>{const m=metaUn(),f=feitoUn();return!S.pr&&f.t>=m.t&&f.r>=m.r};
 export const estrelasUn=()=>{const m=metaUn(),f=feitoUn();return Math.max(3,Math.floor(Math.sqrt(f.t/3.3e8)))};
 export function inaugura(){
-  if(!podeUn()||R.crise)return null;const o=S,n=novoJogo();for(const k of['total','melhor','est','estT','foi','dias','pg','mis','cont','gs','xp','tal','gem','kit','perm','skins','skin','dia','st','passe','ilha','frj','cq','opts'])n[k]=o[k];
+  if(!podeUn()||R.crise)return null;const o=S,n=novoJogo();for(const k of['total','melhor','est','estT','foi','dias','pg','mis','cont','gs','xp','tal','gem','kit','perm','skins','skin','dia','st','passe','ilha','frj','cq','opts','dmax'])n[k]=o[k];
   n.ed=o.ed+estrelasUn();n.un=o.un+1;n.run={t:o.total,r:o.cont.reab||0};n.rep=o.rep*.3;n.din=600;return n;
 }
 
@@ -342,7 +350,7 @@ function onibus(dt){
   if(b.e==='longe'){if(S.celas>=CELAS&&livres()<1){b.t=2;return}b.e='vem';b.t=4;aviso('bus')}
   else if(b.e==='vem'){b.e='para';b.desce=Math.min(busN(),livres()+(S.celas<CELAS?2:0));b.t=.6;b.esp=0;b.olhou=0}
   else if(b.e==='para'){
-    if(b.desce>0){if(chegaPreso()){b.desce--;b.t=.8;b.esp=0}else if(b.esp<14){if(!b.esp)aviso('cheio',{n:b.desce});b.esp+=.5;b.t=.5}else{const v=b.desce*CHECKIN.reduce((a,e)=>a+valor(e),0);conta('voltou',b.desce);fama(-.1*b.desce);aviso('voltou',{n:b.desce,v});b.desce=0;b.t=.5}}
+    if(b.desce>0){if(chegaPreso()){b.desce--;b.t=.8;b.esp=0}else if(b.esp<14){if(!b.esp)aviso('cheio',{n:b.desce});b.esp+=.5;b.t=.5}else{const v=b.desce*CHECKIN.reduce((a,e)=>a+valor(e),0);conta('voltou',b.desce);fama(-.2*b.desce);aviso('voltou',{n:b.desce,v});b.desce=0;b.t=.5}}
     else{b.e='vai';b.t=5}}
   else{b.e='longe';b.t=busT()*(livres()>0?1:1.8)}
 }
@@ -356,10 +364,10 @@ export function gargalo(){
 /* ---------- crises: uma de cada vez, sempre com prazo ---------- */
 const PRAZO={briga:42,tunel:50,fuga:24,rebeliao:45};
 const vida=k=>({briga:4+S.presos.length*.45,tunel:5+S.presos.length*.4,fuga:5+S.presos.length*.5,rebeliao:14+S.presos.length*3}[k])*perigo();
-function arma(k,g,o){const F=vida(k)*(k==='rebeliao'?.6+R.ten/100:1)*(k==='briga'?1+.25*g.filter(p=>traco(p,'brigao')).length+.3*g.filter(p=>p.it==='espeto').length:1);R.crise={k,g,F,f:F,t:PRAZO[k]*(k==='rebeliao'?1+mediaMob('porta'):1),ch:(k==='tunel'?9:4)*(1-.22*S.gr.radio)*(1-.06*mediaQ(2))*(quantos('k9')?.7:1)*(S.ob.canil?.8:1)*(k==='rebeliao'&&S.gs.some((g,i)=>i<S.g&&g.q[2]>3)?.5:1),x:o.x,z:o.z,s:o.s,ac:{}};aviso('crise',{k,c:R.crise});return true}
+function arma(k,g,o){const F=vida(k)*(k==='rebeliao'?.6+R.ten/100:1)*(k==='briga'?1+.25*g.filter(p=>traco(p,'brigao')).length+.3*g.filter(p=>p.it==='espeto'||p.it==='enxada').length:1);R.crise={k,g,F,f:F,t:PRAZO[k]*(k==='rebeliao'?1+mediaMob('porta'):1),ch:(k==='tunel'?9:4)*(1-.22*S.gr.radio)*(1-.06*mediaQ(2))*(quantos('k9')?.7:1)*(S.ob.canil?.8:1)*(Z.regime()>1?1.25:1)*(k==='rebeliao'&&S.gs.some((g,i)=>i<S.g&&g.q[2]>3)?.5:1),x:o.x,z:o.z,s:o.s,ac:{},arma:g.some(p=>p.it==='espeto'||p.it==='enxada')};aviso('crise',{k,c:R.crise});return true}
 export function comeca(k,quem){
-  if(R.crise)return false;const d=S.presos.filter(p=>!p.ck&&p.est!=='trancado');let g=[],o,bl=0;if(R.troca)R.troca=null;
-  if(k==='briga'){const l=d.filter(p=>p.est!=='usa'&&p.est!=='dorme'&&p.est!=='revista'&&p.lug.s!=='rua'&&!(ehCela(p.lug.s)&&Math.random()<.25*niv(p.cela,'luz'))),a=um(l.some(p=>traco(p,'brigao'))&&Math.random()<.5?l.filter(p=>traco(p,'brigao')):l.some(p=>p.fac)&&Math.random()<.6?l.filter(p=>p.fac):l);if(!a)return false;const b=l.filter(p=>p!==a).sort((x,y)=>rival(a,y)-rival(a,x)||Math.hypot(x.lug.x-a.lug.x,x.lug.z-a.lug.z)-Math.hypot(y.lug.x-a.lug.x,y.lug.z-a.lug.z))[0];if(!b)return false;g=[a,b];o=ehCela(a.lug.s)?{s:'H0',x:lim(a.lug.x,-24,24),z:-16}:{s:a.lug.s,x:a.lug.x,z:a.lug.z}}
+  if(R.crise)return false;const d=S.presos.filter(p=>!p.ck&&p.est!=='trancado'&&!Z.emDisc(p));let g=[],o,bl=0;if(R.troca)R.troca=null;
+  if(k==='briga'){const l=d.filter(p=>!Z.domado(p)&&p.est!=='usa'&&p.est!=='dorme'&&p.est!=='revista'&&p.lug.s!=='rua'&&!(ehCela(p.lug.s)&&Math.random()<.25*niv(p.cela,'luz'))),a=um(l.some(p=>traco(p,'brigao'))&&Math.random()<.5?l.filter(p=>traco(p,'brigao')):l.some(p=>p.fac)&&Math.random()<.6?l.filter(p=>p.fac):l);if(!a)return false;const b=l.filter(p=>p!==a).sort((x,y)=>rival(a,y)-rival(a,x)||Math.hypot(x.lug.x-a.lug.x,x.lug.z-a.lug.z)-Math.hypot(y.lug.x-a.lug.x,y.lug.z-a.lug.z))[0];if(!b)return false;g=[a,b];o=ehCela(a.lug.s)?{s:'H0',x:lim(a.lug.x,-24,24),z:-16}:{s:a.lug.s,x:a.lug.x,z:a.lug.z}}
   else if(k==='rebeliao'){const m=d.filter(p=>!traco(p,'calmo'));if(m.length<4)return false;const q=BLOCOS.map((_,b)=>m.filter(p=>p.cela>>3===b).reduce((a,p)=>a+110-p.bem,0));bl=q.indexOf(Math.max(...q));g=m.sort((a,b)=>(b.cela>>3===bl)-(a.cela>>3===bl)||a.bem-b.bem).slice(0,Math.max(4,Math.min(20,d.length*.6|0)));o={s:'H1',x:0,z:0}}
   else{const a=quem||um(k==='tunel'?d.filter(p=>p.est==='dorme'):d);if(!a)return false;g=[a];o=k==='tunel'?naCela(a.cela):{s:'rua',x:rnd(-6,-2),z:12.4}}
   g.forEach((p,i)=>{larga(p);const l={s:o.s,x:o.x,z:o.z,rot:0,pose:k==='tunel'?'cava':k==='fuga'?'corre':'briga'};if(k==='briga'){l.x+=i?.42:-.42;l.rot=i?-Math.PI/2:Math.PI/2}if(k==='rebeliao'){l.pose='protesta';l.x=-8.6+(i%10)*1.9;l.z=i<10?-.75:.75}vaiPara(p,l,'crise')});
@@ -381,29 +389,29 @@ function acaba(venceu){
   if(c.k==='tunel'&&!venceu){comeca('fuga',c.g[0]);return}
   c.g.forEach((p,i)=>{if(!S.presos.includes(p))return;
     if(c.k==='fuga'&&!venceu){some(p,18,{corre:true});return}if(reb&&!venceu&&i<3){some(p,32,{trans:true});return}
-    p.est='livre';p.t=0;if(c.k==='briga'){p.ferido=60;p.nec.seg=Math.max(0,p.nec.seg-(venceu?8:25))}if(c.k==='fuga'){p.pena++;p.reab=Math.max(0,p.reab-15)}rumo(p)});
+    p.est='livre';p.t=0;if(c.k==='briga'){p.ferido=60;p.nec.seg=Math.max(0,p.nec.seg-(venceu?8:25))}if(c.k==='fuga'){p.pena++;p.reab=Math.max(0,p.reab-15)}if(c.k!=='briga')rumo(p)});if(c.k==='briga')Z.castigaBriga(c.g,c.arma);
   /* passada a rebelião, a turma desabafou */
   if(reb){R.ten=0;R.paz=600;for(const p of S.presos)for(const k in NEC)p.nec[k]=Math.max(p.nec[k],k==='seg'?40:50)}
 }
 export const RESMUNGO=40,LIMITE=80;
 function crises(dt){
   const c=R.crise,n=S.presos.filter(p=>!p.ck).length,a=R.ten,sec=R.seca.agua||R.seca.luz,cel=S.presos.filter(p=>p.it==='celular').length,
-    alvo0=n<4?0:lim((68-bemGeral())*2.6*(1-.12*tal('torre'))+(sec?25:0)+cel*1.5-2.5*mediaMob('janela')-4*Math.min(4,quantos('negociador')),0,100);let alvo=alvo0;if(dec('racao'))alvo*=.7;if(S.ob.terapia)alvo*=.75;if(n>=4)alvo=Math.min(100,alvo+(dec('extra')?10:0)+(dec('racional')?7:0));
+    alvo0=n<4?0:lim((68-bemGeral())*2.6*(1-.12*tal('torre'))+(sec?25:0)+cel*1.5-2.5*mediaMob('janela')-4*Math.min(4,quantos('negociador')),0,100);let alvo=alvo0;if(dec('racao'))alvo*=.7;if(S.ob.terapia)alvo*=.75;if(n>=4)alvo=Math.min(100,alvo+(dec('extra')?10:0)+(dec('racional')?7:0)+(dec('enxada')?10:0)+REGIMES[Z.regime()].ten+(tem('plantacao')&&S.cx<1&&S.dias>4?4:0));
   if(R.neg){if((R.neg.t-=dt)<=0)responde(false);return}
   R.paz=Math.max(0,R.paz-dt);if(!c)R.ten+=(alvo-R.ten)*(1-Math.exp(-dt*(sec?3:1)/70));if(a<RESMUNGO&&R.ten>=RESMUNGO)aviso('tenso');
   if(c&&c.k==='rebeliao'){c.q=(c.q||0)+dt;if(c.q>11){c.q-=11;quebra(c.b);if(!c.qd&&Math.random()<.5){c.qd=1;pane('quadro',c.b)}}}
   if(c){c.t-=dt;if(c.ch>0)c.ch-=dt;else c.f-=forca()*(c.k==='rebeliao'?.16*(c.tr?1.4:1):.24*(c.k==='fuga'&&S.ob.drone?1.4:1))*(c.k==='fuga'?(1+.4*S.gr.bota)*(quantos('k9')?1.4:1)*(1+.08*mediaQ(1))*(1+.12*tal('torre')):1+.25*(c.k==='tunel'?0:quantos('choque')))*dt;if(c.k==='rebeliao'&&S.perm.canhao&&!c.ac.canhao&&c.ch<=0){c.ac.canhao=1;c.f-=c.F*.35;aviso('acao',{k:'jato',c})}if(c.f<=0)acaba(true);else if(c.t<=0)acaba(false);return}
-  if(R.rev)return;if(R.ten>=(S.presos.some(p=>p.nv===3&&!p.ck)?65:LIMITE)&&n>=8&&!R.paz&&S.cont.solto>0){comeca('rebeliao');return}
+  if(R.rev)return;if(R.ten>=(S.presos.some(p=>p.nv===3&&!p.ck)?65:LIMITE)&&n>=8&&!R.paz&&S.cont.solto>0){if(!R.crit){R.crit=Z.CRIT;R.critN=0;aviso('critica')}else if((R.crit-=dt)<=0){R.crit=0;comeca('rebeliao')}return}R.crit=0;
   if(n<2||S.foi<300)return;if((R.crT-=dt*(1+.8*mistura())*(dec('toque')?.6:1))<=0){const f=FASES[R.f].id,k=f==='dormir'?'':n>=8&&Math.random()<(R.clima==='neblina'&&['banho','comida'].includes(f)?.36:.14)*(espec(2)?.4:1)*(S.ob.eclusa?.6:1)*(S.ob.drone?.65:1)?'fuga':'briga';if(!k||!comeca(k))R.crT=5}
 }
 /* cano estourado e apagão: um toque resolve, ou a manutenção depois de um tempo */
-export function pifa(k){if(R.falha)return false;R.falha={k,t:40-11*tal('reparo')};aviso('falha',{k});return true}
+export function pifa(k){if(R.falha)return false;R.falha={k,t:(75-12*tal('reparo'))*(S.ob.manut?.7:1)};aviso('falha',{k});return true}
 export function religa(v=premio(15)){const f=R.falha;if(!f)return false;R.falha=null;R.falT=rnd(240,420);if(v){ganha(v);conta('conserto')}aviso('religou',{k:f.k,v});return true}
 function falhas(dt){if(R.falha){if((R.falha.t-=dt)<=0)religa(0)}else if(S.total>2500&&(R.falT-=dt)<=0)pifa(Math.random()<.5?'agua':'luz')}
 
 export function tick(dt){
   S.foi+=dt;onibus(dt);reserva(dt);revistaTick(dt);if(!R.rev)R.ft-=dt;if(R.ft<=0)sirene();
-  presosTick(dt);etapasTick();crises(dt);falhas(dt);trocas(dt);carga(dt);tecnicos(dt);trancaTick(dt);R.caminhao=Math.max(0,R.caminhao-dt);
+  presosTick(dt);etapasTick();crises(dt);falhas(dt);trocas(dt);carga(dt);tecnicos(dt);trancaTick(dt);Z.tickDisc(dt);R.caminhao=Math.max(0,R.caminhao-dt);
   for(let i=R.sai.length;i--;)if((R.sai[i].t-=dt)<=0)R.sai.splice(i,1);
   if((R.rT-=dt)<=0){R.rT=1;ronda();contas();aviso('segundo');R.renda=rendaS();S.melhor=Math.max(S.melhor,R.renda)}
 }
@@ -413,7 +421,7 @@ export const valorMissao=()=>Math.max(R.renda*(S.mis<9?25:60),15+S.mis*6);
 export function pegaMissao(){const m=missao();if(!m||!m.ok(S))return false;const v=valorMissao();S.mis++;ganha(v);aviso('missao',{v});return true}
 export const horasFora=()=>8+pg('noite'),efFora=()=>.6+.08*pg('plantao');
 export function fora(seg){if(!(seg>60))return 0;const v=rendaDia()/dia()*Math.min(seg,horasFora()*3600)*efFora()*(1-op());ganha(v);return v}
-export function codifica(){const{presos,cel,...o}=S;return JSON.stringify({...o,cel:cel.map(a=>a.join('')).join(','),res:{agua:Math.round(S.res.agua),luz:Math.round(S.res.luz)},gs:S.gs.slice(0,GUARDA.max).map(g=>({...g,x:Math.round(g.x)})),quando:Date.now(),presos:presos.map(p=>({id:p.id,nome:p.nome,crime:p.crime,cela:p.cela,nv:p.nv,tr:p.tr,fac:p.fac,x9:p.x9,it:p.it,tun:Math.round(p.tun),pena:p.pena,pena0:p.pena0,reab:+p.reab.toFixed(1),nec:Object.fromEntries(Object.entries(p.nec).map(([k,v])=>[k,Math.round(v)])),ap:p.ap}))})}
+export function codifica(){const{presos,cel,...o}=S;return JSON.stringify({...o,cel:cel.map(a=>a.join('')).join(','),res:{agua:Math.round(S.res.agua),luz:Math.round(S.res.luz)},gs:S.gs.slice(0,GUARDA.max).map(g=>({...g,x:Math.round(g.x)})),quando:Date.now(),presos:presos.map(p=>({id:p.id,nome:p.nome,crime:p.crime,cela:p.cela,nv:p.nv,tr:p.tr,fac:p.fac,x9:p.x9,it:p.it,dom:p.dom||0,cas:p.est==='solitaria'?Math.ceil(p.t):p.est==='escolta'?60:0,tun:Math.round(p.tun),pena:p.pena,pena0:p.pena0,reab:+p.reab.toFixed(1),nec:Object.fromEntries(Object.entries(p.nec).map(([k,v])=>[k,Math.round(v)])),ap:p.ap}))})}
 const nivel=x=>1+Math.floor(Math.sqrt(x/20));
 export function decodifica(t){
   let o;try{o=JSON.parse(t)}catch(e){return null}if(!o||typeof o!=='object'||o.v!==1||!o.et||typeof o.et!=='object'||!Array.isArray(o.bl))return null;
@@ -433,10 +441,11 @@ export function decodifica(t){
   (Array.isArray(o.gs)?o.gs:[]).slice(0,GUARDA.max).forEach((g,i)=>{g=ob(g);b.gs[i]={n:txt(g.n,NOMESG[i]),x:num(g.x,0,0,1e6),c:CLASSES[g.c]?g.c:'',q:[0,1,2].map(j=>int(ob(g.q)[j],0,0,4))}});
   const di=ob(o.dia),dg=ob(di.g);b.dia={d:txt(di.d,''),ordem:int(di.ordem,0,0,99),reab:int(di.reab,0,0,999),gestao:int(di.gestao,0,0,99),g:Object.fromEntries(DIARIAS.map(d=>d.id).filter(k=>dg[k]).map(k=>[k,1])),aud:num(di.aud,0,-1,1e4),at:int(di.at,0,0,1e6),apre:int(di.apre,0,0,1e4),geral:int(di.geral,0,0,1e4),tr:di.tr?1:0,l:(Array.isArray(di.l)?di.l:[]).filter((k,i,l)=>DIARIAS.some(d=>d.id===k)&&l.indexOf(k)===i).slice(0,3)};
   b.dec=(Array.isArray(o.dec)?o.dec:[]).filter((k,i,l)=>DECRETOS[k]&&l.indexOf(k)===i).slice(0,2);b.soc=o.soc?1:0;b.busP=o.busP?1:0;for(const c of CONQ)if(ob(o.cq)[c.id])b.cq[c.id]=int(o.cq[c.id],0,0,5);for(let s=0;s<3;s++)for(let q=1;q<5;q++){const v=int(ob(o.frj)[s+'.'+q],0,0,999);if(v)b.frj[s+'.'+q]=v}
+  b.reg=int(o.reg,0,0,2);{const q=ob(o.sol);b.sol={n:int(q.n,1,1,SOLIT.length),v:int(q.v,2,2,8)}}b.hn=int(o.hn,0,0,LAVOURA.length-1);if(CULTURAS[o.cul])b.cul=o.cul;b.saf={e:int(ob(o.saf).e,0,0,2),p:num(ob(o.saf).p,0,0,100)};b.cx=num(o.cx,0,0,120);b.dc=int(o.dc,0,0,4);b.exe=int(o.exe,0,0,1e6);b.dmax=int(o.dmax,0,0,1e6);{const q=ob(o.bol);if(['A','B','C'].includes(q.n))b.bol={n:q.n,p:[0,1,2].map(i=>ob(q.p)[i]?1:0),r:num(q.r,0),c:int(q.c,0,0,999),x:int(q.x,0,0,999)}}
   const st=ob(o.st);b.st={k:txt(st.k,''),t:num(st.t,0,0,1e4),f:st.f?1:0,g:st.g?1:0};const pa=ob(o.passe);b.passe={t:int(pa.t,1,1,999),p:num(pa.p,0,0,1e5),g:int(pa.g,0,0,PASSE_N),v:int(pa.v,0,0,PASSE_N),vip:pa.vip?1:0};const il=ob(o.ilha);b.ilha={k:txt(il.k,''),p:int(il.p,0,0,1e5),g:int(il.g,0,0,5)};
   const op=ob(o.opts);for(const k in b.opts)if(typeof op[k]===typeof b.opts[k])b.opts[k]=op[k];
   const usa=new Set();for(const p of Array.isArray(o.presos)?o.presos:[]){const c=int(ob(p).cela,-1,-1,99);if(c<0||c>=b.celas||usa.has(c))continue;usa.add(c);const nec={};for(const k in NEC)nec[k]=num(ob(p.nec)[k],60,0,100);const ap=Array.isArray(p.ap)?p.ap:[];
-    const q={id:b.prox++,nome:txt(p.nome,'Zé'),crime:txt(p.crime,CRIMES[0]),cela:c,pena:int(p.pena,4,1,30),pena0:int(p.pena0,5,1,30),reab:num(p.reab,0,0,100),nec,ap:[5,6,5,5,4].map((m,i)=>int(ap[i],0,0,m)),nv:int(p.nv,0,0,3),tr:(Array.isArray(p.tr)?p.tr:[]).filter(t=>TRACOS[t]).slice(0,2),fac:FACCOES[p.fac]?p.fac:'',x9:p.x9?1:0,it:['colher','chave','espeto','celular'].includes(p.it)?p.it:'',tun:num(p.tun,0,0,99)};q.bem=media(q);b.presos.push(q)}
+    const q={id:b.prox++,nome:txt(p.nome,'Zé'),crime:txt(p.crime,CRIMES[0]),cela:c,pena:int(p.pena,4,1,30),pena0:int(p.pena0,5,1,30),reab:num(p.reab,0,0,100),nec,ap:[5,6,5,5,4].map((m,i)=>int(ap[i],0,0,m)),nv:int(p.nv,0,0,3),tr:(Array.isArray(p.tr)?p.tr:[]).filter(t=>TRACOS[t]).slice(0,2),fac:FACCOES[p.fac]?p.fac:'',x9:p.x9?1:0,it:['colher','chave','espeto','celular','enxada'].includes(p.it)?p.it:'',tun:num(p.tun,0,0,99),dom:int(p.dom,0,0,1e9),cas:num(p.cas,0,0,120)};q.bem=media(q);b.presos.push(q)}
   return b;
 }
 /* três cópias, com cerca de 10 minutos, 1 hora e 1 dia; mesma regra da Mina */

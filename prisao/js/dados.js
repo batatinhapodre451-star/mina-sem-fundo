@@ -3,14 +3,17 @@ export const PRISOES=[{id:'vila',nome:'Xilindró da Vila',m:1,ceu:'#a9dcf6'},{id
 export const VEL=3.6; /* passo dos presos */
 /* fases do dia, trocadas pela sirene. et: etapas que atendem; resto: o que faz quem sobra */
 export const FASES=[
-  {id:'banho',nome:'Banho',t:38,h:6.5,d:1.5,et:['banho']},
-  {id:'comida',nome:'Café',t:42,h:8,d:1.5,et:['comida']},
-  {id:'trabalho',nome:'Trabalho',t:44,h:9.5,d:3.5,et:['cozinha','oficina','lavanderia'],resto:'faxina'},
-  {id:'sol',nome:'Banho de sol',t:42,h:13,d:2,et:['patio','quadra'],resto:'patio'},
-  {id:'visita',nome:'Visita',t:38,h:15,d:2,et:['visita','biblio'],resto:'livre'},
-  {id:'jantar',nome:'Jantar',t:38,h:17,d:2,et:['comida']},
-  {id:'dormir',nome:'Cela',t:36,h:19,d:11.5,et:['cela']}];
-export const TRAB=FASES[2].et;
+  {id:'banho',nome:'Banho',t:34,h:6,d:1.5,et:['banho']},
+  {id:'comida',nome:'Café',t:34,h:7.5,d:1,et:['comida']},
+  {id:'plantio',nome:'Plantação',t:48,h:8.5,d:2.5,et:['plantacao'],resto:'faxina'},
+  {id:'trabalho',nome:'Trabalho',t:46,h:11,d:3,et:['cozinha','oficina','lavanderia'],resto:'faxina'},
+  {id:'sol',nome:'Banho de sol',t:36,h:14,d:1.5,et:['patio','quadra'],resto:'patio'},
+  {id:'visita',nome:'Visita',t:34,h:15.5,d:2,et:['visita','biblio'],resto:'livre'},
+  {id:'jantar',nome:'Jantar',t:34,h:17.5,d:1.5,et:['comida']},
+  {id:'dormir',nome:'Cela',t:38,h:19,d:11,et:['cela']}];
+/* 0 dia, 1 tarde, 2 noite */
+export const PERIODO=['Dia','Tarde','Noite'],periodo=id=>id==='sol'||id==='visita'?1:id==='jantar'||id==='dormir'?2:0;
+export const TRAB=['cozinha','oficina','lavanderia'];
 export const NEC={fome:'Fome',hig:'Higiene',sono:'Sono',lazer:'Lazer',seg:'Segurança'};
 /* v: ganho no nível 1, t: segundos, c: custo do nível 2, r: aumento, vm: vagas máximas, cv e fv: custo da vaga e aumento, a e l: água e luz por vaga */
 const E=(sala,nome,vaga,v,t,c,r,vm,cv,fv,x={})=>({sala,nome,vaga,v,t,c,r,vm,cv,fv,a:0,l:1,...x});
@@ -23,6 +26,7 @@ export const ETAPAS={
   patio:E('patio','Banho de sol','Mais um aparelho',9,12,45,1.114,8,120,2.7,{l:0,n:{lazer:52},ini:2}),
   cozinha:E('cozinha','Cozinha','Mais um fogão',45,15,340,1.116,4,800,7,{a:2,l:3,n:{lazer:6},ini:1,ala:280}),
   visita:E('visita','Visita','Mais uma cabine',130,12,4200,1.116,6,8e3,3.4,{n:{lazer:46},ini:2,ala:7e3}),
+  plantacao:E('plantacao','Plantação','Mais um canteiro',300,13,16e3,1.116,8,4e4,3.3,{a:3,n:{lazer:4},ini:2,ala:22e3}),
   oficina:E('oficina','Oficina','Mais uma bancada',600,15,5e4,1.116,6,12e4,3.6,{l:3,n:{lazer:8},ini:2,ala:7e4}),
   quadra:E('quadra','Quadra','Mais um jogador',3200,13,6e5,1.117,8,14e5,2.6,{l:1,n:{lazer:62},ini:4,ala:8e5}),
   lavanderia:E('lavanderia','Lavanderia','Mais uma máquina',15e3,14,8e6,1.117,6,14e6,3.6,{a:3,l:3,n:{hig:14},ini:2,ala:12e6}),
@@ -33,6 +37,12 @@ export const ETAPAS={
 export const REPUT={visita:4,oficina:9,quadra:16,canil:20,lavanderia:26,enf:34,biblio:42};
 /* obras que não atendem preso */
 export const OBRAS={canil:{c:35e5,txt:'Libera a patrulha com cachorro e faz a guarda chegar 20% antes.'}};
+/* plantação: cinco níveis da lavoura, três culturas e três regimes. v: ganho, t: tempo, rec: recusa */
+export const LAVOURA=[{nome:'Horta simples',txt:'Rega na mão',v:1,t:1,rec:0},{nome:'Aspersores',txt:'Metade do braço, mais ritmo',v:1.4,t:.8,rec:.02,c:9e4},{nome:'Adubo orgânico',txt:'Cresce 35% mais rápido',v:2.2,t:.7,rec:.03,c:25e5},{nome:'Estufa',txt:'Chuva e calor não atrapalham',v:5,t:.7,rec:.05,c:8e7},{nome:'Hidroponia',txt:'Produção altíssima com menos recusa',v:12,t:.55,rec:.1,c:45e7}];
+export const CULTURAS={verdura:{nome:'Verduras',txt:'Rápida. Enche a cozinha de comida fresca',v:1,t:1,rec:0,cx:3},cafe:{nome:'Café',txt:'Paga 60% a mais e exporta em dobro. Trabalho pesado: +6% de recusa',v:1.6,t:1.35,rec:.06,cx:1.5},ervas:{nome:'Ervas medicinais',txt:'Abastece a enfermaria e cura machucado na metade do tempo',v:1.1,t:1.1,rec:0,cx:0}};
+export const REGIMES=[{nome:'Padrão',pag:1,rec:.08,ten:0,des:1,txt:'Pagamento normal e pouca recusa'},{nome:'Duro',pag:1.45,rec:.18,ten:8,des:1.15,txt:'Trabalho paga 45% a mais. Menos banho de sol e mais recusa'},{nome:'Severo',pag:2.1,rec:.3,ten:16,des:1.3,txt:'Trabalho paga 110% a mais. Tem meta diária na horta: falhar dá multa'}];
+/* solitária: cinco níveis. t: castigo em segundos */
+export const SOLIT=[{nome:'Concreto cru',t:60,c:0,txt:'O preso sai mais estressado'},{nome:'Porta de aço e ventilação',t:52,c:9e3,txt:'O preso não sai mais estressado'},{nome:'Cama, vaso e câmera',t:45,c:12e4,txt:'Quem entra machucado sai curado'},{nome:'Isolamento e luz',t:38,c:6e6,txt:'Às vezes o preso sai mais perto da reabilitação'},{nome:'Triagem psicológica',t:30,c:16e7,txt:'Reabilita durante o castigo e diminui a recusa'}];
 export const CHECKIN=['revista','foto','uniforme'];
 /* nível em que o ganho dobra */
 export const MARCOS=[10,25,50,75,100,150,200];
@@ -67,6 +77,16 @@ export const ESTR={
   passarela:{nome:'Passarela dos guardas',c:4e5,ic:'andar',txt:'Guardas vigiam do alto e agem de cima: força +20%'},
   terapia:{nome:'Capela e terapia',c:12e4,ic:'balao',txt:'Conversa toda semana: a tensão da prisão cai 25%'},
   solar:{nome:'Painéis solares',c:15e5,ic:'sol',txt:'Energia +20%'},
+  uniforme:{nome:'Uniforme de trabalho',c:28e3,ic:'bota',se:'plantacao',txt:'Bota e luva para todos: 5% menos recusa na Plantação'},
+  sombrite:{nome:'Cerca e sombrite',c:35e3,ic:'sol',se:'plantacao',txt:'Chuva e calor não atrapalham a horta: 8% menos recusa'},
+  capataz:{nome:'Capataz',c:55e3,ic:'equipe',se:'plantacao',txt:'Um guarda fixo na horta: 7% menos recusa'},
+  manut:{nome:'Equipe de manutenção',c:6e4,ic:'chave',txt:'Mais um técnico: consertos 60% mais rápidos'},
+  cisterna:{nome:'Cisterna da chuva',c:11e4,ic:'gota',se:'plantacao',txt:'Com chuva, a horta não gasta água e a reserva enche mais rápido'},
+  detector:{nome:'Detector de metais',c:3e5,ic:'radar',se:'plantacao',txt:'Recolhe 85% dos objetos na saída da horta e da oficina'},
+  disciplinar:{nome:'Ala disciplinar',c:45e4,ic:'cela',txt:'A Solitária passa a caber 8, com um guarda fixo na escolta'},
+  patio2:{nome:'Pátio de logística',c:9e5,ic:'mala',se:'doca',txt:'Dois caminhões: a doca é atendida na metade do tempo'},
+  expresso:{nome:'Portão expresso',c:3e6,ic:'avanco',txt:'Check-in 30% mais rápido'},
+  agro:{nome:'Centro de logística agrícola',c:25e7,ic:'pilha',se:'plantacao',txt:'A horta exporta safra premium: a sobra rende quase 4 vezes mais'},
   drone:{nome:'Drone de vigilância',c:9e6,ic:'radar',txt:'Patrulha o muro: 35% menos fuga e fujão pego mais rápido'}};
 /* salas que gastam estoque quando há doca */
 export const SUP={cozinha:'Alimentos',oficina:'Madeira e aço',enf:'Remédios',biblio:'Livros'};
@@ -82,7 +102,7 @@ export const CONTRATOS=[
   {id:'ordem',ic:'escudo',txt:n=>`Contenha ${n} confusões`,n:[4,8,14],k:['briga','tunel','fuga','rebeliao']},
   {id:'enc',ic:'mala',txt:n=>`Produza ${n} encomendas na Oficina`,n:[6,15,30],k:['enc'],se:s=>s.et.oficina},
   {id:'max',ic:'cela',txt:n=>`Aloje ${n} presos de Máxima ou acima por 3 dias sem fuga`,n:[2,5,10],dias:3,se:s=>s.rep>=45}];
-export const PROIBIDO={colher:'Colher',chave:'Chave de fenda',espeto:'Espeto improvisado',celular:'Celular',remedio:'Remédio escondido',dinheiro:'Rolo de dinheiro'};
+export const PROIBIDO={colher:'Colher',chave:'Chave de fenda',espeto:'Espeto improvisado',celular:'Celular',remedio:'Remédio escondido',dinheiro:'Rolo de dinheiro',enxada:'Lâmina de enxada'};
 export const CLASSES={choque:{nome:'Tropa de choque',ic:'escudo',txt:'25% mais força, e as confusões acabam antes'},k9:{nome:'Patrulha K9',ic:'pata',txt:'Cachorro, 40% mais veloz e acha 85% dos túneis'},negociador:{nome:'Negociador',ic:'balao',txt:'Acalma a turma e encerra rebelião na conversa'},inspetor:{nome:'Inspetor',ic:'lupa',txt:'Acha objeto proibido e dobra o prêmio'}};
 export const RARO=['Nenhum','Comum','Raro','Épico','Lendário'],PECA=['Colete','Botas','Rádio'];
 export const NOMESG=['Moura','Dirce','Tavares','Neide','Rocha','Ivone','Barbosa','Cida','Peixoto','Lurdes','Farias','Zuleide','Bastos','Marlene','Pires','Odete'];
@@ -90,16 +110,16 @@ export const SKINS={azul:{nome:'Farda azul',a:'#33529c',b:'#26407e'},swat:{nome:
 /* direção: três ramos */
 const t=(id,nome,max,ic,txt)=>({id,nome,max,ic,txt});
 export const TALENTOS=[
-  {nome:'Linha-dura',cor:'#c8364e',l:[t('conten','Contenção',10,'escudo',n=>`Força da guarda +${n*10}%`),t('torre','Torres de vigia',3,'radar',n=>`${n*12}% menos fuga e tensão`),t('revista','Revista rápida',4,'lupa',n=>`Revista geral volta ${n*20}s antes`)]},
+  {nome:'Linha-dura',cor:'#c8364e',l:[t('conten','Contenção',10,'escudo',n=>`Força da guarda +${n*10}%`),t('torre','Torres de vigia',3,'radar',n=>`${n*12}% menos fuga e tensão`),t('revista','Revista rápida',4,'lupa',n=>`Revista geral volta ${n*35}s antes`),t('protocolo','Protocolo de contenção',4,'cela',n=>`Trancar bloco volta ${n*25}s antes`),t('ferro','Disciplina de ferro',5,'escudo',n=>`Castigo ${n*12}% mais rápido e a turma sente mais`)]},
   {nome:'Humanista',cor:'#1f8a50',l:[t('reab','Acolhimento',10,'livro',n=>`Reabilitação +${n*12}%`),t('curso','Cursos',5,'chave',n=>`Trabalho paga +${n*10}%`),t('escuta','Escuta',5,'balao',n=>`${n*8}% menos briga`)]},
-  {nome:'Engenharia',cor:'#1f74b8',l:[t('gasto','Economia',8,'motor',n=>`Gasta ${n*8}% menos água e energia`),t('reparo','Autorreparo',3,'engrenagem',n=>`Conserto sozinho em ${40-n*11}s`),t('expresso','Check-in expresso',5,'avanco',n=>`Check-in ${n*10}% mais rápido`)]}];
+  {nome:'Engenharia',cor:'#1f74b8',l:[t('gasto','Economia',8,'motor',n=>`Gasta ${n*8}% menos água e energia`),t('reparo','Autorreparo',3,'engrenagem',n=>`Conserto sozinho em ${75-n*12}s`),t('mecan','Mecanização da lavoura',5,'motor',n=>`Horta ${n*6}% mais rápida, com ${n*8}% menos água`),t('expresso','Check-in expresso',5,'avanco',n=>`Check-in ${n*10}% mais rápido`)]}];
 /* um por dia do calendário */
 export const MODS=[{id:'calor',nome:'Onda de calor',ic:'sol',txt:'Tudo paga 35% a mais. A água acaba mais rápido.'},{id:'massa',nome:'Visita em massa',ic:'equipe',txt:'Visita paga 3 vezes mais. Entra mais objeto proibido.'},{id:'auditoria',nome:'Auditoria',ic:'lupa',txt:'Fique 4 minutos sem fuga nem apagão e ganhe a verba federal.'},{id:'transf',nome:'Transferência',ic:'onibus',txt:'Ônibus chega na metade do tempo, com presos mais perigosos.'}];
 export const DIARIAS=[{id:'ordem',nome:'Ordem na casa',txt:'Contenha 3 confusões seguidas sem fuga',n:3},{id:'reab',nome:'Reinserção social',txt:'Reabilite 12 presos hoje',n:12},{id:'gestao',nome:'Gestão impecável',txt:'3 dias de prisão com água e energia acima de 85%',n:3},{id:'at',nome:'Casa cheia',txt:'Atenda 400 presos nas etapas',n:400},{id:'apre',nome:'Olho vivo',txt:'Recolha 8 objetos proibidos',n:8},{id:'geral',nome:'Pente-fino',txt:'Faça 3 revistas gerais',n:3}];
 /* 25 conquistas: cinco linhas com cinco degraus */
 export const CONQ=[{id:'reab',nome:'Segunda chance',txt:n=>`Reabilite ${n} presos`,n:[1,10,50,150,400],ic:'livro'},{id:'ordem',nome:'Mão firme',txt:n=>`Contenha ${n} confusões`,n:[1,10,40,120,300],ic:'escudo'},{id:'at',nome:'Casa cheia',txt:n=>`Atenda ${n} presos nas etapas`,n:[100,1e3,5e3,2e4,8e4],ic:'comida'},{id:'apre',nome:'Olho vivo',txt:n=>`Recolha ${n} objetos proibidos`,n:[3,20,60,150,400],ic:'lupa'},{id:'dias',nome:'Tempo de casa',txt:n=>`Dirija por ${n} dias de prisão`,n:[5,25,75,200,500],ic:'agenda'}],CONQ_G=[5,10,15,25,40];
 /* decretos: até dois de cada vez, cada um com um lado bom e um ruim */
-export const DECRETOS={racao:{nome:'Ração reforçada',ic:'comida',bom:'Tensão 30% menor',mau:'Tudo paga 8% a menos'},extra:{nome:'Hora extra',ic:'chave',bom:'Trabalho paga 40% a mais',mau:'Tensão +10'},visita:{nome:'Visita ampliada',ic:'equipe',bom:'Reabilitação 25% mais rápida',mau:'50% mais objetos proibidos'},toque:{nome:'Toque de recolher',ic:'lua',bom:'40% menos confusão',mau:'Reabilitação 25% mais lenta'},racional:{nome:'Racionamento',ic:'gota',bom:'Gasta 25% menos água e energia',mau:'Tensão +7'},triagem:{nome:'Triagem rápida',ic:'relogio',bom:'Check-in 25% mais rápido',mau:'50% mais objetos proibidos'}};
+export const DECRETOS={racao:{nome:'Ração reforçada',ic:'comida',bom:'Tensão 30% menor',mau:'Tudo paga 8% a menos'},extra:{nome:'Hora extra',ic:'chave',bom:'Trabalho paga 40% a mais',mau:'Tensão +10'},visita:{nome:'Visita ampliada',ic:'equipe',bom:'Reabilitação 25% mais rápida',mau:'50% mais objetos proibidos'},toque:{nome:'Toque de recolher',ic:'lua',bom:'40% menos confusão',mau:'Reabilitação 25% mais lenta'},enxada:{nome:'Turno de enxada',ic:'pilha',bom:'Plantação paga 60% a mais e dobra as caixas',mau:'Recusa +15% e tensão +10'},racional:{nome:'Racionamento',ic:'gota',bom:'Gasta 25% menos água e energia',mau:'Tensão +7'},triagem:{nome:'Triagem rápida',ic:'relogio',bom:'Check-in 25% mais rápido',mau:'50% mais objetos proibidos'}};
 /* passe: 30 patamares por temporada. os pontos vêm dos presos reabilitados */
 export const passo=n=>5+Math.floor(1.5*(n-1)),PASSE_N=30;
 const G1=[['din',10],['kit',1],['gem',5],['din',15],['bau',1]],V1=[['gem',15],['din',20],['kit',2],['gem',20],['bau',2]];
@@ -120,6 +140,7 @@ export const PROGRAMAS=[
   {id:'verba',nome:'Verba do governo',max:12,c:2,f:1.5,ic:'moeda',txt:n=>`Tudo paga +${n*20}%`},
   {id:'upar',nome:'Encarregado de obras',max:1,c:3,f:1,ic:'avanco',txt:()=>'Libera o botão que compra o que está barato'},
   {id:'escola',nome:'Escola',max:5,c:4,f:1.8,ic:'livro',txt:n=>`Reabilitação ${n*15}% mais rápida`},
+  {id:'peculio',nome:'Trabalho remunerado',max:5,c:4,f:1.7,ic:'moeda',txt:n=>`Recusa ${n*10}% menor, e a horta reabilita mais`},
   {id:'psico',nome:'Psicóloga',max:5,c:5,f:1.8,ic:'escudo',txt:n=>`${n*12}% menos confusão`},
   {id:'noite',nome:'Turno da noite',max:6,c:4,f:1.7,ic:'relogio',txt:n=>`Rende ${8+n} horas com o jogo fechado`},
   {id:'plantao',nome:'Plantão reforçado',max:5,c:6,f:1.8,ic:'pilha',txt:n=>`Rende ${60+n*8}% com o jogo fechado`},
@@ -145,8 +166,10 @@ export const SALAS={
   enf:s('Enfermaria',-28,-17.5,-10,-2,-18.8,'#48b58a','Quem se machuca volta logo para a rotina.'),
   canil:s('Guarita e canil',29,35.6,-10,-2,30,'#c98a3a','O reforço sai daqui, com cachorro e tudo.'),
   condicional:s('Sala de condicional',29,35.6,2,11,29.9,'#3f9a7a','Quem chega a 100% de reabilitação ganha audiência e sai mais cedo.'),
+  plantacao:{...s('Plantação',37,47.8,-8.6,8.6,37,'#6a9a3a','Trabalho duro no campo. Quem se recusa vai para a Solitária.'),lat:1,H:0},
+  solitaria:{...s('Solitária',28.8,35.8,-21.3,-10.6,29.6,'#5b6472','Quem briga ou se recusa a trabalhar cumpre castigo aqui.'),lat:1,H:-16},
   biblio:s('Biblioteca',23,28,-10,-2,24,'#7d55c8','Quem lê se reabilita mais rápido.')};
-export const DE_INICIO=['recep','banho','comida','patio','guarda','agua','luz'];
+export const DE_INICIO=['recep','banho','comida','patio','guarda','agua','luz','solitaria'];
 export const etapasDa=s=>Object.keys(ETAPAS).filter(e=>ETAPAS[e].sala===s);
 /* A e C à direita, B e D à esquerda; a contagem parte do meio */
 export function cela(c){const b=c>>3,k=c%8,l=b%2?-1:1,x=l*(2+LARG*(k+.5)),cima=b<2;return{x,z:cima?-19.6:-12.4,z0:cima?-21.4:-14.3,z1:cima?-17.7:-10.6,cima}}
@@ -162,14 +185,17 @@ const V={
   biblio:i=>[24+(i%3)*1.5,i<3?-6.9:-4.4,0,'le'],
   enf:i=>[-26.4+i*1.95,-7.6,0,'deita'],
   condicional:i=>[31.6+i*1.6,6.9,Math.PI,'para'],
+  plantacao:i=>[39.7+(i%4)*2.1,i<4?-4.1:4.1,i<4?Math.PI:0,'enxada'],
   visita:i=>[12.4+i*.98,5.2,0,'senta'],
   patio:i=>[[-8.7,3.9,0,'peso'],[-6.7,3.9,0,'peso'],[-8.9,9.7,Math.PI,'senta'],[-7.9,9.7,Math.PI,'senta'],[-4.9,9.7,Math.PI,'senta'],[-3.9,9.7,Math.PI,'senta'],[-4.8,3.9,0,'peso'],[-6.1,6.9,0,'peso']][i],
   quadra:i=>[-17.6+(i%4)*1.9,i<4?4.6:8.6,i<4?0:Math.PI,'joga']};
 export const vaga=(e,i)=>{const[x,z,rot,pose]=V[e](i);return{s:ETAPAS[e].sala,x,z,rot,pose}};
+export const vagaSol=i=>({s:'solitaria',x:30.2+(i%4)*1.6,z:i<4?-19.6:-12.4,rot:i<4?0:Math.PI,pose:'castigo'});
 /* fila: começa na boca do serviço e, se crescer, sai pela porta */
 const F={condicional:[29.9,3.7,0,.8,8],revista:[6.9,10.2,0,.85,4],banho:[-3.2,-4.6,0,.8,3],comida:[3.2,-6.9,.75,0,0],cozinha:[12.6,-3.4,0,.7,1],oficina:[17.6,-3.2,0,.7,1],lavanderia:[-11.2,-3.6,0,.7,2],biblio:[24,-3,0,.7,1],enf:[-18.8,-5,0,.8,3],visita:[12.7,3.6,0,-.7,2],patio:[-3.2,5.5,-.8,0,0],quadra:[-11.6,3.6,0,-.7,2]};
 export function fila(e,i){
   if(e==='foto'||e==='uniforme')return{s:'recep',x:4.2+Math.min(i,8)*.75,z:e==='foto'?7.2:4.75,rot:Math.PI,pose:'para'};
+  if(e==='plantacao')return i<5?{s:'plantacao',x:42-i*.9,z:.8,rot:Math.PI/2,pose:'para'}:{s:'H1',x:35.4-((i-5)%16)*.8,z:.9-((i-5)>>4)*.7,rot:Math.PI/2,pose:'para'};
   const[x,z,dx,dz,n]=F[e],q=SALAS[ETAPAS[e].sala];
   if(e==='revista')return i<n?{s:'recep',x,z:z+i*dz,rot:Math.PI,pose:'para'}:{s:'recep',x:x+(i-n+1)*.85,z:13,rot:-Math.PI/2,pose:'para'};
   if(i<n)return{s:ETAPAS[e].sala,x:x+i*dx,z:z+i*dz,rot:q.cima?Math.PI:0,pose:'para'};
@@ -183,7 +209,7 @@ function saida(s,x){
   if(s==='rua')return{H:H1,via:[[2.9,12.6],[2.9,H1]]};
   if(s==='H1'||s==='H0')return{H:s==='H1'?H1:H0,via:[]};
   if(ehCela(s)){const q=cela(+s.slice(1));return{H:H0,via:[[q.x+.55,H0]]}}
-  const q=SALAS[s];return{H:H1,via:[[q.porta,q.cima?q.z1-.7:q.z0+.7],[q.porta,H1]]};
+  const q=SALAS[s];if(q.lat)return{H:q.H,via:s==='solitaria'?[[x,H0],[q.porta,H0]]:[[q.porta,H1]]};return{H:H1,via:[[q.porta,q.cima?q.z1-.7:q.z0+.7],[q.porta,H1]]};
 }
 /* pontos por onde passar de a até b; j desvia um pouco cada pessoa no corredor */
 export function caminho(a,b,j=0){
@@ -212,4 +238,4 @@ export const MISSOES=[
   {t:'Treine a guarda até o nível 5',ok:s=>s.tr>=5,a:'guarda'},{t:'Tenha 16 celas',ok:s=>s.celas>=16,a:'b1'},{t:'Construa a Quadra',ok:s=>s.et.quadra,a:'quadra'},{t:'Leve o Banho ao nível 50',ok:s=>n(s,'banho')>=50,a:'banho'},
   {t:'Construa a Guarita e canil',ok:s=>s.ob.canil,a:'canil'},{t:'Escolha a classe de um guarda',ok:s=>s.gs.some(g=>g.c),a:'guarda'},{t:'Construa a Lavanderia',ok:s=>s.et.lavanderia,a:'lavanderia'},{t:'Dê spray de pimenta para a guarda',ok:s=>s.eq>=3,a:'guarda'},{t:'Abra o Bloco C',ok:s=>s.bl[2].on,a:'b2'},{t:'Construa a Enfermaria',ok:s=>s.et.enf,a:'enf'},
   {t:'Reabilite 25 presos',ok:s=>s.cont.reab>=25,a:'presos'},{t:'Construa a Biblioteca',ok:s=>s.et.biblio,a:'biblio'},{t:'Dê arma de choque para a guarda',ok:s=>s.eq>=4,a:'guarda'},{t:'Abra o Bloco D',ok:s=>s.bl[3].on,a:'b3'},
-  {t:"Dê jato d'água para a guarda",ok:s=>s.eq>=5,a:'guarda'},{t:'Encha as 32 celas',ok:s=>s.presos.length>=32,a:'b3'}];
+  {t:"Dê jato d'água para a guarda",ok:s=>s.eq>=5,a:'guarda'},{t:'Encha as 32 celas',ok:s=>s.presos.length>=32,a:'b3'},{t:'Construa a Plantação',ok:s=>s.et.plantacao,a:'plantacao'},{t:'Leve a Solitária ao nível 3',ok:s=>s.sol.n>=3,a:'solitaria'},{t:'Construa a Estufa na Plantação',ok:s=>s.hn>=3,a:'plantacao'}];
