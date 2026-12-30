@@ -1,7 +1,7 @@
 // Confere as regras sem abrir o navegador. Uso: node ferramentas/testar.js
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const ler=f=>fs.readFileSync(path.join(__dirname,'..','jogo',f),'utf8');
-const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('baus.js')+ler('regras.js')+ler('duelo.js');
+const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('baus.js')+ler('regras.js')+ler('duelo.js')+ler('codigo.js');
 /* cada teste roda num jogo novo e isolado */
 const tests={
 'compra em lote: x100 soma cem níveis e respeita o teto'(){
@@ -276,6 +276,27 @@ const tests={
   let c=[];const M=60e3;for(let t=0;t<=3*1440;t+=1)c=rotate(c,1e12+t*M,t);
   const now=1e12+3*1440*M,age=c.map(x=>(now-x.t)/M);assert.equal(c.length,3);
   assert(age[0]<=10,age);assert(age[1]>=10&&age[1]<=80,age);assert(age[2]>=60&&age[2]<=1530,age);
+},
+'código do save: volta igual e fica curto'(){
+  S.money=4910030377.311417;S.tool=5;S.lv.forca=76;for(let i=0;i<12;i++){addItem(i%5);addGear(i%4)}S.x.gem=300;S.x.title='Ção “áé”';
+  const c=packSave(),d=readSave(c);assert.ok(c.startsWith('MINA3-')&&c.endsWith('x'));assert.equal(typeof d,'object');
+  assert.equal(enxuto(d),enxuto(S));assert.ok(Math.abs(d.money/S.money-1)<1e-5);assert.ok(c.length<1600,'tamanho '+c.length);
+},
+'código do save: acha o código no meio de outro texto'(){
+  S.x.gem=77;const c=packSave();
+  for(const t of['document:\n'+c,'save-de-teste.txt '+c+'\nEnviado do meu celular','https://exemplo.com/jogo/#save='+c,c.replace(/(.{60})/g,'$1\n'),'“'+c+'”.'])assert.equal(readSave(t).x.gem,77,t.slice(0,30));
+  assert.match(readSave('save-de-teste.txt'),/Não achei/);assert.match(readSave(''),/Não achei/);
+},
+'código do save: os códigos antigos continuam abrindo'(){
+  S.x.gem=55;const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  assert.equal(readSave('MINA1:'+b).x.gem,55);assert.equal(readSave('document: MINA2:'+checksum(b)+':'+b+' fim').x.gem,55);
+  /* este MINA3 foi gerado na primeira versão do formato: se parar de abrir, os códigos dos jogadores também pararam */
+  assert.equal(findCode('MINA3-8v5btg-AAA4CCEwHHktGhoiCiXsz3O-OiZCQ8xajnvOz8n65WetAQYx'),'{"v":3,"planeta":"Vênus","gemas":10299,"itens":[1,2,3]}');
+},
+'código do save: cortado, trocado ou inventado não abre'(){
+  const c=packSave();assert.match(readSave(c.slice(0,-9)+'x'),/incompleto/);assert.match(readSave(c.slice(0,60)+(c[60]==='a'?'b':'a')+c.slice(61)),/incompleto/);
+  const mau=o=>{const b=btoa(JSON.stringify(o));return readSave('MINA2:'+checksum(b)+':'+b)};
+  assert.match(mau({v:3}),/danificado/);assert.match(mau({...S,items:[{type:'nada',r:1}]}),/danificado/);assert.match(mau({...S,bal:99}),/mais nova/);
 }};
 let bad=0;
 for(const n in tests){
