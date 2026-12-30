@@ -1,11 +1,11 @@
 {
-  "versao": "3.2.0",
+  "versao": "3.3.0",
   "novidades": [
-    "Prestígio: bata a meta de dinheiro e inaugure outro presídio, que paga mais",
-    "Beliches: 2 presos por cela",
-    "Presos de alta periculosidade, que levantam depois de cair",
-    "Guardas novos: médico, blindado, atirador de elite e comandante",
-    "Academia, Refeitório Oeste e Arsenal na ala oeste",
-    "Blocos E e F: até 48 celas e 96 presos"
+    "Reformas: leve a cela ou a sala ao nível 50 e reforme. Itens novos, mais espaço e visual novo",
+    "Cada bloco tem o próprio horário: acabou o amontoado no refeitório",
+    "Água e energia são cobradas às 12:00, e salários às 0:00. Veja o extrato em Contas",
+    "Presos e guardas agora têm vida e brigam entre si",
+    "Capturou fujão ou rebelde: ele vai para a Solitária e você ganha bônus",
+    "Cinco estruturas novas: Sala de espera, Cantina, Reciclagem, Câmeras e Escola técnica"
   ]
 }

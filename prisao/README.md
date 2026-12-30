@@ -7,6 +7,11 @@ Tycoon de prisão em 3D visto de cima, feito para abrir por link no celular e no
 - `js/direcao.js`: passe, missões do dia, eventos, baús, loja de gemas e ilha. As datas seguem o relógio do aparelho.
 - `js/disciplina.js`: Plantação, Solitária, regime, greve e boletim.
 - `js/prestigio.js`: o que cada presídio libera, beliches e presos de alta periculosidade. Metas e listas em `PREST`, `LIBERA` e `META_UN`, no `dados.js`.
+- `js/obras.js`: contas do dia, limite de nível e reformas.
+- `js/turnos.js` e `js/quadro.js`: horário de cada bloco e o quadro.
+- `js/estruturas.js` e `js/anexo.js`: Sala de espera, Cantina, Reciclagem, Câmeras e Escola técnica.
+- `js/combate.js`: vida, golpes, rendição e bônus de captura.
+- `js/padroes.js`, `js/acabamento.js`, `js/salas.js` e `js/canteiro.js`: visual das reformas e das obras.
 - `js/contratos.js`: contratos do governo. `js/desafios.js`: os três desafios de 8 segundos.
 - `js/giro.js`: o cartão 3D que gira no painel. `js/diagnostico.js`: painel escondido (F3, ou 5 toques na versão em Ajustes).
 - `data/version.json`: novidades mostradas uma vez por versão. Mude junto com `VERSAO` em `js/diagnostico.js`.
