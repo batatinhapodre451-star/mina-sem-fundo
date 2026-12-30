@@ -1,8 +1,8 @@
 /* deixa o jogo abrir sem internet. Página, código e estilo: tenta a rede primeiro, para nunca prender ninguém numa versão velha.
    Letras e imagens: usa a cópia guardada. */
-const CASA='mina-24';
-const BASE=['./','manifest.webmanifest','jogo/estilo.css?v=24',
-  ...['pagamento','extras','sistemas','baus','regras','duelo','texturas','tela','icones','painel','abas','baus-tela','mundo','duelo-tela','arcade'].map(f=>`jogo/${f}.js?v=24`),
+const CASA='mina-25';
+const BASE=['./','manifest.webmanifest','jogo/estilo.css?v=25',
+  ...['pagamento','extras','sistemas','baus','regras','duelo','codigo','texturas','tela','icones','painel','abas','baus-tela','mundo','duelo-tela','arcade'].map(f=>`jogo/${f}.js?v=25`),
   'assets/fontes/inter-latin-wght-normal.woff2','assets/fontes/chakra-petch-latin-600-normal.woff2','assets/fontes/chakra-petch-latin-700-normal.woff2',
   'assets/icones/icone-192.png','assets/icones/icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CASA).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));

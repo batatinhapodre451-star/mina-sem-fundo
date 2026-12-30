@@ -49,7 +49,7 @@ Para jogar por um link, ative o GitHub Pages: **Settings > Pages > Deploy from a
 
 ## Progresso
 
-O jogo salva no navegador. Para trocar de aparelho ou de endereço, use **engrenagem > Save**.
+O jogo salva no navegador. Para trocar de aparelho, use **engrenagem > Save > Copiar link**: o link abre o jogo já com o seu progresso. Também dá para salvar e abrir em arquivo, ou colar o link na caixa. Antes de trocar, o jogo mostra o que tem no save e guarda o atual.
 
 Ele também guarda sozinho até três cópias, com cerca de 10 minutos, 1 hora e 1 dia. Para voltar a uma delas, abra **engrenagem > Save**.
 
@@ -57,6 +57,7 @@ Ele também guarda sozinho até três cópias, com cerca de 10 minutos, 1 hora e
 
 - `index.html`: só a estrutura da página
 - `jogo/regras.js`, `jogo/extras.js`, `jogo/sistemas.js`, `jogo/baus.js` e `jogo/duelo.js`: as regras, que não tocam na página
+- `jogo/codigo.js`: o código curto do save (MINA3). A parte que comprime não pode mudar, senão os códigos já copiados param de abrir
 - `jogo/pagamento.js`: lugar isolado para uma cobrança futura; hoje não cobra nada
 - `jogo/tela.js`: desenho, som e controles
 - `jogo/painel.js`, `jogo/abas.js`, `jogo/baus-tela.js` e `jogo/icones.js`: menu, abas, baús e ajustes

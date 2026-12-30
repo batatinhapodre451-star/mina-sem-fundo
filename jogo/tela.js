@@ -713,21 +713,6 @@ const LORE=[
   'Caiu do céu. Lá, isso é só mau tempo.','Encoste no ouvido: dá para ouvir a nossa broca.','Bate uma vez por ano. Ontem bateu duas.',
   'Falta só o resto.','A areia sobe quando ninguém olha.','Tem crateras. Em uma delas, uma bandeirinha.',
   'Ele sabe em que coluna você está.','O rótulo diz: agite antes de abrir. Não agite.','As iniciais gravadas são as suas.'];
-const SAVE_TAG='MINA2:';
-/* soma de verificação: acusa código cortado ou alterado por engano */
-function checksum(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)}
-const packSave=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));return SAVE_TAG+checksum(b)+':'+b};
-function readSave(v){
-  try{
-    let b;
-    if(v.startsWith(SAVE_TAG)){const[,sum,body]=v.split(':');if(checksum(body)!==sum)return'O código veio incompleto. Copie de novo, inteiro';b=body}
-    else if(v.startsWith('MINA1:'))b=v.slice(6);else return'Isso não é um código do jogo';
-    const d=JSON.parse(decodeURIComponent(escape(atob(b))));
-    if((d.bal||0)>12)return'Este código é de uma versão mais nova do jogo';
-    if(d.v!==3||!d.lv||!Array.isArray(d.dep)||d.dep.length!==COLS||!(d.money>=0)||!PLANETS[d.planet]||!TOOLS[d.tool])return'O código está danificado';
-    return d;
-  }catch(e){return'O código está danificado'}
-}
 const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/60e3));return m<1?'Agora há pouco':m<60?`Há ${m} min`:m<1440?`Há ${Math.floor(m/60)} h`:`Há ${Math.floor(m/1440)} ${m<2880?'dia':'dias'}`};
 /* força as abas a se redesenharem quando o formato muda */
 function redraw(){for(const k in sigs)delete sigs[k]}

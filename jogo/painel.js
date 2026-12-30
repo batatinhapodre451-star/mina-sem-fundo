@@ -305,10 +305,11 @@ function copyText(box,text,done){
 }
 function drawSave(){
   panel('sav',[!!backup(),copies.map(c=>[c.t,ago(c.t)])],()=>{
-    const ta=document.createElement('textarea'),two=el('div','two');ta.id='savecode';ta.setAttribute('aria-label','Código do save');ta.placeholder='Cole aqui um código para carregar';
-    two.append(btn('big','Copiar meu save',()=>copyText(ta,packSave(),'Código copiado. Cole no jogo do outro aparelho')),
-      holdBtn('big off','Carregar código',()=>{const d=readSave(ta.value.replace(/\s+/g,''));if(typeof d==='string'){toast(d,4000);return}keepPrevious();swapSave(d)}));
-    const out=[card('Levar para outro aparelho',el('p','note','Copie o código aqui e cole no outro aparelho. Segure o botão de carregar para confirmar.'),ta,two)];
+    const ta=document.createElement('textarea'),two=el('div','two'),two2=el('div','two');ta.id='savecode';ta.setAttribute('aria-label','Código ou link do save');ta.placeholder='Cole aqui o link ou o código';
+    two.append(btn('big',site()?'Copiar link':'Copiar código',()=>copyText(ta,saveLink(),site()?'Link copiado. Abra no outro aparelho':'Código copiado. Cole no jogo do outro aparelho')),btn('big off','Salvar arquivo',saveFile));
+    two2.append(btn('big','Carregar',()=>offerSave(ta.value)),btn('big off','Abrir arquivo',openFile));
+    const out=[card('Levar meu save',el('p','note',site()?'O link abre o jogo já com o seu progresso. No jogo instalado, cole o link na caixa abaixo.':'Copie o código e cole no jogo do outro aparelho.'),two),
+      card('Trazer um save',ta,two2)];
     if(copies.length){
       const c=card('Cópias automáticas',el('p','note','O jogo guarda sozinho até três momentos. Segure um deles para voltar. Também dá para desfazer.'));
       copies.forEach(x=>{let d;try{d=JSON.parse(x.s)}catch(e){return}
@@ -320,6 +321,28 @@ function drawSave(){
     return out;
   });
 }
+/* ---------- link, arquivo e confirmação do save ---------- */
+const site=()=>/^https?:$/.test(location.protocol);
+const saveLink=()=>(site()?location.origin+location.pathname+'#save=':'')+packSave();
+function saveFile(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([packSave()],{type:'text/plain'}));a.download='mina-sem-fundo-save.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function openFile(){
+  const i=document.createElement('input');i.type='file';i.addEventListener('change',async()=>{const f=i.files[0];if(!f)return;if(f.size>1e6){toast('Esse arquivo não é um save do jogo',4000);return}offerSave(await f.text())});i.click();
+}
+/* mostra o que tem no save antes de trocar; o jogo atual fica guardado */
+function offerSave(text){
+  const d=readSave(text);if(typeof d==='string'){toast(d,4000);return false}
+  const g=el('div','stats'),row=(x,y)=>g.append(el('span','note',x),el('b',null,y));g.style.textAlign='left';
+  row('Planeta',world(d.planet,d.gal||0,d.via||0).name);row('Dinheiro','$ '+fmt(d.money));row('Gemas',fmt(d.x&&d.x.gem||0));row('Salvo',ago(d.t));
+  const two=el('div','two');two.append(btn('big','Abrir este save',()=>{keepPrevious();closeModal();swapSave(d)}),btn('big off','Agora não',closeModal));
+  modal('Abrir este save?',g,el('p','note','O jogo atual fica guardado. Para voltar, use Voltar ao jogo anterior, na aba Save.'),two);return true;
+}
+function fromLink(){
+  if(!location.hash.startsWith('#save='))return;
+  const c=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname+location.search);offerSave(c);
+}
+addEventListener('hashchange',fromLink);addEventListener('load',fromLink);
 /* o navegador avisa quando dá para instalar */
 let install=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e});
 function wipeAll(){
