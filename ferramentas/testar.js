@@ -1,7 +1,7 @@
 // Confere as regras sem abrir o navegador. Uso: node ferramentas/testar.js
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const ler=f=>fs.readFileSync(path.join(__dirname,'..','jogo',f),'utf8');
-const src=ler('extras.js')+ler('regras.js');
+const src=ler('pagamento.js')+ler('extras.js')+ler('sistemas.js')+ler('baus.js')+ler('regras.js')+ler('duelo.js');
 /* cada teste roda num jogo novo e isolado */
 const tests={
 'compra em lote: x100 soma cem níveis e respeita o teto'(){
@@ -75,6 +75,129 @@ const tests={
   S.tool=3;S.lv.alquimia=10;measure();reset();const r=Math.random;Math.random=()=>.0101;try{bomb()}finally{Math.random=r}
   assert.ok(S.st.blocks>=14);assert.equal(events.filter(e=>e.k==='pot'&&e.c!==undefined).length,S.st.chests);assert.equal(bombing,false);
 },
+'forja: +1 a +5 nunca falha, e daí em diante a piedade garante'(){
+  /* com a mão não há golpe automático, e a bota não teria o que acelerar */
+  S.tool=1;const g=addGear(3);S.po=1e6;S.money=1e30;S.x.frag=1e4;const v=pLoot()+pDmg()+critP()+pHits()+bonus('me','fortuna')+bonus('me','matador')+bonus('me','eco');Math.random=()=>.9999;
+  for(let i=1;i<=5;i++)assert.deepEqual(doUp(g.k),{ok:true,n:i});
+  assert.ok(pLoot()+pDmg()+critP()+pHits()+bonus('me','fortuna')+bonus('me','matador')+bonus('me','eco')>v);
+  let fails=0;for(let i=0;i<60&&upN(g.k)<15;i++){const n=upN(g.k),r=doUp(g.k);if(!r.ok)fails++;assert.ok(upN(g.k)>=n)}
+  assert.equal(upN(g.k),15);assert.equal(fails,5*4+5*5);assert.equal(doUp(g.k),null);
+},
+'forja: sem a peça vestida não aprimora, e trocar de peça guarda o nível'(){
+  S.po=1e3;S.money=1e30;assert.equal(doUp('capacete'),null);const it=addGear(0),k=it.k;doUp(k);doUp(k);
+  const b={...it,id:999,r:2,on:false};S.gear.push(b);wear(999);assert.equal(gearOn(k).id,999);assert.equal(upN(k),2);
+},
+'forja: do +11 em diante pede fragmento ou pedra, e a pedra devolve o pó na falha'(){
+  S.x.up.arma=10;S.po=1e4;S.money=1e30;S.x.frag=0;assert.equal(canUp('arma'),false);S.x.pedra=1;Math.random=()=>.9999;
+  const p=S.po,r=doUp('arma',true);assert.equal(r.ok,false);assert.equal(S.po,p);assert.equal(S.x.pedra,0);S.x.frag=2;assert.ok(doUp('arma'));assert.equal(S.x.frag,0);assert.ok(S.po<p);
+},
+'forja: afixo trancado sobrevive à troca e custa o dobro'(){
+  const g=addGear(6);assert.equal(g.a.length,3);assert.equal(new Set(g.a).size,3);const c=rerollCost(g);g.lk=g.a[1];assert.equal(rerollCost(g),c*2);S.po=1e9;
+  for(let i=0;i<40;i++){reroll(g.id);assert.ok(g.a.includes(g.lk));assert.equal(new Set(g.a).size,3)}
+},
+'forja: nenhum bônus faz pó do nada ao subir e desmontar'(){
+  S.x.skins.push('quantico');S.x.skin='quantico';S.rule='gravidade';S.buffs.po=99;S.gear=[{id:1,k:'mochila',r:6,on:true,a:['po']}];S.x.up.mochila=15;
+  for(let r=0;r<6;r++)assert.ok(raiseCost({r})+Math.pow(3,r)*cutMul()*1.25>Math.pow(3,r+1)*cutMul()*1.25);
+},
+'alquimia: gasta pó e entrega a poção; a de pó dobra o que vem da mina'(){
+  S.po=12;assert.ok(brew('po'));assert.equal(S.po,0);assert.equal(brew('po'),false);const a=gainDust(10);usePot('po');assert.equal(gainDust(10),a*2);
+},
+'gemas: missão do dia, meta da semana e conquista pagam; sem saldo não compra'(){
+  assert.equal(buyStore(0),false);const m=today();m.blocks=300;m.bosses=2;m.pots=5;for(let i=0;i<3;i++)assert.ok(claimMission(i));assert.equal(S.x.gem,18);
+  assert.equal(claimWeek(),null);week().n=12;assert.ok(claimWeek());assert.equal(claimWeek(),null);assert.equal(S.x.gem,118);S.st.blocks=500;claimAch(0);assert.equal(S.x.gem,138);
+  assert.ok(buyStore(0));assert.equal(S.x.gem,108);assert.ok(S.po>0);
+},
+'loja: Boneco TNT nunca é vendido, e traje exclusivo só com gemas'(){
+  S.x.gem=1e6;S.money=1e30;assert.equal(buySkin('tnt'),false);assert.ok(!SKIN.tnt.gem);S.x.gem=499;assert.equal(buySkin('aureo'),false);S.x.gem=500;const d=xD();assert.ok(buySkin('aureo'));assert.equal(S.x.gem,0);assert.ok(Math.abs(xD()/d-1.03)<1e-9);assert.equal(buySkin('aureo'),false);
+},
+'loja: pular tempo paga a produção de verdade e adianta a expedição'(){
+  S.tool=3;S.x.gem=20;S.x.pets.toupeira=1;sendExp('toupeira',0);const g=skipGain(1);assert.ok(g>0);assert.ok(Math.abs(g/(without(income)*3600)-1)<1e-9);assert.equal(expReady(S.x.exp[0]),false);assert.ok(skipTime(0)>0);assert.ok(expReady(S.x.exp[0]));assert.equal(skipTime(0),0);
+},
+'evento chamado com gemas vale 25 minutos e não atropela a agenda'(){
+  const t=Date.UTC(2026,0,5,1);NOW=()=>t;S.x.gem=30;assert.equal(calendar().on,null);const e=callEvent();assert.equal(calendar().on.id,e.id);assert.equal(calendar(t+26*60e3).on,null);assert.equal(callEvent(),null);assert.ok(quickGoal());NOW=()=>t+HOUR+1e3;assert.equal(typeof calendar().slot,'number');
+},
+'expedição: pet sai da equipe, volta com prêmio e não sai duas vezes'(){
+  let t=1e12;NOW=()=>t;S.x.pets={toupeira:5};S.x.act=['toupeira'];assert.ok(sendExp('toupeira',2));assert.deepEqual(S.x.act,[]);assert.equal(sendExp('toupeira',0),false);togglePet('toupeira');assert.deepEqual(S.x.act,[]);
+  assert.equal(claimExp(0),null);t+=8*HOUR;const o=claimExp(0);assert.ok(o.length>4);assert.ok(S.po>0&&S.x.pedra===1&&S.x.gem===5);assert.deepEqual(S.x.act,['toupeira']);assert.equal(S.x.exp.length,0);
+},
+'salas: três por planeta, fora das formações, e toda porta funciona'(){
+  for(let s=0;s<200;s++){S.seed=s*37;S.planet=s%7;const a=rooms();assert.equal(a.length,3);for(const q of a){assert.ok(q.r<P().len&&q.c>=0&&q.c<7&&!formAt(q.c,q.r));assert.equal(special(q.c,q.r),0)}}
+  S.seed=5;S.planet=0;reset();const q=rooms()[0];S.dep[q.c]=q.r;breakBlock(q.c,1);assert.deepEqual(S.x.salas,[q.k]);
+  for(let k=0;k<3;k++)for(let j=0;j<3;j++){S.x.salas=[k];assert.ok(openRoom(j));assert.deepEqual(S.x.salas,[])}assert.equal(openRoom(0),null);
+},
+'habilidades automáticas: cada uma espera a sua hora'(){
+  S.x.ab={0:1,1:1,2:1,3:1,4:1};assert.equal(autoPick(false),0);S.x.abOn[0]=false;S.x.pile.n=0;S.x.cal=0;S.crew=[];const near=rareNear();assert.equal(autoPick(false),near?3:-1);
+  S.x.pile.n=20;assert.equal(autoPick(false),1);S.x.cd[1]=9;S.x.cal=75;assert.equal(autoPick(false),2);S.x.cd[2]=9;assert.equal(autoPick(true),3);S.x.cd[3]=9;S.crew=[{i:0,col:0}];assert.equal(autoPick(false),4);
+},
+'duplas: só lado a lado e acordados'(){
+  S.crew=[{i:0,col:2},{i:1,col:3},{i:2,col:4}];assert.equal(duo(S.crew[0]),1.4);assert.equal(duo(S.crew[2]),1);S.crew[1].col=5;assert.equal(duo(S.crew[0]),1);S.crew[1].col=1;S.crew[1].out=5;assert.equal(duo(S.crew[0]),1);
+},
+'builds: guardam e devolvem traje, peças, pets, arma e automáticas, mesmo sem a peça antiga'(){
+  S.x.pets={toupeira:1,sonda:1};S.x.act=['sonda'];const a=addGear(2);S.x.abOn[1]=false;saveBuild(0);
+  S.x.act=['toupeira'];S.x.abOn[1]=true;a.on=false;assert.ok(useBuild(0));assert.deepEqual(S.x.act,['sonda']);assert.equal(S.x.abOn[1],false);assert.equal(a.on,true);
+  S.gear=S.gear.filter(g=>g!==a);const b={...a,id:777,on:false};S.gear.push(b);useBuild(0);assert.equal(b.on,true);assert.equal(useBuild(1),false);
+},
+'trajes exclusivos: fissura e meteoro acontecem no tempo certo'(){
+  S.tool=3;S.x.skins.push('vazio','meteoros');S.x.skin='vazio';S.x.pile={n:9,v:90};S.money=0;for(let i=0;i<15;i++)tickSkin(1);assert.ok(events.some(e=>e.k==='fissura'));assert.ok(S.money>90);
+  events=[];S.x.skin='meteoros';S.x.skT=0;for(let i=0;i<30;i++)tickSkin(1);assert.ok(events.some(e=>e.k==='boom'));
+},
+'duelo: sair da faixa vermelha é desvio, ficar custa um coração'(){
+  S.tool=2;S.queue=[{k:0,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';F.next=99;hazard(F,'soco',[2,3]);const T=F.haz[0].T;
+  while(F.haz.length&&F.haz[0].t>.3)duelTick(.02);duelMove(0);while(F.haz.length)duelTick(.02);assert.equal(F.guard,3);assert.equal(F.good,1);assert.equal(F.perf,1);assert.ok(F.brk>=20);
+  F.lane=2;F.idle=0;hazard(F,'soco',[2]);F.haz[0].auto=false;while(F.haz.length)duelTick(.02);assert.equal(F.guard,2);assert.equal(F.combo,0);assert.equal(F.hits,1);assert.ok(T>1);
+},
+'duelo: três corações acabam, mas a luta não: você levanta'(){
+  S.queue=[{k:0,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';for(let i=0;i<3;i++){F.inv=0;takeHit(F)}assert.ok(F.ko>0);assert.equal(duelMove(0),false);F.next=99;for(let i=0;i<40;i++)duelTick(.1);assert.equal(F.guard,3);assert.equal(F.phase,'fight');
+},
+'duelo: rebater, calar o grito e quebrar a postura'(){
+  S.queue=[{k:3,hp:1e9}];F=newDuel(S.queue[0]);F.phase='fight';F.next=99;rock(F,1);assert.ok(duelRock(F.rocks[0]));assert.equal(F.rocks.length,0);assert.ok(F.hp<F.max);
+  F.shout={t:1.5,T:1.9,lock:0};assert.equal(duelTap(9,9),'cedo');assert.equal(duelTap(9,9),'golpe');F.shout={t:.4,T:1.9,lock:0};assert.equal(duelTap(9,9),'calou');
+  F.brk=95;rock(F,1);duelRock(F.rocks[0]);assert.ok(F.broken>0);const h=F.hp;assert.equal(duelTap(F.weak.x,F.weak.y),'fraco');assert.ok(F.hp<h);assert.equal(duelTap(9,9),'golpe');
+},
+'duelo: sozinho vence quase sempre, sem nota alta, e vencer abre o veio'(){
+  S.tool=3;S.lv.forca=15;S.crew=[{i:0,col:2},{i:1,col:4}];let win=0;
+  for(let i=0;i<40;i++){S.queue=[{k:i%4,hp:bossHp(i%4)}];F=newDuel(S.queue[0]);F.idle=9;while(F.phase==='rise'||F.phase==='fight')duelTick(.05);if(F.phase==='die')win++;assert.ok('BC'.includes(duelRank()))}
+  assert.ok(win>=32,win);F.phase='die';S.queue=[{k:0,hp:1}];const p=duelPrize();assert.ok(p.money>0&&p.rank);
+  /* o prêmio pode vestir uma peça de minério: a conta do veio é com e sem ele, depois do prêmio */
+  const v=pLoot();delete S.x.on.tesouro;assert.ok(Math.abs(v/pLoot()-2)<1e-9);
+},
+'duelo: quem foge volta ferido, nunca abaixo de 40%'(){S.queue=[{k:1,hp:1000}];F=newDuel(S.queue[0]);F.hp=700;duelLost();assert.equal(S.queue[0].hp,700);F=newDuel(S.queue[0]);assert.equal(F.max,1000);F.hp=10;duelLost();assert.equal(S.queue[0].hp,400)},
+'baús: custam gemas, a chave vale antes, e sem nenhum dos dois não abre'(){
+  assert.equal(openBau('ferro'),null);S.x.gem=30;assert.equal(openBau('ferro').length,2);assert.equal(S.x.gem,0);
+  S.x.gem=500;S.x.bk.cosmico=1;assert.equal(openBau('cosmico').length,5);assert.equal(S.x.gem,500);assert.equal(S.x.bk.cosmico,0);assert.equal(events.length,0);
+},
+'baús: quanto mais caro, maior a chance de exclusivo'(){
+  const got={};for(const k in BAUS){let n=0;for(let i=0;i<1500;i++){S.x.bk={[k]:1};S.x.bp=0;S.gear=[];S.items=[];S.x.skins=['operario'];if(openBau(k).some(p=>p.exc))n++}got[k]=n/1500;assert.ok(Math.abs(got[k]-BAUS[k].exc)<.045,k+got[k])}
+  assert.ok(got.ferro<got.ouro&&got.ouro<got.estelar&&got.estelar<got.cosmico);
+  const by=Object.values(BAUS).map(b=>b.exc/b.cost);assert.deepEqual([...by].sort((a,b)=>a-b),by);
+},
+'baús: a barra cheia garante, e nenhuma peça repete antes de ter as oito'(){
+  Math.random=()=>.99;S.x.gem=1e6;let n=0;while(!bauFull()){assert.ok(!openBau('ferro').some(p=>p.exc));n++}assert.equal(n,25);
+  assert.ok(openBau('ferro').some(p=>p.t==='uni'));assert.equal(S.x.bp,0);
+  const seen=new Set(S.gear.filter(g=>g.u).map(g=>g.u));while(seen.size<8){S.x.bp=100;const p=openBau('ferro').find(p=>p.exc);assert.ok(!seen.has(p.u));seen.add(p.u)}
+  S.x.bp=100;assert.ok(openBau('ferro').find(p=>p.exc).up);S.gear.forEach(g=>{if(g.u)g.r=TOP_R});S.x.bp=100;assert.equal(openBau('ferro').find(p=>p.exc).t,'po');
+},
+'baús: peça exclusiva não funde nem desmonta, e o conjunto completo soma'(){
+  S.tool=3;for(const u in UNI)addUni(u);assert.equal(uniN(),8);assert.equal(uniSet(),1.6);assert.equal(hearts(),4);
+  S.gear.forEach(g=>g.on=false);assert.equal(uniSet(),1);assert.equal(fuseAll(true),null);assert.equal(recycle(S.gear.map(g=>g.id)),0);assert.equal(S.gear.length,8);
+  const it=S.gear[0],same={id:999,k:it.k,r:it.r,on:true};S.gear.push(same);wearBest();assert.equal(gearOn(it.k),it);
+},
+'baús: a primeira vitória do dia contra o Titã sempre dá chave'(){
+  Math.random=()=>.95;assert.equal(titanKey(0),null);assert.equal(titanKey(1),'ferro');assert.equal(titanKey(4),null);
+  NOW=()=>Date.now()+DAY;assert.equal(titanKey(4),'cosmico');assert.deepEqual(S.x.bk,{ferro:1,cosmico:1});
+  for(const w of KEY_LV)assert.equal(Object.values(w).reduce((a,b)=>a+b),100);
+},
+'terreno: cada planeta tem sua mania'(){
+  /* bloco raro explode e leva outros junto: aqui a coluna precisa ser só de pedra comum */
+  const liso=()=>{while([0,1,2,3,4].some(r=>special(3,r)||formAt(3,r)))S.seed++};
+  S.planet=0;reset();liso();S.hp=S.hp.map((_,c)=>maxHp(0));const h=S.hp[2];S.dep[3]=1;breakBlock(3,1);assert.ok(Math.abs(S.hp[2]/h-.92)<1e-9);
+  S.planet=1;measure();reset();liso();Math.random=()=>.1;breakBlock(3,1);assert.equal(S.dep[3],2);Math.random=()=>.99;breakBlock(3,1);assert.equal(S.dep[3],3);
+  S.planet=2;measure();reset();const v=armH();terrain(0,0,1);assert.ok(Math.abs(armH()/v-1.3)<1e-9);assert.equal(without(armH),v);
+  S.planet=3;reset();for(let i=0;i<25;i++)tickLand(1);assert.ok(Math.abs(softRock()-1.4)<1e-9);S.pos=0;tickLand(1);assert.equal(softRock(),1);
+  S.planet=5;measure();assert.ok(maxHp(3)<maxHp(4)&&maxHp(12)<maxHp(11));
+  S.planet=6;measure();reset();events=[];for(let i=0;i<13;i++)tickLand(1);assert.ok(events.some(e=>e.k==='raio'));
+},
+'pagamento: nada é cobrado nem entregue'(){assert.equal(typeof pagamento,'object');assert.equal(pagamento.ativo,false);const g=S.x.gem;pagamento.comprar('g100');assert.equal(S.x.gem,g)},
 'arcade: horários em UTC'(){
   const d=(...a)=>Date.UTC(...a);assert.ok(arcOpen('radar',d(2026,0,7,3,14)));assert.ok(!arcOpen('radar',d(2026,0,7,3,16)));assert.ok(arcOpen('defesa',d(2026,0,7,5)));assert.ok(!arcOpen('defesa',d(2026,0,8,5)));
   assert.ok(arcOpen('titan',d(2026,0,10)));assert.notEqual(arcOpen('expresso',d(2026,0,10,5)),arcOpen('expresso',d(2026,0,17,5)));assert.equal(arcOpen('expresso',d(2026,0,10,5)),arcOpen('expresso',d(2026,0,11,5)));for(let i=0;i<60;i++)assert.equal(arcOpen('mergulho',d(2026,0,1+i)),aligned(d(2026,0,1+i)));

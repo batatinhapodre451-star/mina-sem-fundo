@@ -3,7 +3,7 @@
 let G=null;
 const nFich=v=>{const n=fichas(v);return`${n} ${n===1?'ficha':'fichas'}`},lives=n=>n>0?'♥'.repeat(n):'Sem vidas';
 const PCOL=['#8fbf5a','#cfd2de','#e0683a','#ffb04a','#5aa0ff','#e0c080','#d08060'],CI=['T','L','M','V','N','S','J'];
-const rand=(a,b)=>a+Math.random()*(b-a),txt=(g,t,x,y,s=15,c='#eef2ff',al='center')=>{g.font=`700 ${s}px Barlow Semi Condensed,Arial Narrow,sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)};
+const rand=(a,b)=>a+Math.random()*(b-a),txt=(g,t,x,y,s=15,c='#eef2ff',al='center')=>{g.font=`700 ${s}px Inter,Arial Narrow,sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)};
 const disc=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
 const boomFx=(x,y,c,n=10)=>{if(calm)n=3;for(let i=0;i<n*S.opts.part&&G.fx.length<120;i++)G.fx.push({x,y,vx:rand(-160,160),vy:rand(-180,80),t:.6,c})};
 
@@ -114,36 +114,79 @@ const GAMES={
     prize(m){const e=Math.max(1,Math.round((G.t/9+G.kill/12)*m)),o=[e+' de essência de pet'];S.x.ess+=e;if(G.hp>0&&m===1){S.x.selo++;o.push('1 Selo Cósmico')}o.push(nFich(Math.max(1,G.t/12*m)));rollTnt(50);return o}},
 
   /* arena livre contra o chefe colossal */
-  titan:{help:'Mova com WASD ou arrastando o dedo. O tiro é automático. Saia dos círculos vermelhos antes que explodam. Suas habilidades de 1 a 5 e a do pet valem aqui, uma vez a cada 15 s. São 2 minutos e 3 vidas.',
-    pads:[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['q','Q']],
-    init(){G.x=G.w/2;G.y=G.h*.8;G.hp=3;G.lv=0;G.b=[];G.z=[];G.cd=0;G.safe=0;G.dmg=0;G.atk=2;G.k={};G.ab={};G.rap=0;G.ice=0;G.slow=0;G.name=['Verme de Basalto','Aranha de Poeira','Golem de Ferrugem','Verme de Obsidiana','Leviatã Magnético','Guardião dos Anéis','Tempestade Viva'][S.planet];this.boss()},
-    boss(){G.max=G.bh=110*Math.pow(1.7,G.lv);G.bx=G.w/2;G.by=G.h*.26;G.tx=G.bx},
+  /* quatro titãs em rodízio, cada um com o seu golpe. A cada quatro golpes ele cansa e leva o dobro */
+  titan:{help:'Mova com WASD ou arrastando o dedo. O tiro é automático. Saia do vermelho antes que exploda. Depois de alguns golpes o titã cansa: é a hora de bater, com dano em dobro. Quanto mais titãs você vencer, melhor a chave de baú. Suas habilidades de 1 a 5 e a do pet valem aqui, uma vez a cada 15 s.',
+    pads:[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['q','Q']],who:['Titã Devorador','Titã Blindado','Titã Alado','Titã de Pedra'],
+    init(){Object.assign(G,{x:G.w/2,y:G.h*.8,hp:4,lv:0,b:[],z:[],e:[],cd:0,safe:0,dmg:0,atk:1.6,k:{},ab:{},rap:0,ice:0,slow:0,f:0,tired:0,n:0,dash:null});this.boss()},
+    boss(){G.kind=(S.planet+G.lv)%4;G.name=this.who[G.kind];G.max=G.bh=120*Math.pow(1.7,G.lv);G.bx=G.w/2;G.by=G.h*.26;G.tx=G.bx;G.n=0;G.tired=0;G.dash=null;G.born=G.t;G.atk=1.6},
     key(k,on){
       const d={a:'l',arrowleft:'l',left:'l',d:'r',arrowright:'r',right:'r',w:'u',arrowup:'u',up:'u',s:'d',arrowdown:'d',down:'d'}[k];if(d){G.k[d]=on;return}
       if(!on||G.ab[k]>0)return;const i=+k-1;if(k==='q'?!S.x.act.length:!(i>=0&&i<5&&lvAb(i)))return;G.ab[k]=15;sfx('skill');
-      if(i===0)G.rap=5;if(i===1)G.z=[];if(i===2)G.ice=4;if(i===3){this.hurt(G.max*.06+14);boomFx(G.bx,G.by,'#7ff0ff',24)}if(i===4)G.slow=4;if(k==='q'){this.hurt(10*petStage(S.x.act[0])+petL(S.x.act[0]));boomFx(G.bx,G.by,PETS[S.x.act[0]].c,20)}
+      if(i===0)G.rap=5;if(i===1){G.z=[];G.e=[]}if(i===2)G.ice=4;if(i===3){this.hurt(G.max*.06+14);boomFx(G.bx,G.by,'#7ff0ff',24)}if(i===4)G.slow=4;if(k==='q'){this.hurt(10*petStage(S.x.act[0])+petL(S.x.act[0]));boomFx(G.bx,G.by,PETS[S.x.act[0]].c,20)}
     },
     tap(x,y){G.j={x,y,dx:0,dy:0}},move(x,y){if(G.j){G.j.dx=x-G.j.x;G.j.dy=y-G.j.y}},up(){G.j=null},
-    hurt(d){G.bh-=d;G.dmg+=d;G.f=.05;if(G.bh<=0){G.lv++;sfx('win');G.shake=16;boomFx(G.bx,G.by,'#f5c242',40);G.z=[];this.boss()}},
+    hurt(d){G.bh-=d;G.dmg+=d;G.f=.05;if(G.bh<=0){G.lv++;sfx('win');G.shake=16;boomFx(G.bx,G.by,'#f5c242',46);G.z=[];G.e=[];this.boss()}},
+    ouch(){if(G.safe>0)return;G.hp--;G.safe=1.8;G.shake=14;sfx('stun')},
+    hit(){
+      const M=Math.min(G.w,G.h),r=()=>rand(.09,.13)*M+12,q=G.kind,more=Math.min(3,G.lv);sfx('roar');
+      if(q===0)for(let i=0;i<2+more;i++)G.z.push({k:'v',x:i?rand(20,G.w-20):G.x,r:M*.075,t:1.1,T:1.1});
+      else if(q===1){G.dash={t:.85,x:Math.max(M*.17,Math.min(G.w-M*.17,G.x)),y:Math.min(G.h*.86,G.y)};G.z.push({k:'l',x0:G.bx,y0:G.by,x:G.dash.x,y:G.dash.y,r:M*.13,t:.85,T:.85})}
+      else if(q===2){const n=9+more*2,a0=Math.random()*6.28;for(let i=0;i<n;i++){const a=a0+i/n*6.283;G.e.push({x:G.bx,y:G.by,vx:Math.cos(a)*M*.36,vy:Math.sin(a)*M*.36})}}
+      else for(let i=0;i<3+more;i++)G.z.push({k:'c',x:i?rand(20,G.w-20):G.x,y:i?rand(G.h*.42,G.h-10):G.y,r:r(),t:1.15,T:1.15});
+      if(q&&G.lv>1)G.z.push({k:'c',x:G.x,y:G.y,r:r(),t:1.3,T:1.3});
+      if(++G.n>=4){G.n=0;G.nap=true}
+    },
     tick(dt){
-      const R=Math.min(G.w,G.h)*.13,T=G.slow>0?.45:1;for(const k in G.ab)G.ab[k]-=dt;for(const k of['rap','ice','slow','safe','f'])G[k]-=dt;
-      let dx=(G.k.r?1:0)-(G.k.l?1:0),dy=(G.k.d?1:0)-(G.k.u?1:0);if(G.j&&Math.hypot(G.j.dx,G.j.dy)>8){dx=G.j.dx;dy=G.j.dy}const n=Math.hypot(dx,dy);if(n){const v=Math.min(G.w,G.h)*.62*dt;G.x+=dx/n*v;G.y+=dy/n*v}G.x=Math.max(14,Math.min(G.w-14,G.x));G.y=Math.max(30,Math.min(G.h-10,G.y));
+      const M=Math.min(G.w,G.h),R=M*.15,T=G.slow>0?.45:1;for(const k in G.ab)G.ab[k]-=dt;for(const k of['rap','ice','slow','safe','f','tired'])G[k]-=dt;
+      let dx=(G.k.r?1:0)-(G.k.l?1:0),dy=(G.k.d?1:0)-(G.k.u?1:0);if(G.j&&Math.hypot(G.j.dx,G.j.dy)>8){dx=G.j.dx;dy=G.j.dy}const n=Math.hypot(dx,dy);if(n){const v=M*.62*dt;G.x+=dx/n*v;G.y+=dy/n*v}G.x=Math.max(14,Math.min(G.w-14,G.x));G.y=Math.max(30,Math.min(G.h-10,G.y));
       if((G.cd-=dt)<0){G.cd=skin('tnt')?.4:G.rap>0?.07:.17;const a=Math.atan2(G.by-G.y,G.bx-G.x);G.b.push({x:G.x,y:G.y-16,vx:Math.cos(a)*620,vy:Math.sin(a)*620});sfx('w_'+S.x.w)}
-      for(const b of G.b){b.x+=b.vx*dt;b.y+=b.vy*dt;if(near(b.x,b.y,G.bx,G.by,R)){b.dead=true;this.hurt((1+.012*wlNow())*(skin('tnt')?3.5:1))}}G.b=G.b.filter(b=>!b.dead&&b.x>-20&&b.x<G.w+20&&b.y>-20&&b.y<G.h+20);
-      if(Math.abs(G.tx-G.bx)<6)G.tx=rand(R,G.w-R);G.bx+=Math.sign(G.tx-G.bx)*G.w*.12*dt*T;
-      if(G.ice<=0&&(G.atk-=dt*T)<0){G.atk=Math.max(.75,2.1-G.lv*.25-G.t*.004);const c=2+Math.min(4,G.lv+Math.floor(G.t/40));for(let i=0;i<c;i++)G.z.push({x:i?rand(20,G.w-20):G.x,y:i?rand(G.h*.42,G.h-10):G.y,r:rand(.09,.13)*Math.min(G.w,G.h)+12,t:1.15})}
-      for(const z of G.z){if(G.ice<=0)z.t-=dt*T;if(z.t<=0&&!z.dead){z.dead=true;G.shake=6;sfx('boom');boomFx(z.x,z.y,'#fb7185',8);if(near(G.x,G.y,z.x,z.y,z.r)&&G.safe<=0){G.hp--;G.safe=1.6;G.shake=14}}}G.z=G.z.filter(z=>!z.dead);if(G.hp<1||G.t>=120)finish();
+      for(const b of G.b){b.x+=b.vx*dt;b.y+=b.vy*dt;if(near(b.x,b.y,G.bx,G.by,R)){b.dead=true;this.hurt((1+.012*wlNow())*(skin('tnt')?3.5:1)*(G.tired>0?2:1))}}G.b=G.b.filter(b=>!b.dead&&b.x>-20&&b.x<G.w+20&&b.y>-20&&b.y<G.h+20);
+      /* anda de lado; na investida corre até onde você estava e depois volta */
+      if(G.dash){if((G.dash.t-=dt*T)<0){const v=M*2.6*dt,d=Math.hypot(G.dash.x-G.bx,G.dash.y-G.by);if(d<v||G.dash.t<-1.2){G.dash=null;G.shake=10;sfx('boom')}else{G.bx+=(G.dash.x-G.bx)/d*v;G.by+=(G.dash.y-G.by)/d*v}}}
+      else if(G.tired<=0){if(Math.abs(G.tx-G.bx)<6)G.tx=rand(R,G.w-R);G.bx+=Math.sign(G.tx-G.bx)*G.w*.12*dt*T;G.by+=(G.h*.26-G.by)*Math.min(1,dt*2.2)}
+      if(G.safe<=0&&near(G.x,G.y,G.bx,G.by,R*.8))this.ouch();
+      if(G.nap&&!G.z.length&&!G.dash){G.nap=false;G.tired=2.6;G.atk=.5;sfx('metal')}
+      if(G.ice<=0&&G.tired<=0&&!G.nap&&!G.dash&&(G.atk-=dt*T)<0){G.atk=Math.max(.8,2-G.lv*.22-G.t*.003);this.hit()}
+      for(const z of G.z){if(G.ice<=0)z.t-=dt*T;if(z.t>0||z.dead)continue;z.dead=true;G.shake=6;sfx('boom');
+        let on;if(z.k==='v'){on=Math.abs(G.x-z.x)<z.r;for(let i=0;i<4;i++)boomFx(z.x,G.h*(.45+i*.16),'#ff8a3d',4)}
+        else if(z.k==='l'){const ax=z.x-z.x0,ay=z.y-z.y0,u=Math.max(0,Math.min(1,((G.x-z.x0)*ax+(G.y-z.y0)*ay)/(ax*ax+ay*ay||1)));on=near(G.x,G.y,z.x0+ax*u,z.y0+ay*u,z.r)}
+        else{on=near(G.x,G.y,z.x,z.y,z.r);boomFx(z.x,z.y,'#fb7185',8)}
+        if(on)this.ouch()}
+      G.z=G.z.filter(z=>!z.dead);
+      for(const e of G.e){if(G.ice<=0){e.x+=e.vx*dt*T;e.y+=e.vy*dt*T}if(near(e.x,e.y,G.x,G.y,15)){e.dead=true;this.ouch()}}G.e=G.e.filter(e=>!e.dead&&e.x>-20&&e.x<G.w+20&&e.y>-20&&e.y<G.h+20);
+      if(G.hp<1||G.t>=120)finish();
     },
     hud:()=>`${lives(G.hp)} · ${Math.ceil(120-G.t)} s · ${G.lv} vencidos`,
+    /* arena desenhada uma vez por tamanho e planeta */
+    floor(){
+      const k=[G.w,G.h,S.planet].join();if(this.fk===k)return this.fc;this.fk=k;const c=this.fc=this.fc||document.createElement('canvas');c.width=G.w;c.height=G.h;const g=c.getContext('2d'),L=P().layers,a=hex6(L[2][1]),b=hex6(L[1][2]),hot=hex6(L[L.length-1][2]);
+      const q=g.createRadialGradient(G.w/2,G.h*.45,10,G.w/2,G.h*.45,Math.max(G.w,G.h)*.7);q.addColorStop(0,mix(b,'#120c18',.45));q.addColorStop(.6,mix(a,'#0b0811',.62));q.addColorStop(1,'#07050b');g.fillStyle=q;g.fillRect(0,0,G.w,G.h);
+      g.strokeStyle=mix(b,'#ffffff',.25)+'26';g.lineWidth=2;for(let i=1;i<5;i++){g.beginPath();g.ellipse(G.w/2,G.h*.52,G.w*.14*i,G.h*.115*i,0,0,7);g.stroke()}for(let i=0;i<12;i++){const t=i/12*6.283;g.beginPath();g.moveTo(G.w/2+Math.cos(t)*G.w*.14,G.h*.52+Math.sin(t)*G.h*.115);g.lineTo(G.w/2+Math.cos(t)*G.w,G.h*.52+Math.sin(t)*G.h*.82);g.stroke()}
+      for(let i=0;i<46;i++){g.fillStyle=mix(b,'#000000',.3+.5*rnd(i,2))+'99';g.beginPath();g.ellipse(rnd(i,1)*G.w,rnd(i,3)*G.h,3+8*rnd(i,4),2+4*rnd(i,5),rnd(i,6)*3,0,7);g.fill()}
+      for(let i=0;i<14;i++){const e=i%2?G.w-6-rnd(i,7)*G.w*.07:6+rnd(i,7)*G.w*.07,y=G.h*(i+.5)/14,m=8+12*rnd(i,8),r=g.createRadialGradient(e,y,0,e,y,m*3);r.addColorStop(0,hot+'66');r.addColorStop(1,hot+'00');g.fillStyle=r;g.fillRect(e-m*3,y-m*3,m*6,m*6);poly(g,mix(hot,'#ffffff',.35),e-m*.35,y+m*.5,e,y-m,e+m*.35,y+m*.5)}
+      return c;
+    },
     draw(g){
-      const R=Math.min(G.w,G.h)*.13,lay=PLANETS[S.planet].layers;g.fillStyle=lay[3][1];g.fillRect(0,0,G.w,G.h);g.fillStyle='#0004';for(let i=0;i<30;i++)g.fillRect(rnd(i,1)*G.w,rnd(i,2)*G.h,18,6);
-      for(const z of G.z){g.fillStyle='#fb718533';g.strokeStyle='#fb7185';g.lineWidth=2;g.beginPath();g.arc(z.x,z.y,z.r,0,7);g.fill();g.stroke();disc(g,z.x,z.y,z.r*(1-Math.max(0,z.t)/1.15),'#fb718566')}
-      disc(g,G.bx,G.by,R,G.f>0?'#fff':G.ice>0?'#9adff4':'#6a4a5a');for(let i=0;i<7;i++){const a=i/7*6.28+G.t*.6;disc(g,G.bx+Math.cos(a)*R*1.05,G.by+Math.sin(a)*R*1.05,R*.22,lay[2][2])}disc(g,G.bx-R*.35,G.by,R*.16,'#ffd23f');disc(g,G.bx+R*.35,G.by,R*.16,'#ffd23f');
-      g.fillStyle='#000a';g.fillRect(G.w*.12,10,G.w*.76,12);g.fillStyle='#fb7185';g.fillRect(G.w*.12,10,G.w*.76*Math.max(0,G.bh/G.max),12);txt(g,G.name+(G.lv?' '+(G.lv+1):''),G.w/2,40,15);
-      for(const b of G.b)disc(g,b.x,b.y,skin('tnt')?8:4,armColor());if(!(G.safe>0&&Math.floor(G.t*12)%2))person(g,G.x,G.y,3.6,Math.sin(G.t*12)*.6);
+      const M=Math.min(G.w,G.h),R=M*.15;g.drawImage(this.floor(),0,0,G.w,G.h);
+      for(const z of G.z){const k=1-Math.max(0,z.t)/z.T,edge='#ff5470',fill='#ff547038';g.lineWidth=2.5;g.strokeStyle=edge;
+        if(z.k==='v'){g.fillStyle=fill;g.fillRect(z.x-z.r,0,z.r*2,G.h);g.fillStyle='#ff547070';g.fillRect(z.x-z.r*k,0,z.r*2*k,G.h);g.strokeRect(z.x-z.r,-4,z.r*2,G.h+8)}
+        else if(z.k==='l'){g.lineCap='round';g.strokeStyle=fill;g.lineWidth=z.r*2;g.beginPath();g.moveTo(z.x0,z.y0);g.lineTo(z.x,z.y);g.stroke();g.strokeStyle='#ff547070';g.lineWidth=z.r*2*k;g.stroke();g.lineCap='butt'}
+        else{disc(g,z.x,z.y,z.r,fill);g.beginPath();g.arc(z.x,z.y,z.r,0,7);g.stroke();disc(g,z.x,z.y,z.r*k,'#ff547066')}}
+      g.fillStyle='#0008';g.beginPath();g.ellipse(G.bx,G.by+R*1.15,R*1.05,R*.26,0,0,7);g.fill();
+      if(G.tired>0){const q=g.createRadialGradient(G.bx,G.by,R*.3,G.bx,G.by,R*2);q.addColorStop(0,'#ffd23f66');q.addColorStop(1,'#ffd23f00');g.fillStyle=q;g.fillRect(G.bx-R*2,G.by-R*2,R*4,R*4)}
+      const born=Math.min(1,(G.t-G.born)*2.2+.15),bob=calm?0:Math.sin(G.t*(G.tired>0?1.5:3))*R*.06,Z=R*3.7*born,look=Math.max(-1,Math.min(1,(G.x-G.bx)/(G.w*.4))),im=bossFrame(G.kind,R,{open:G.tired>0?.15:G.z.length||G.dash?1:.3,stage:Math.min(2,G.lv>2?2:G.bh<G.max*.5?1+(G.lv>0):G.lv>0?1:0),look,shut:G.tired>0?.7:0,tint:G.f>0?'rgba(255,255,255,.5)':G.ice>0?'rgba(140,225,255,.45)':G.tired>0?'rgba(255,210,63,.16)':''});
+      g.drawImage(im,G.bx-Z/2,G.by-Z/2+bob,Z,Z);
+      if(G.tired>0&&!calm)for(let i=0;i<3;i++){const a=G.t*3+i*2.09;disc(g,G.bx+Math.cos(a)*R*.8,G.by-R*1.3+Math.sin(a)*R*.2,4,'#ffe08a')}
+      for(const e of G.e){disc(g,e.x,e.y,13,'#ff547044');disc(g,e.x,e.y,8,'#ff5470');disc(g,e.x-2,e.y-2,3,'#ffd0d8')}
+      const c=armColor();for(const b of G.b){disc(g,b.x,b.y,skin('tnt')?11:7,c+'44');disc(g,b.x,b.y,skin('tnt')?7:3.6,c)}
+      g.fillStyle='#0007';g.beginPath();g.ellipse(G.x,G.y+2,13,4,0,0,7);g.fill();if(!(G.safe>0&&Math.floor(G.t*12)%2))person(g,G.x,G.y,3.9,Math.sin(G.t*12)*.6);
+      /* barra do titã e o que a próxima vitória melhora */
+      const bw=Math.min(G.w*.8,520),x0=(G.w-bw)/2;g.fillStyle='#000a';g.beginPath();g.roundRect(x0,10,bw,14,7);g.fill();const f=Math.max(0,G.bh/G.max);if(f>.02){g.fillStyle=G.tired>0?'#ffd23f':'#ff5470';g.beginPath();g.roundRect(x0+2,12,(bw-4)*f,10,5);g.fill()}
+      txt(g,G.name,G.w/2,43,16);if(runsToday('titan')<=FULL_RUNS)txt(g,G.lv?G.lv<4?'Mais um titã: chave melhor':'Melhor chave garantida no sorteio':keyFirst()?'Vença 1 para ganhar a chave de baú':'Vença 1 para tentar a chave de baú',G.w/2,62,12.5,'#ffe08a');
+      if(G.tired>0)txt(g,'Cansou! Dano em dobro',G.w/2,G.h*.5,Math.min(24,G.w*.06),'#ffd23f');
       if(G.j){g.strokeStyle='#ffffff55';g.lineWidth=2;g.beginPath();g.arc(G.j.x,G.j.y,40,0,7);g.stroke();const n=Math.max(1,Math.hypot(G.j.dx,G.j.dy)/40);disc(g,G.j.x+G.j.dx/n,G.j.y+G.j.dy/n,16,'#ffffff44')}
     },
-    prize(m){const o=[];if(m===1&&G.lv){const e0=events.length,it=addGear(Math.min(4,1+G.lv));events.length=e0;o.push(title(it));S.x.selo++;o.push('1 Selo Cósmico')}if(G.lv)gainSkin('guardiao');S.x.best=Math.max(S.x.best||0,Math.round(G.dmg));o.push(nFich(Math.max(1,(4+G.lv*8)*m)));const n=Math.round(50+G.dmg);rollTnt(n);o.push(n+' tentativas do Boneco TNT');return o}},
+    prize(m){const o=[];if(m===1)G.bk=titanKey(G.lv);if(m===1&&G.lv){const e0=events.length,it=addGear(Math.min(4,1+G.lv));events.length=e0;o.push(title(it));S.x.selo++;o.push('1 Selo Cósmico')}if(G.lv){gainSkin('guardiao');const g=titanGems();if(g)o.push(g+' gemas')}S.x.best=Math.max(S.x.best||0,Math.round(G.dmg));o.push(nFich(Math.max(1,(4+G.lv*8)*m)));const n=Math.round(50+G.dmg);rollTnt(n);o.push(n+' tentativas do Boneco TNT');return o}},
 
   /* escavação vertical com oxigênio */
   mergulho:{help:'Cave em qualquer direção e volte à superfície para guardar o que achou. Lá em cima, a recarga de ar custa 10 pontos. Se o oxigênio acabar no fundo, metade do que está na mochila se perde.',
@@ -188,9 +231,12 @@ function acard(name,nodes,btns){const c=el('div','card');c.append(el('h2',null,n
 function fitArcade(){const c=$('acanvas'),r=c.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2);c.width=r.width*k;c.height=r.height*k;G.w=Math.max(1,r.width);G.h=Math.max(1,r.height);G.k2=k}
 /* fecha a partida e soma o prêmio uma única vez */
 function finish(){
-  if(!G||G.over)return;G.over=true;const k=G.mode,m=runsToday(k)<=FULL_RUNS?1:.3,won=GAMES[k].prize(m),hud=GAMES[k].hud();events=events.filter(e=>e.k!=='item');sfx('chest');save();
+  if(!G||G.over)return;G.over=true;const k=G.mode,m=runsToday(k)<=FULL_RUNS?1:.3,won=GAMES[k].prize(m),hud=GAMES[k].hud();events=events.filter(e=>e.k!=='item');
+  if(m===1&&k!=='titan'&&G.t>20&&Math.random()<KEY_ARC)G.bk=gainBauKey('ferro');
+  const bk=G.bk;sfx(bk?'win':'chest');save();
   const can=canPlay(k),b=[btn('big','Voltar à mina',closeArcade)];if(can)b.unshift(btn('big',can==='livre'?'Jogar de novo':`Jogar de novo: 1 Chave Cósmica (${S.x.key})`,()=>{closeArcade();openArcade(k)}));
-  acard('Fim de jogo',[el('p','note',hud),el('p',null,'Você ganhou: '+won.join(', ')+'.'),...(m<1?[el('p','note',`Depois de ${FULL_RUNS} partidas no dia, o prêmio cai para 30%.`)]:[])],b);
+  let drop=null;if(bk){drop=el('div','caiu');const t=el('div');t.append(el('b',null,`Chave de ${BAUS[bk].name}!`),el('small',null,'Abre agora ou quando quiser, na Loja'));drop.append(bauPic(bk),t);b.unshift(btn('big ouro',`Abrir o ${BAUS[bk].name}`,()=>{closeArcade();openBauUi(bk)}))}
+  acard('Fim de jogo',[el('p','note',hud),...(drop?[drop]:[]),el('p',null,'Você ganhou: '+won.join(', ')+'.'),...(m<1?[el('p','note',`Depois de ${FULL_RUNS} partidas no dia, o prêmio cai para 30%.`)]:[])],b);
 }
 function closeArcade(){G=null;$('arcade').hidden=true;$('apads').replaceChildren();$('acard').replaceChildren();resize();ui()}
 function arcadeFrame(dt){
@@ -207,10 +253,10 @@ function arcadeFrame(dt){
   addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{if(G){G.j=G.touch=null;if(G.k)G.k={}}});
   $('aquit').addEventListener('click',()=>{if(!G)return;if(G.wait)closeArcade();else if(!G.over)finish()});}
 function drawArcade(){
-  const st=Object.keys(ARCADE).map(k=>[canPlay(k),arcOpen(k),runsToday(k)]);
+  const st=[...Object.keys(ARCADE).map(k=>[canPlay(k),arcOpen(k),runsToday(k)]),keyFirst()];
   panel('arc',[S.x.key,st,S.x.best],()=>{const top=card('Arcade Planetário');top.querySelector('h2').append(el('span',null,`${S.x.key} ${S.x.key===1?'chave':'chaves'}`));
     top.append(el('p','note',`Cada minijogo abre de graça no horário dele. Fora do horário, uma Chave Cósmica serve de entrada. As ${FULL_RUNS} primeiras partidas do dia em cada um pagam o prêmio inteiro. A mina continua trabalhando enquanto você joga.`));
     return[top,...Object.entries(ARCADE).map(([k,a])=>{const p=canPlay(k),c=card(a.name);c.classList.toggle('hot',arcOpen(k));c.querySelector('h2').append(el('span',null,arcOpen(k)?'Aberto':''));const b=btn('big'+(p==='chave'?' is-prestige':''),p==='livre'?'Jogar':'Entrar com 1 chave',()=>{if(!openArcade(k))toast(F?'Termine a luta primeiro':'Agora não dá',2000)});b.disabled=!p;
-      c.append(el('p','note',`${a.when}. Prêmio: ${WINS[k]}.`));if(k==='titan'&&S.x.best)c.append(el('p',null,`Seu recorde: ${fmt(S.x.best)} de dano`));c.append(b);return c})]});
+      c.append(el('p','note',`${a.when}. Prêmio: ${WINS[k]}.`));if(k==='titan')c.append(el('p',null,keyFirst()?'Chave de baú garantida na primeira vitória de hoje':'A chave de hoje já saiu. As próximas vitórias dão chave em 3 de cada 10'));if(k==='titan'&&S.x.best)c.append(el('p',null,`Seu recorde: ${fmt(S.x.best)} de dano`));c.append(b);return c})]});
 }
-const WINS={radar:'geodos, relíquia e fichas',esteira:'barras, ligas e refinador em dobro',expresso:'dinheiro, minério e fichas',defesa:'essência de pet e Selo Cósmico',titan:'equipamento, Selo Cósmico, traje e tentativas do Boneco TNT',mergulho:'geodos, essência e fragmentos'};
+const WINS={radar:'geodos, relíquia e fichas',esteira:'barras, ligas e refinador em dobro',expresso:'dinheiro, minério e fichas',defesa:'essência de pet e Selo Cósmico',titan:'chave de baú, equipamento, Selo Cósmico, traje e tentativas do Boneco TNT',mergulho:'geodos, essência e fragmentos'};

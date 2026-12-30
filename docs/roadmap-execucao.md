@@ -26,3 +26,29 @@ Pedido do dono do projeto: fazer tudo o que está em `docs/roadmap.md`, com layo
 - [x] 8. Trajes e Boneco TNT
 - [x] 9. Arcade com os seis minijogos
 - [x] 10. Equilíbrio no simulador, incluindo a espera longa no começo do segundo sistema, e revisão final
+
+# Execução do roadmap v2
+
+Pedido do dono: fazer o que está em `docs/roadmap-v2.md`, pesquisar jogos do gênero e acrescentar o que combinar. No meio do trabalho entraram mais dois pedidos: refazer o duelo com o chefe e criar os baús de gemas com chaves nos chefes de evento.
+
+## Decisões de adaptação
+- Continua Canvas 2D em JavaScript puro, sem Three.js nem GSAP, e os planetas continuam sendo 7.
+- Raridades continuam 7. O documento cita 5, mas reduzir apagaria itens de quem já joga.
+- Texturas ficam em `assets/` neste repositório, servidas pelo GitHub Pages.
+- Pagamento: `jogo/pagamento.js` é só o encaixe. Os pacotes aparecem como "ainda não está à venda", e nada é cobrado.
+- Baús usam só gemas ganhas no jogo, mostram todas as chances e têm uma barra que garante o exclusivo.
+- Nome e descrição podem usar mais de uma linha, porque em uma só o texto ficava cortado no celular.
+
+## Vindo da pesquisa do gênero
+Expedições dos pets, salas secretas, sonar, duplas da equipe, falas, instalar no celular e jogar sem internet.
+
+## Etapas
+- [x] Interface nova: topo com três moedas, cinco botões, mina maior e cartões em três colunas
+- [x] Habilidades e pets automáticos, marcos visuais das armas
+- [x] Forja de +1 a +15, piedade, trava, desmonte em lote e alquimia
+- [x] Gemas, loja, pagamento desligado e 5 trajes exclusivos
+- [x] Três montagens, presente de 7 dias e códice
+- [x] Extras da pesquisa
+- [x] Duelo com o chefe refeito
+- [x] Baús, chaves, peças exclusivas e Titã refeito
+- [x] Equilíbrio no simulador: cerca de 1 hora por sistema nos três primeiros

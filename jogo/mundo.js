@@ -1,5 +1,5 @@
 /* ---------- tela do mundo vivo: calamidade, coleta, armas, pets, trajes e os painéis novos ---------- */
-let held=null,bombs=[],mets=[],rings=[],metT=3,tntT=0,oddity=0,markSeen='';
+let held=null,bombs=[],mets=[],rings=[],bolts=[],metT=3,tntT=0,oddity=0,markSeen='';
 const near=(x,y,a,b,r)=>Math.hypot(x-a,y-b)<r;
 
 /* ---------- toque e teclado das armas ---------- */
@@ -26,7 +26,7 @@ function tickTnt(dt){if((tntT+=dt)>=1){tntT%=1;throwTnt(1)}}
 function tickBombs(dt){
   for(const b of bombs)if((b.t+=dt)>=b.T){
     b.dead=true;sfx('boom');punch(40,9);if(!calm)shake=14;
-    if(F){if(F.phase==='fight')hurtBoss('me',tntPower()*3.5*b.k,false,px)}
+    if(F){if(F.phase==='fight')duelHurt('me',tntPower()*3.5*b.k,false)}
     else if(!S.arrived&&!done(b.c)){burst(tntBlast(b.c,b.k));follow()}
     if(!calm)for(let i=0;i<10;i++)spark({x:colX(b.c),y:rowY(S.dep[b.c]),vx:(Math.random()-.5)*300,vy:-Math.random()*260,life:1,c:i%2?'#ff7a2f':'#6a6470'});
   }
@@ -39,7 +39,7 @@ function takePile(n=8){const v=sweep(n,1.1);if(!v)return false;sfx('metal');cons
 function tapWorld(x,y){
   const m=mets.find(m=>near(x,y,m.x,m.y,34));
   if(m){
-    m.t=99;sfx('chest');S.x.ess+=1;rollTnt(5);const f=fichas(1),q=quickGoal();if(q&&(q.n+=3)>=QGOAL&&!q.got){q.got=true;addItem(2);fichas(15);toast('Meta do evento: encantamento épico e 15 fichas',5000)}
+    m.t=99;sfx('chest');S.x.ess+=1;rollTnt(5);const f=fichas(1),q=quickGoal();if(q&&!q.got){q.n+=3;quickPrize()}
     texts.push({x,y,life:1.4,t:`+1 essência, +${f} ficha${f>1?'s':''}`,c:'#7ff0ff'});for(let i=0;i<14;i++)spark({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*240,life:.9,c:'#7ff0ff'});return true;
   }
   const s=cell();
@@ -94,7 +94,7 @@ function petArt(g,k,x,y,u,bob=0){
   else if(a==='capacete'){g.strokeStyle='#dff4ff';g.fillStyle='#bfe8ff33';g.lineWidth=z*.25;g.beginPath();g.arc(0,-2.5*z,2.5*z,0,7);g.fill();g.stroke()}
   g.restore();
 }
-/* a arma na mão do boneco, com a cor escolhida na Oficina */
+/* a arma na mão do boneco, com a cor escolhida em Trajes */
 const BEAM={padrao:null,ouro:'#ffd23f',vazio:'#8a4fff',arco:'#7ff0ff'};
 const armColor=()=>BEAM[S.x.fx.arma]||ARMS[S.x.w].c;
 function drawArm(s){
@@ -102,7 +102,11 @@ function drawArm(s){
   const y=rowY(toolRow())-s*(HERO_UP[S.tool]+.34),x=(S.tool<3?px-s*.3:px),c=armColor();
   if(skin('tnt')){cx.fillStyle='#e0402a';cx.fillRect(x+s*.2,y-s*.02,s*.08,s*.2);if(!calm&&Math.random()<.4)spark({x:x+s*.24,y:y-s*.05,vx:(Math.random()-.5)*60,vy:-60,life:.35,c:'#ffd23f',z:3});return}
   cx.save();cx.translate(x+s*.27,y);cx.rotate(.4+swing*.9);cx.strokeStyle='#8a6a4a';cx.lineWidth=s*.045;cx.beginPath();cx.moveTo(0,s*.12);cx.lineTo(0,-s*.18);cx.stroke();cx.fillStyle=cx.strokeStyle=c;cx.lineWidth=s*.055;
-  const w=S.x.w;
+  const w=S.x.w,mk=WMARK.filter(v=>wlNow()>=v).length;
+  /* marcos 10, 25, 50 e 100: brilho, faixas no cabo, lâmina maior e coroa de luz */
+  if(mk){cx.shadowColor=c;cx.shadowBlur=s*.07*mk;if(mk>2)cx.scale(1.25,1.25)}
+  if(mk>1){cx.fillRect(-s*.035,s*.02,s*.07,s*.025);cx.fillRect(-s*.035,s*.07,s*.07,s*.025)}
+  if(mk>3){cx.save();cx.lineWidth=s*.02;cx.globalAlpha=.8;for(let i=0;i<8;i++){const a=i*.785+(calm?0:performance.now()/700);cx.beginPath();cx.moveTo(Math.cos(a)*s*.2,-s*.18+Math.sin(a)*s*.2);cx.lineTo(Math.cos(a)*s*.28,-s*.18+Math.sin(a)*s*.28);cx.stroke()}cx.restore()}
   if(w==='sismica'){cx.beginPath();cx.arc(0,-s*.04,s*.17,-2.4,-.7);cx.stroke()}
   else if(w==='martelo')cx.fillRect(-s*.12,-s*.27,s*.24,s*.13);
   else if(w==='serra'){cx.beginPath();cx.arc(0,-s*.2,s*.1,0,7);cx.stroke()}
@@ -137,34 +141,48 @@ function drawOver(s,dt){
     if(!c.k&&!calm)shake=Math.max(shake,2.5);
   }
   for(const b of bombs){
-    const f=b.t/b.T,x0=px+s*.2,y0=rowY(toolRow())-s*1.1,x1=F?bossX():colX(b.c),y1=F?tipY()+bossR()*.4:rowY(S.dep[b.c]),x=x0+(x1-x0)*f+b.s*Math.sin(f*Math.PI)*s*.3,y=y0+(y1-y0)*f-Math.sin(f*Math.PI)*s*.9;
+    const f=b.t/b.T,x0=px+s*.2,y0=rowY(toolRow())-s*1.1,x1=colX(b.c),y1=rowY(S.dep[b.c]),x=x0+(x1-x0)*f+b.s*Math.sin(f*Math.PI)*s*.3,y=y0+(y1-y0)*f-Math.sin(f*Math.PI)*s*.9;
     cx.save();cx.translate(x,y);cx.rotate(f*7);cx.fillStyle='#e0402a';cx.fillRect(-s*.05,-s*.16,s*.1,s*.32);cx.fillStyle='#f3ecdf';cx.fillRect(-s*.05,-s*.03,s*.1,s*.06);cx.restore();
     cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(x,y-s*.16,3+2*Math.random(),0,7);cx.fill();
   }
   for(const m of mets){cx.strokeStyle='#7ff0ff88';cx.lineWidth=6;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(m.x-m.v*.22,m.y-34);cx.stroke();cx.fillStyle='#8a94a8';cx.beginPath();cx.arc(m.x,m.y,15,0,7);cx.fill();cx.fillStyle='#d8fbff';cx.beginPath();cx.arc(m.x-4,m.y-4,5,0,7);cx.fill()}
   for(const r of rings){
-    r.t+=dt*2.4;cx.globalAlpha=Math.max(0,1-r.t);const c=armColor();cx.fillStyle=cx.strokeStyle=c;
+    r.t+=dt*2.4;if(r.t<0)continue;cx.globalAlpha=Math.max(0,1-r.t);const c=armColor();cx.fillStyle=cx.strokeStyle=c;
     if(r.k==='anel'){cx.lineWidth=3;cx.beginPath();cx.arc(r.x,r.y,s*.6*r.t,0,7);cx.stroke()}
     else for(let i=0;i<8;i++){const a=r.a+i*.785,d=s*.7*r.t;if(r.k==='pixel')cx.fillRect(Math.round((r.x+Math.cos(a)*d)/6)*6,Math.round((r.y+Math.sin(a)*d)/6)*6,7,7);else{cx.beginPath();cx.arc(r.x+Math.cos(a+r.t)*d,r.y+Math.sin(a+r.t)*d,2.4,0,7);cx.fill()}}
     cx.globalAlpha=1;
   }
   rings=rings.filter(r=>r.t<1);
+  for(const b of bolts){b.t-=dt;cx.globalAlpha=Math.max(0,b.t/.35);cx.strokeStyle='#fff3c0';cx.lineWidth=5;cx.beginPath();cx.moveTo(b.x+30,-10);for(let i=1;i<7;i++)cx.lineTo(b.x+(rnd(i,b.x)-.5)*40,b.y*i/7);cx.lineTo(b.x,b.y);cx.stroke();cx.strokeStyle='#ffb21e';cx.lineWidth=1.5;cx.stroke();cx.globalAlpha=1}
+  bolts=bolts.filter(b=>b.t>0);
 }
 let autoS=0;
 function stepWorld(dt){
-  if(autoOn('autoskill','skill')&&!S.arrived&&(autoS+=dt)>1){autoS=0;const i=ABIL.findIndex((a,i)=>lvAb(i)&&S.x.cd[i]<=0&&(i!==2||S.x.cala)&&(i!==1||S.x.pile.n>10));if(i>=0)castAb(i);else if(S.x.act[0]&&S.x.qcd<=0)castPet()}
+  if((!S.arrived||F)&&(!F||F.phase==='fight')&&(autoS+=dt)>.8){
+    autoS=0;const i=autoPick(!!F),m=S.x.crewOn&&S.crew.find(m=>!(m.cd>0)&&!(m.stun>0)&&!(m.out>0));
+    if(i>=0)castAb(i);else if(!F&&S.x.petOn&&S.x.act[0]&&S.x.qcd<=0)castPet();else if(m)cast(m);
+  }
+  if(sonarT>0)sonarT-=dt;if(sonarCd>0)sonarCd-=dt;
+  if(!F&&!S.arrived&&S.x.falas&&S.crew.length&&(chatT-=dt)<0){chatT=32+Math.random()*26;const m=S.crew[Math.floor(Math.random()*S.crew.length)];if(!(m.out>0))say3(m,chat(m))}
   tickX(dt,!!F);tickHold(dt);tickBombs(dt);
   for(const m of mets){m.t+=dt;m.x+=m.v*dt;m.y+=70*dt}mets=mets.filter(m=>m.t<9&&m.x>-60&&m.x<W+60&&m.y<H+40);
   if(!F&&!S.arrived&&quick('meteoros')&&(metT-=dt)<0){metT=5+Math.random()*4;const d=Math.random()<.5?1:-1;mets.push({x:d>0?-30:W+30,y:H*(.1+.3*Math.random()),v:d*W/4.5,t:0})}
 }
 /* acontecimentos novos vindos das regras; devolve true se cuidou */
 function worldEvent(e){
-  if(e.k==='cala'){sfx('roar');if(!calm)shake=14;toast(`${CALA[e.i].name}! ${CALA[e.i].txt}. Botão ${CALA[e.i].act}, tecla E`,6000)}
+  if(e.k==='cala'){sfx('roar');if(!calm)shake=14;toast(`${CALA[e.i].name}! ${CALA[e.i].txt}. Toque em ${CALA[e.i].act}`,6000)}
   else if(e.k==='calend'){if(e.ok){sfx('win');toast(`O planeta acalmou: +$ ${fmt(e.money)}, 1 geodo e fichas`,4000)}else toast('A calamidade passou',2500)}
   else if(e.k==='geo'){sfx('crystal');texts.push({x:colX(e.c),y:rowY(e.row),life:1.6,t:'+1 geodo',c:'#c084fc'})}
-  else if(e.k==='pet'){sfx('win');toast(`Pet novo: ${PETS[e.id].name}! Veja em Equipe, na aba Pets`,6000)}
-  else if(e.k==='skin')e.id==='tnt'?mythCard():(sfx('win'),toast(`Traje novo: ${SKIN[e.id].name}. Está na Oficina`,6000));
+  else if(e.k==='pet'){sfx('win');toast(`Pet novo: ${PETS[e.id].name}! Está na aba Pets`,6000)}
+  else if(e.k==='skin')e.id==='tnt'?mythCard():(sfx('win'),toast(`Traje novo: ${SKIN[e.id].name}. Está em Pets, Trajes`,6000));
   else if(e.k==='wave'){sfx('w_onda');rings.push({x:colX(e.c),y:rowY(e.row),t:0,k:'anel',a:0})}
+  else if(e.k==='po'){texts.push({x:colX(e.c),y:rowY(e.row)-14,life:1.3,t:`+${fmt1(e.v)} pó`,c:'#c084fc'});if(!calm)for(let i=0;i<5;i++)spark({x:colX(e.c),y:rowY(e.row),vx:(Math.random()-.5)*150,vy:-160*Math.random(),life:.9,c:'#d8a8ff',z:3})}
+  else if(e.k==='sala'){sfx('win');toast(`Sala secreta: ${SALAS[e.i].name}! Toque em Entrar`,5000)}
+  else if(e.k==='fissura'){sfx('w_onda');rings.push({x:W/2,y:rowY(toolRow()),t:0,k:'anel',a:0},{x:W/2,y:rowY(toolRow()),t:-.3,k:'anel',a:0});for(let c=0;c<COLS;c++)texts.push({x:colX(c),y:rowY(S.dep[c]),life:.5,t:'✦',c:'#b06aff'})}
+  else if(e.k==='queda'){sfx('rock');if(!calm)for(let i=0;i<6;i++)spark({x:colX(e.c)+(Math.random()-.5)*cell(),y:rowY(e.row),vx:(Math.random()-.5)*60,vy:20,life:1,c:'#cfd0da',floor:rowY(e.row)+cell()*.95,z:5})}
+  else if(e.k==='vapor'){sfx('crystal');texts.push({x:colX(e.c),y:rowY(e.row)-16,life:1.2,t:'Vapor: +30% de velocidade',c:'#bff4ff'})}
+  else if(e.k==='diamante'){sfx('crystal');texts.push({x:colX(e.c),y:rowY(e.row)-16,life:1.4,t:`Diamante +$ ${fmt(e.m)}`,c:'#7ff0ff'})}
+  else if(e.k==='raio'){sfx('boom');if(!calm)shake=8;bolts.push({x:colX(e.c),y:rowY(e.row),t:.35})}
   else if(e.k==='drill'){beams.push({drill:true,col:e.c,row:e.row,life:.18})}
   else return false;
   return true;
@@ -174,42 +192,99 @@ function mythCard(){
   modal('O impossível aconteceu',c,el('p',null,`Boneco TNT desbloqueado na tentativa ${S.x.tnt.toLocaleString('pt-BR')}. A chance era de 0,000001%.`),el('p','note','Título: Mito Vivo da Pólvora'),btn('big danger','Vestir agora',()=>{wearSkin('tnt');closeModal();save()}),btn('big off','Depois',closeModal));
 }
 
-/* ---------- habilidades, pet e calamidade: barra de baixo ---------- */
-const HICON=['<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>','<path d="M6 4v7a6 6 0 0 0 12 0V4M6 8h4M14 8h4"/>','<path d="M12 2v20M3 7l18 10M21 7 3 17"/>','<path d="M6 3v9l2 3 2-3V3zM14 8v9l2 3 2-3V8z"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'];
-const PETICON='<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M7 17c0-3 2-5 5-5s5 2 5 5-3 2-5 2-5 1-5-2z"/>',CALICON='<path d="M12 3 2 20h20zM12 10v4M12 17v.5"/>';
+/* ---------- habilidades, pet e calamidade ---------- */
 function castAb(i){
-  if(!useAb(i,!!F))return;sfx('skill');toast(ABIL[i].name,1200);punch(20,4);
-  if(F&&F.phase==='fight'&&i===3)hurtBoss('me',pDmg()*58,true,px);
+  if(F&&F.phase!=='fight'||!useAb(i,!!F))return;sfx('skill');say3(null,ABIL[i].name+'!');punch(20,4);
+  if(F&&i===3)heavyHit(pDmg()*58,'#ffb070');
   if(!F)follow();ui();save();
 }
 function castPet(){
-  const p=F?null:usePet();if(!p)return;sfx('skill');if(!calm)shake=8;toast(`${p.name}: ${p.q}!`,1600);follow();ui();save();
+  const p=F?null:usePet();if(!p)return;sfx('skill');if(!calm)shake=5;say3('pet',p.q+'!');follow();ui();save();
 }
 function calmDown(){
   if(S.x.cala){answer(1);sfx('metal');if(!calm)shake=4}
   else{const v=vent();if(v){sfx('chest');toast(`Pressão aliviada: +$ ${fmt(v)}`,1800)}}
   ui();
 }
-const hot=[];
-function buildHot(){
-  const add=(key,icon,name,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=svg(icon)+`<kbd>${key}</kbd><i></i>`;b.title=name;b.setAttribute('aria-label',name);b.addEventListener('click',fn);$('hotbar').append(b);hot.push(b)};
-  ABIL.forEach((a,i)=>add(i+1,HICON[i],`${a.name}: ${a.txt}`,()=>castAb(i)));
-  add('Q',PETICON,'Habilidade do pet',castPet);add('E',CALICON,'Aliviar a instabilidade',calmDown);
-  const chip=(id,icon,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='tick';b.innerHTML=svg(icon)+'<span></span>';b.addEventListener('click',fn);$('side').append(b)};
-  chip('cInst',CALICON,calmDown);chip('cPile','<path d="M3 19h18M6 19l3-6 3 6M12 19l3-9 4 9"/>',()=>{takePile(20);ui()});
-  chip('cGeo','<path d="M12 3 4 9l3 11h10l3-11zM4 9h16M12 3l-3 6 3 11 3-11z"/>',geodeCard);chip('cLift','<path d="M6 3h12v18H6zM12 8v7M9 12l3 3 3-3"/>',liftCard);
+/* selos da esquerda: só aparecem quando dá para usar */
+function buildSide(){
+  const chip=(id,icon,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='tick';b.innerHTML=ico(icon)+'<span></span>';b.addEventListener('click',()=>{fn();ui()});$('side').append(b)};
+  chip('cInst','alerta',calmDown);chip('cPile','pilha',()=>takePile(20));chip('cGeo','geodo',()=>geodeCard());chip('cLift','descer',()=>liftCard());chip('cSon','radar',sonar);
+  $('calm').addEventListener('click',calmDown);const door=document.createElement('button');door.type='button';door.id='sala';door.className='act door';door.hidden=true;door.addEventListener('click',roomCard);$('acts').append(door);
 }
-const cdText=(b,cd,full)=>{const i=b.querySelector('i');set(i,cd>0?String(Math.ceil(cd)):'');i.style.setProperty('--k',1-cd/full)};
-function hotUi(){
-  const x=S.x;ABIL.forEach((a,i)=>{const b=hot[i];b.hidden=!lvAb(i);b.classList.toggle('on',x.on[a.id]>0);if(!b.hidden)cdText(b,x.cd[i],a.cd*cdMul()*(1-.08*(lvAb(i)-1)))});
-  const p=x.act[0];hot[5].hidden=!p||!!F;if(p){hot[5].style.color=PETS[p].c;hot[5].title=`${PETS[p].q}: ${PETS[p].qt}`;cdText(hot[5],x.qcd,90)}
-  const c=x.cala,e=hot[6];e.hidden=!!F||S.arrived||!c&&!canVent();e.classList.toggle('hurry',!!c);e.style.color=c?'#fb7185':'#f5c242';e.setAttribute('aria-label',c?CALA[c.k].act:'Aliviar a instabilidade');
-  const tick=(id,on,t,warn,label)=>{const b=$(id);b.hidden=!on||!!F||S.arrived;if(b.hidden)return;set(b.lastChild,t);b.classList.toggle('warn',!!warn);b.setAttribute('aria-label',label);b.title=label};
-  tick('cInst',x.cal>1||c||x.calm>0,c?`${CALA[c.k].act} ${c.got}/${CAL_NEED} · ${Math.ceil(c.t)} s`:x.calm>0?'Calmo':Math.floor(x.cal)+'%',c||x.cal>80,c?`${CALA[c.k].name}. ${CALA[c.k].txt}`:'Instabilidade do planeta. Toque a partir de 40% para aliviar e ganhar um pouco');
-  $('cInst').style.setProperty('--k',(c?c.got/CAL_NEED:x.cal/100)*100+'%');
-  tick('cPile',x.pile.n>=3,saturated()?'Coleta cheia':String(Math.floor(x.pile.n)),saturated(),'Minério no chão, esperando coleta. Toque para recolher com 10% a mais. Quando enche, metade do valor novo se perde');
+function sideUi(){
+  const x=S.x,c=x.cala,off=!!F||S.arrived;
+  const tick=(id,on,t,warn,label)=>{const b=$(id);b.hidden=!on||off;if(b.hidden)return;set(b.lastChild,t);b.classList.toggle('warn',!!warn);b.setAttribute('aria-label',label);b.title=label};
+  tick('cInst',!c&&(x.cal>25||x.calm>0),x.calm>0?'Calmo':Math.floor(x.cal)+'%',x.cal>75,'Instabilidade do planeta. Toque a partir de 40% para aliviar e ganhar um pouco');
+  $('cInst').style.setProperty('--k',x.cal+'%');
+  tick('cPile',x.pile.n>=3,saturated()?'Cheio':String(Math.floor(x.pile.n)),saturated(),'Minério no chão, esperando coleta. Toque para recolher com 10% a mais. Quando enche, metade do valor novo se perde');
   tick('cGeo',x.geo>0,String(x.geo),false,'Geodos para raspar');
   tick('cLift',x.dive||canDive(),x.dive?fmt1(LIFT[x.dive.n])+'x':'Descer',false,'Elevador de risco');
+  tick('cSon',true,sonarT>0?'Ligado':sonarCd>0?Math.ceil(sonarCd)+' s':'Sonar',false,'Sonar: mostra os blocos raros e as salas secretas mais abaixo. Tecla R');$('cSon').classList.toggle('dim',sonarCd>0&&sonarT<=0);
+  const b=$('calm');b.hidden=!c||off;if(!b.hidden)set(b,`${CALA[c.k].act} ${c.got}/${CAL_NEED} · ${Math.ceil(c.t)} s`);
+  const d=$('sala');d.hidden=!x.salas.length||off;if(!d.hidden)set(d,`Entrar: ${SALAS[x.salas[0]].name}`);
+}
+
+/* ---------- sonar: um pulso mostra as 20 linhas de baixo ---------- */
+let sonarT=0,sonarCd=0,chatT=14;
+function sonar(){
+  if(F||S.arrived||sonarCd>0)return;sonarT=10;sonarCd=45;sfx('w_sonda');sfx('w_onda');
+  const r0=toolRow();let n=0,q=0;for(let r=r0;r<r0+20;r++)for(let c=0;c<COLS;c++)if(r>=S.dep[c]&&r<P().len){if(roomAt(c,r))q++;else if(special(c,r))n++}
+  toast(q?`Sonar: ${plural(q,'sala secreta','salas secretas')} e ${plural(n,'bloco raro','blocos raros')}`:n?`Sonar: ${plural(n,'bloco raro','blocos raros')} logo abaixo`:'Sonar: nada raro nas próximas 20 linhas',3000);
+}
+function drawSonar(s){
+  if(sonarT<=0)return;const a=10-sonarT,y0=rowY(toolRow());
+  if(a<1.6&&!calm)for(let i=0;i<3;i++){const k=(a-i*.25)/1.1;if(k<0||k>1)continue;cx.globalAlpha=1-k;cx.strokeStyle='#5ad8ff';cx.lineWidth=4;cx.beginPath();cx.arc(px,y0,Math.max(W,H)*k,0,7);cx.stroke()}
+  /* mapinha: 7 colunas por 20 linhas, sempre inteiro na tela */
+  const u=Math.min(13,(H*.42)/20),w=u*COLS,h=u*20,x=W-w-22,y=Math.max(176,H*.3),r0=toolRow();
+  cx.globalAlpha=Math.min(1,sonarT,a*3)*.94;cx.fillStyle='#06121cdd';cx.strokeStyle='#5ad8ff';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(x-8,y-24,w+16,h+32,10);cx.fill();cx.stroke();
+  cx.fillStyle='#bfeaff';cx.font='600 11px Inter,sans-serif';cx.textAlign='center';cx.fillText('Sonar',x+w/2,y-8);
+  for(let j=0;j<20;j++)for(let c=0;c<COLS;c++){const r=r0+j,X=x+c*u,Y=y+j*u;if(r>=P().len)continue;if(r<S.dep[c]){cx.fillStyle='#000';cx.fillRect(X,Y,u-1,u-1);continue}const q=roomAt(c,r),sp=special(c,r);cx.fillStyle=q?'#fff':sp?SPECIALS[sp].c:'#1b3344';if(q||sp)cx.fillRect(X,Y,u-1,u-1);else cx.fillRect(X+u*.3,Y+u*.3,u*.3,u*.3)}
+  const k=(a*.8)%1;cx.fillStyle='#5ad8ff44';cx.fillRect(x,y+h*k,w,3);cx.globalAlpha=1;
+}
+/* porta entalhada na rocha: quebre o bloco para entrar */
+function drawDoor(q,x,y,s){
+  const c=SALAS[q.k].c,p=calm?.8:.65+.35*Math.sin(performance.now()/260);
+  cx.fillStyle='#120d1a';cx.fillRect(x+3,y+3,s-6,s-6);cx.fillStyle=c+'44';cx.beginPath();cx.moveTo(x+s*.24,y+s*.92);cx.lineTo(x+s*.24,y+s*.42);cx.arc(x+s*.5,y+s*.42,s*.26,Math.PI,0);cx.lineTo(x+s*.76,y+s*.92);cx.fill();
+  cx.globalAlpha=p;cx.strokeStyle=c;cx.lineWidth=Math.max(2,s*.05);cx.stroke();cx.beginPath();cx.moveTo(x+s*.5,y+s*.2);cx.lineTo(x+s*.5,y+s*.92);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+s*.42,y+s*.62,s*.04,0,7);cx.arc(x+s*.58,y+s*.62,s*.04,0,7);cx.fill();cx.globalAlpha=1;
+  lights.push([x+s/2,y+s/2,s*1.5*p,.95]);
+}
+/* linha de energia entre dois amigos lado a lado */
+function drawPair(m,o,s){
+  const y=q=>rowY(Math.min(S.dep[q.col],P().len))-s*.35,x1=colX(m.col),y1=y(m),x2=colX(o.col),y2=y(o);cx.strokeStyle='#ffd98a';cx.lineWidth=2;cx.globalAlpha=calm?.6:.45+.25*Math.sin(performance.now()/300);cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(x1,y1);cx.quadraticCurveTo((x1+x2)/2,Math.min(y1,y2)-s*.35,x2,y2);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+}
+
+/* ---------- falas: balãozinhos curtos em cima de cada um ---------- */
+const FALA=[
+  ['Bora cavar!','Já vi pedra pior','Cadê meu café?','Essa eu quebro'],
+  ['Sigam o mapa!','Mais fundo!','Anotado','Cheiro de ouro'],
+  ['Pedra? Cadê?','Deixa comigo','Quebra tudo!','Tô só aquecendo'],
+  ['Silêncio… ouviu?','Tem algo ali','Fé na picareta','Eu avisei'],
+  ['Calculando…','Vai dar certo','Quase explodiu','Mais pressão!'],
+  ['Cuidado aí','Essa brilha!','Capacete, gente','Olha o teto'],
+  ['Bip.','Sinal forte','Órbita estável','Bip bip!']];
+const TERRA_FALA=['Quanta raiz!','Tudo flutua aqui','Areia no sapato','Que calor!','Que frio…','Olha os anéis!','Meus joelhos!'];
+const chat=m=>S.queue.length?'Chefe à vista!':S.x.cal>70?'Tá tremendo…':S.x.salas.length?'Tem uma porta ali!':Math.random()<.3?TERRA_FALA[S.planet]:FALA[m.i%FALA.length][Math.floor(Math.random()*4)];
+let talk=[];
+/* m: ajudante, 'pet' ou null para você */
+function say3(m,t){talk=talk.filter(q=>q.m!==m);talk.push({m,t,life:1.9});if(talk.length>4)talk.shift()}
+function drawTalk(s,dt){
+  for(const q of talk){
+    q.life-=dt;let x,y;
+    if(q.m&&q.m!=='pet'){x=colX(q.m.col);y=rowY(Math.min(S.dep[q.m.col],P().len))-s*1.2}else{x=q.m?px+s*.95:px;y=rowY(toolRow())-s*(q.m?.6:HERO_UP[S.tool]+1.18)}
+    if(y<60||y>H-70)continue;cx.globalAlpha=Math.max(0,Math.min(1,q.life*3));cx.font='600 12px Inter,sans-serif';const w=cx.measureText(q.t).width+18;x=Math.max(w/2+6,Math.min(W-w/2-6,x));
+    cx.fillStyle='#f6f2ff';cx.beginPath();cx.roundRect(x-w/2,y-24,w,22,11);cx.fill();cx.beginPath();cx.moveTo(x-5,y-4);cx.lineTo(x+5,y-4);cx.lineTo(x,y+3);cx.fill();cx.fillStyle='#17131c';cx.textAlign='center';cx.fillText(q.t,x,y-9);cx.globalAlpha=1;
+  }
+  talk=talk.filter(q=>q.life>0);
+}
+
+/* aura do aprimoramento: +5 brilha, +10 solta faíscas, +15 vira cósmica */
+function auraAt(g,x,y,r){
+  const n=aura();if(n<5)return;const t=calm?0:performance.now()/1000,c=n>14?`hsl(${(t*60)%360} 90% 70%)`:n>9?'#ffb84d':'#7fd8ff',q=g.createRadialGradient(x,y,r*.1,x,y,r);
+  g.save();g.globalAlpha=.5;q.addColorStop(0,c);q.addColorStop(1,'transparent');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  if(n>9){g.globalAlpha=.95;g.fillStyle=c;for(let i=0;i<(n>14?10:6);i++){const a=i*(n>14?.628:1.047)+t*1.2,d=r*(.62+.12*Math.sin(t*3+i));g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,r*.035,0,7);g.fill()}}
+  if(n>14){g.strokeStyle=c;g.lineWidth=r*.025;g.beginPath();g.ellipse(x,y,r*.8,r*.26,t*.4,0,7);g.stroke()}
+  g.restore();
 }
 
 /* ---------- janelas: geodo, elevador e refinador ---------- */
@@ -256,80 +331,71 @@ function refineCard(r){
 
 /* ---------- painéis ---------- */
 const pc=(k,t)=>{const b=el('div','evbar'),f=el('div');f.style.width=Math.min(100,k*100)+'%';if(t)f.style.background=t;b.append(f);return b};
-const buyNode=(name,right,txt,can,fn,extra='')=>{const b=el('button','node'+(can?' can':'')+extra,null,()=>{if(fn())sfx('buy')});b.disabled=!can;b.append(el('b',null,name),el('span',null,right),el('small',null,txt));return b};
-const coin=n=>`${fmt(n)} ${n===1?'fragmento':'fragmentos'}`;
+const coin=n=>plural(n,'fragmento','fragmentos');
+const goalList=(list,done)=>list.map((t,i)=>{const g=el('div','goal'+(done(i)?' ok':''));g.append(el('span',null,t[0]),el('span',null,t[1]));return g});
 function drawArms(){
   const st=Object.keys(ARMS).map(k=>{const p=wProgress(k);return[p.l,Math.round(p.k*50)]});
   panel('arm',[S.x.w,S.x.wOpen,st,S.x.skin],()=>[
-    el('p','note','A arma muda como a sua ferramenta bate. Ela ganha nível com os blocos que você quebra e nunca perde esse nível. Cada nível da arma em uso dá 1% de dano.'),
     ...(skin('tnt')?[el('p','note','O Boneco TNT guardou sua arma. Ela volta quando você trocar de traje.')]:[]),
     ...Object.keys(ARMS).map(k=>{
-      const a=ARMS[k],p=wProgress(k),open=S.x.wOpen.includes(k),c=card(a.name,el('p',null,a.txt+'.'));c.querySelector('h2').style.color=a.c;c.querySelector('h2').append(el('span',null,open?'nível '+p.l:''));
-      if(!open){c.append(el('p','note','Liberada ao chegar '+em(PLANETS[a.planet].name)));return c}
-      const nx=WMARK.find(m=>m>p.l);c.append(pc(p.k,a.c));if(nx)c.append(el('p','note',`Próximo marco em ${nx-p.l} ${nx-p.l===1?'nível':'níveis'}`));
-      a.m.forEach((m,i)=>{const g=el('div','goal'+(p.l>=WMARK[i]?' ok':''));g.append(el('span',null,m),el('span',null,'nv '+WMARK[i]));c.append(g)});
-      const on=S.x.w===k,b=el('button','big'+(on?' off':''),on?'Em uso':'Usar',()=>{wield(k);held=null;sfx('w_'+k)});b.disabled=on;c.append(b);return c})]);
+      const a=ARMS[k],p=wProgress(k),open=S.x.wOpen.includes(k),on=S.x.w===k,nx=WMARK.find(m=>m>p.l);
+      return row3({id:'arm'+k,name:a.name,tag:on?'Em uso':'',ico:open?ARMICO[k]:'cadeado',c:a.c,txt:open?`Nv. ${p.l}${nx?` • marco no ${nx}`:' • todos os marcos'}`:a.txt,btn:on?'Em uso':open?'Usar':PLANETS[a.planet].name,off:on||!open,state:on?'max':open?'can':'lock',k:open&&!on?p.k:undefined,fn:()=>{wield(k);held=null;sfx('w_'+k)},
+        more:[a.txt+'.',...goalList(a.m.map((m,i)=>[m,'nv '+WMARK[i]]),i=>p.l>=WMARK[i])]})}),
+    el('p','note','A arma em uso ganha nível com os blocos que você quebra. Cada nível dá 1% de dano, e nos marcos 10, 25, 50 e 100 ela muda de aparência.')]);
 }
 function drawAbils(){
-  panel('hab',[S.x.sp,S.x.ab,S.x.pas],()=>{
-    const a=card('Habilidades');a.querySelector('h2').append(el('span',null,`${S.x.sp} ${S.x.sp===1?'ponto':'pontos'}`));
-    a.append(el('p','note','Cada planeta terminado e cada prestígio dão 1 ponto. Use pelos botões da mina ou pelas teclas 1 a 5.'));
-    ABIL.forEach((q,i)=>a.append(buyNode(q.name,lvAb(i)+'/5',`${q.txt}. Recarga: ${Math.round(q.cd*cdMul()*(1-.08*Math.max(0,lvAb(i)-1)))} s`,S.x.sp>0&&lvAb(i)<5,()=>learnAb(i))));
-    return[a,...PASS.map(b=>card('Passivas de '+b.name.toLowerCase(),...Object.entries(b.n).map(([k,[n,t]])=>buyNode(n,lvPas(k)+'/'+PASS_MAX,t(Math.min(PASS_MAX,lvPas(k)+1)),S.x.sp>0&&lvPas(k)<PASS_MAX,()=>learnPas(k)))))];
+  const x=S.x;
+  panel('hab',[x.sp,x.ab,x.pas,x.abOn,x.petOn,x.act[0]],()=>{
+    const out=[h3(`${plural(x.sp,'ponto','pontos')} para gastar`)];
+    ABIL.forEach((q,i)=>{const l=lvAb(i),up=x.sp>0&&l<5,cd=Math.round(q.cd*cdMul()*(1-.08*Math.max(0,l-1)));
+      const r=row3({id:'hab'+q.id,name:q.name,tag:l?`${l}/5`:'',ico:ABICO[i],c:['#ffd23f','#7fd8ff','#bff4ff','#ffa07a','#c084fc'][i],txt:q.txt,btn:l?up?'Subir':'Usar':'Aprender',off:!l&&!up,state:up?'can':l?'':'lock',fn:()=>{if(up){if(learnAb(i))sfx('buy')}else castAb(i)},
+        more:[`${q.txt}. Recarga de ${cd} s.`,l?toggle('Automática',WHEN[i],x.abOn[i],()=>{x.abOn=x.abOn.map((v,j)=>j===i?!v:v)}):'',l&&up?chipsOf(chip('Usar agora',()=>castAb(i),{off:1})):'']});out.push(r)});
+    out.push(toggle('Pet automático','O pet principal usa a habilidade assim que recarrega',x.petOn,()=>{x.petOn=!x.petOn}));
+    PASS.forEach((b,bi)=>{out.push(h3('Passivas: '+b.name));Object.entries(b.n).forEach(([k,[n,t]])=>{const l=lvPas(k),top=l>=PASS_MAX;out.push(row3({id:'pas'+k,name:n,tag:`${l}/${PASS_MAX}`,ico:['ima','alvo','alerta'][bi]||'estrela',txt:t(Math.min(PASS_MAX,l+1)),btn:top?'MÁX':'1 ponto',off:top||!x.sp,state:top?'max':x.sp?'can':'poor',fn:()=>{if(learnPas(k))sfx('buy')},more:[l?`Agora: ${t(l)}.`:'']}))})});
+    out.push(el('p','note','Cada planeta terminado e cada prestígio dão 1 ponto. No computador, as teclas 1 a 5 também usam.'));return out;
   });
 }
 function drawPets(){
-  panel('pet',[S.x.pets,S.x.act,S.x.ess,petSlots(),S.x.fx.pet],()=>{
-    const top=card('Pets ativos');top.querySelector('h2').append(el('span',null,`${S.x.act.length} de ${petSlots()}`));
-    top.append(el('p',null,`${S.x.ess} de essência`),el('p','note','Chefes e meteoros dão essência. O golem de cada planeta dá um pet. O bônus de coleção vale mesmo com o pet guardado. O principal é quem usa a habilidade da tecla Q.'));
-    return[top,...Object.keys(PETS).map(k=>{
-      const p=PETS[k],l=petL(k),i=S.x.act.indexOf(k),r=el('div','evc'),row=el('div','relrow'+(l?'':' no')),cv2=document.createElement('canvas');cv2.width=cv2.height=88;
-      if(l)petArt(cv2.getContext('2d'),k,46,72,9);else{const g=cv2.getContext('2d');g.fillStyle='#8894ad';g.font='700 46px sans-serif';g.textAlign='center';g.fillText('?',44,60)}
-      row.append(cv2,el('b',null,l?`${p.name} · nv ${l}`:p.name),el('small',null,l?`${STAGE[petStage(k)]}${l<25?`, muda no nível ${l<10?10:25}`:''}`:p.planet<0?'Prêmio final da trilha do mês':`Vença o golem ${em(PLANETS[p.planet].name)}${k==='toupeira'?' ou o primeiro chefe':''}`));r.append(row);
-      if(l){r.append(el('p','note',`${p.q}: ${p.qt}. Coleção: ${p.col(petStage(k))}.`));const c=el('div','chips');
-        const up=el('button','chip',l>=50?'Nível máximo':`Subir: ${petCost(k)} de essência`,()=>{if(growPet(k))sfx('buy')});up.disabled=l>=50||S.x.ess<petCost(k);c.append(up,el('button','chip off',i<0?'Ativar':'Guardar',()=>togglePet(k)));if(i!==0)c.append(el('button','chip off','Tornar principal',()=>leadPet(k)));r.append(c)}
-      return r})];
-  });
+  panel('pet',[S.x.pets,S.x.act,S.x.ess,petSlots(),S.x.fx.pet,S.x.exp.map(e=>e.k)],()=>[
+    h3(`Ativos: ${S.x.act.length} de ${petSlots()}`,`${fmt(S.x.ess)} de essência`),
+    ...Object.keys(PETS).map(k=>{
+      const p=PETS[k],l=petL(k),i=S.x.act.indexOf(k),out=petAway(k),max=l>=50,cost=petCost(k),can=l&&!max&&S.x.ess>=cost;
+      if(!l)return row3({id:'pet'+k,name:p.name,ico:'cadeado',txt:p.planet<0?'Final da trilha do mês':`Vença o golem ${em(PLANETS[p.planet].name)}${k==='toupeira'?' ou o 1º chefe':''}`,state:'lock',more:[`${p.q}: ${p.qt}.`]});
+      return row3({id:'pet'+k,name:p.name,tag:out?'Viajando':i===0?'Principal':i>0?'Ativo':'',art:petPic(k),c:p.c,txt:`Nv. ${l} • ${STAGE[petStage(k)]}`,btn:max?'MÁX':`${cost} ess.`,off:!can,state:max?'max':can?'can':'poor',k:max?undefined:S.x.ess/cost,fn:()=>{if(growPet(k))sfx('buy')},
+        more:[`${p.q}: ${p.qt}.`,`Coleção: ${p.col(petStage(k))}. Vale mesmo guardado.`,l<25?`Muda de forma no nível ${l<10?10:25}.`:'',out?'':chipsOf(chip(i<0?'Ativar':'Guardar',()=>togglePet(k),{off:1}),i!==0?chip('Tornar principal',()=>leadPet(k),{off:1}):null)]})}),
+    el('p','note','O principal usa a habilidade sozinho. Chefes, meteoros e expedições dão essência.')]);
 }
 function drawPrestige(){
-  const g=S.planet?fragGain():0;
-  panel('pre',[S.x.frag,S.x.selo,S.x.prest,g,S.x.sel,S.planet,S.arrived],()=>{
-    const c=card('Prestígio');c.append(el('p',null,`Você tem ${coin(S.x.frag)} e ${S.x.selo} ${S.x.selo===1?'Selo Cósmico':'Selos Cósmicos'}.`),
-      el('p','note','Volta à Terra deste mesmo sistema e troca o avanço por Fragmentos de Núcleo. Recomeçam: dinheiro, ferramentas, melhorias, equipe e planeta. Ficam: itens, armas, pets, talentos, relíquias, ligas, loja e trajes.'));
-    const b=holdBtn('big is-prestige',canPrestige()?`Segure: +${coin(g)}`:S.arrived?'Viaje primeiro':'Chegue à Lua para liberar',()=>{const n=prestige();parts=[];bombs=[];cam=0;px=toolX();lastTier=null;sfx('win');toast(`+${coin(n)}. A Terra espera você`,5000);setTab('loj')});b.disabled=!canPrestige();c.append(b);
-    const s=card('Selos Cósmicos',el('p','note','Terminar um sistema dá 3 selos, e conquistas por nível também dão. Cada um muda uma regra para sempre.'),...Object.entries(SEALS).map(([k,v])=>buyNode(v.name,S.x.sel[k]?'Ativo':v.cost+' selos',v.txt,!S.x.sel[k]&&S.x.selo>=v.cost,()=>buySeal(k))));
-    return[c,s];
-  });
-}
-function drawShop(){
-  panel('loj',[S.x.frag,S.x.shop,S.x.auto,S.x.af],()=>{
-    const out=[el('b',null,`Você tem ${coin(S.x.frag)}`)];
-    SHOP.forEach((b,bi)=>{const c=card(b.name);
-      for(const k in b.n){const n=b.n[k],l=lvShop(k),max=l>=n.max;c.append(buyNode(n.name+(n.max>1?` · nv ${l}`:''),max?n.max===1?'Comprado':'No máximo':String(shopCost(k)),max||!l?n.txt(max?l:1):`${n.txt(l)} → ${n.txt(l+1)}`,canShop(k),()=>buyShop(k),max?' max':''));
-        const a={autobuy:'buy',autogeo:'geo',autoskill:'skill'}[k];if(a&&l)c.append(el('button','chip'+(S.x.auto[a]?'':' off'),S.x.auto[a]?'Ligado':'Desligado',()=>{S.x.auto[a]=!S.x.auto[a]}))}
-      if(bi===3){c.append(el('p','note','Planeta da afinidade:'),choices(Object.fromEntries(PLANETS.map((p,i)=>[i,p.name])),String(S.x.af),i=>S.x.af=+i))}
-      out.push(c)});
+  const g=S.planet?fragGain():0,x=S.x;
+  panel('pre',[x.frag,x.selo,x.prest,g,x.sel,S.planet,S.arrived,x.shop,x.auto,x.af],()=>{
+    const c=card('Voltar à Terra');c.querySelector('h2').append(el('span',null,coin(x.frag)));
+    c.append(el('p','note','Troca o avanço por Fragmentos de Núcleo. Recomeçam: dinheiro, ferramentas, melhorias, equipe e planeta. Fica todo o resto.'));
+    const b=holdBtn('big is-prestige',canPrestige()?`Segure: +${coin(g)}`:S.arrived?'Viaje primeiro':'Chegue à Lua para liberar',()=>{const n=prestige();parts=[];bombs=[];cam=0;px=toolX();lastTier=null;sfx('win');toast(`+${coin(n)}. A Terra espera você`,5000)});b.disabled=!canPrestige();c.append(b);
+    const out=[c],SI=['motor','moeda','engrenagem','nucleo'];
+    SHOP.forEach((b,bi)=>{out.push(h3(b.name));
+      for(const k in b.n){const n=b.n[k],l=lvShop(k),max=l>=n.max,can=canShop(k),a={autobuy:'buy',autogeo:'geo'}[k];
+        out.push(row3({id:'pre'+k,name:n.name,tag:n.max>1?`Nv. ${l}`:'',ico:SI[bi]||'nucleo',c:'var(--accent-prestige)',txt:n.txt(max?l:l+1),btn:max?n.max===1?'Ativo':'MÁX':`${shopCost(k)} frag.`,off:!can,state:max?'max':can?'can':'poor',k:max?undefined:x.frag/shopCost(k),fn:()=>{if(buyShop(k))sfx('buy')},more:[l&&!max?`Agora: ${n.txt(l)}.`:'',a&&l?toggle('Ligado','Funciona sozinho',x.auto[a],()=>{x.auto={...x.auto,[a]:!x.auto[a]}}):'']}))}
+      if(bi===3)out.push(el('p','note','Planeta da afinidade:'),choices(Object.fromEntries(PLANETS.map((p,i)=>[i,p.name])),String(x.af),i=>x.af=+i))});
+    out.push(h3('Selos Cósmicos',`Você tem ${x.selo}`),...Object.entries(SEALS).map(([k,v])=>{const on=x.sel[k],can=!on&&x.selo>=v.cost;return row3({id:'sel'+k,name:v.name,ico:'selo',c:'#ff9ee0',txt:v.txt,btn:on?'Ativo':plural(v.cost,'selo','selos'),off:!can,state:on?'max':can?'can':'poor',k:on?undefined:x.selo/v.cost,fn:()=>{if(buySeal(k))sfx('win')},more:['Terminar um sistema dá 3 selos. Conquistas por nível também dão.']})}));
     return out;
   });
 }
 function drawRefinery(){
   const x=S.x;
-  panel('ref',[x.ore.map(v=>Math.floor(v/10)),x.bar,x.ref,x.liga,Math.floor(crossed()*100)],()=>{
-    const o=card('Minério guardado');o.querySelector('h2').append(el('span',null,`${x.bar} ${x.bar===1?'barra':'barras'}`));
-    o.append(el('p','note',`Cada bloco dá minério do planeta. ${BAR_ORE} t viram 1 barra. Minério de outros planetas ajuda a achar relíquias: hoje, +${pct(crossed())}.`));
-    PLANETS.forEach((p,i)=>{if(!x.tot[i])return;const g=el('div','goal'),n=Math.floor(x.ore[i]/BAR_ORE),b=el('button','chip',n?`Fundir ${n}`:'Fundir',()=>{if(smelt(i))sfx('metal')});b.disabled=!n;g.append(el('span',null,`${p.name}: ${fmt(Math.floor(x.ore[i]))} t`),b);o.append(g)});
-    const l=card('Ligas planetárias',el('p','note','Cada liga usa minério de dois planetas vizinhos e dá bônus para sempre.'),...LIGAS.map((g,i)=>{const n=lvLiga(i);return buyNode(`${g.name} · nv ${n}`,n>=LIGA_MAX?'No máximo':`${ligaBar(i)} ${ligaBar(i)===1?'barra':'barras'}`,`+${g.v*n}% de ${g.txt}. Próximo nível: ${fmt(ligaOre(i))} t ${LIGA_OF[i].map(p=>de(PLANETS[p].name)).join(' e ')}`,canLiga(i),()=>forgeLiga(i))}));
-    const r=card('Refinador',el('p','note','Ao viajar, o minério cai pelos pinos com a gravidade do planeta e vira barras.'),...Object.entries(REFS).map(([k,v])=>buyNode(v.name+' · nv '+lvRef(k),lvRef(k)>=v.max?'No máximo':`${refCost(k)} barras`,v.txt(Math.min(v.max,lvRef(k)+1)),lvRef(k)<v.max&&x.bar>=refCost(k),()=>buyRef(k))),
-      toggle('Mostrar ao viajar','Desligue para só receber as barras',S.opts.ref!==false,()=>{S.opts.ref=S.opts.ref===false;delete sigs.ref}));
-    return[l,r,o];
+  panel('ref',[x.ore.map(v=>Math.floor(v/10)),x.bar,x.ref,x.liga,Math.floor(crossed()*100),S.opts.ref],()=>{
+    const out=[h3('Minério guardado',plural(x.bar,'barra','barras'))];
+    PLANETS.forEach((p,i)=>{if(!x.tot[i])return;const n=Math.floor(x.ore[i]/BAR_ORE);out.push(row3({id:'ore'+i,name:p.name,ico:'minerio',c:p.col,txt:`${fmt(Math.floor(x.ore[i]))} t`,btn:n?`+${plural(n,'barra','barras')}`:'Fundir',off:!n,state:n?'can':'poor',k:n?undefined:x.ore[i]/BAR_ORE,fn:()=>{if(smelt(i))sfx('metal')},more:[`${BAR_ORE} t viram 1 barra.`]}))});
+    out.push(h3('Ligas planetárias'),...LIGAS.map((g,i)=>{const n=lvLiga(i),max=n>=LIGA_MAX,can=canLiga(i);return row3({id:'lig'+i,name:g.name,tag:`Nv. ${n}`,ico:'barra',c:'#ffb070',txt:n?`+${g.v*n}% de ${g.txt}`:`Dá ${g.v}% de ${g.txt}`,btn:max?'MÁX':plural(ligaBar(i),'barra','barras'),off:!can,state:max?'max':can?'can':'poor',k:max?undefined:Math.min(x.bar/ligaBar(i),...LIGA_OF[i].map(p=>x.ore[p]/ligaOre(i))),fn:()=>{if(forgeLiga(i))sfx('metal')},more:[max?'':`Próximo nível: +${g.v*(n+1)}%. Usa ${plural(ligaBar(i),'barra','barras')} e ${fmt(ligaOre(i))} t ${LIGA_OF[i].map(p=>de(PLANETS[p].name)).join(' e ')}.`]})}));
+    out.push(h3('Refinador de viagem'),...Object.entries(REFS).map(([k,v])=>{const l=lvRef(k),max=l>=v.max,can=!max&&x.bar>=refCost(k);return row3({id:'rf'+k,name:v.name,tag:`Nv. ${l}`,ico:'pilha',txt:v.txt(Math.min(v.max,l+1)),btn:max?'MÁX':`${refCost(k)} barras`,off:!can,state:max?'max':can?'can':'poor',k:max?undefined:x.bar/refCost(k),fn:()=>{if(buyRef(k))sfx('buy')},more:['Ao viajar, o minério cai pelos pinos com a gravidade do planeta e vira barras.']})}),
+      toggle('Mostrar ao viajar','Desligue para só receber as barras',S.opts.ref!==false,()=>{S.opts.ref=S.opts.ref===false}),
+      el('p','note',`Minério de vários planetas também ajuda a achar relíquias: hoje, +${pct(crossed())}.`));
+    return out;
   });
 }
 const DEP=['da Terra','da Lua','de Marte','de Vênus','de Netuno','de Saturno','de Júpiter'],de=n=>DEP[PLANETS.findIndex(p=>p.name===n)];
-function featCard(){
-  const c=card('Conquistas por nível',el('p','note','Dão Selos Cósmicos e um bônus para sempre.'));
-  for(const k in FEATS){const f=FEATS[k],t=tierOf(k),v=f.v(),top=t>=f.g.length,g=f.g[t],b=el('button','big',top?'Completa':canFeat(k)?'Receber '+featName(k,t):`${featName(k,t)}: ${f.low?`até ${fmt1(g)} min`:`${Math.floor(v)} / ${g}`}`,()=>{const p=claimFeat(k);if(p){sfx('win');toast(`${f.name}: ${p}`,5000)}});b.disabled=!canFeat(k);
-    c.append(el('b',null,f.name+(t?` · ${featName(k,t-1)}`:'')),el('p','note',`${f.txt}${f.low&&isFinite(v)?`. Seu melhor: ${mmss(S.x.fast)}`:''}. ${f.b}.`),b)}
-  return c;
+function featRows(){
+  return Object.keys(FEATS).map(k=>{const f=FEATS[k],t=tierOf(k),v=f.v(),top=t>=f.g.length,g=f.g[t],can=canFeat(k);
+    return row3({id:'feat'+k,name:f.name,tag:t?featName(k,t-1):'',ico:'trofeu',c:'#ff9ee0',txt:top?'Completa':f.low?`Meta: até ${fmt1(g)} min`:`${fmt(Math.floor(v))} de ${fmt(g)}`,btn:top?'MÁX':can?'Receber':featName(k,t),off:!can,state:top?'max':can?'can':'poor',k:top||f.low?undefined:v/g,fn:()=>{const p=claimFeat(k);if(p){sfx('win');toast(`${f.name}: ${p}`,5000)}},more:[`${f.txt}. ${f.b}.`,f.low&&isFinite(v)?`Seu melhor: ${mmss(S.x.fast)}.`:'']})});
 }
 const span2=ms=>{const m=Math.ceil(ms/60e3);return m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`:`${Math.floor(m/1440)} d ${Math.floor(m%1440/60)} h`};
 const hhmm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -345,8 +411,8 @@ function drawCalendar(){
     const al=card('Alinhamento Orbital',el('p','note',`Nos 7 primeiros dias de cada mês, fichas em dobro e +30% de minério ${pr.map(p=>em(PLANETS[p].name)).join(' e ')}. ${aligned(now)?'Está valendo agora!':'Volta no dia 1º.'}`));al.classList.toggle('hot',aligned(now));
     const t=card('Trilha do mês');t.querySelector('h2').append(el('span',null,`${tr.got} / 20`));t.append(el('p','note',`Um marco a cada ${TRAIL_STEP} fichas ganhas. O último dá o pet Cometa e o tema Alinhamento.`),pc(tr.got<20?(tr.p-tr.got*TRAIL_STEP)/TRAIL_STEP:1));
     const tb=el('button','big',tr.got>=20?'Trilha completa':`Marco ${tr.got+1}: ${trailPrize(tr.got)}`,()=>{const g=claimTrail();if(g){sfx('chest');toast('Você ganhou: '+g,4000)}});tb.disabled=!canTrail();t.append(tb);
-    const f=card('Loja de fichas');f.querySelector('h2').append(el('span',null,`${x.ficha} fichas`));f.append(el('p','note','Fichas vêm de eventos, meteoros, calamidades, contratos e do Arcade.'),...FAIR.map((v,i)=>buyNode(v.name,v.cost+' fichas','',x.ficha>=v.cost,()=>buyFair(i))));
-    return[live,day,t,f,ag,al];
+    const f=[h3('Loja de fichas',plural(x.ficha,'ficha','fichas')),...FAIR.map((v,i)=>row3({id:'fair'+i,name:v.name,ico:'ficha',c:'#34d399',txt:'Fichas de eventos e do Arcade',btn:`${v.cost} fichas`,off:x.ficha<v.cost,state:x.ficha<v.cost?'poor':'can',k:x.ficha/v.cost,fn:()=>{if(buyFair(i))sfx('buy')},more:['Fichas vêm de eventos, meteoros, calamidades, contratos e do Arcade.']}))];
+    return[live,day,t,...f,ag,al];
   });
 }
 function skinCanvas(k){const c=document.createElement('canvas');c.width=176;c.height=220;c.className='skinpic';person(c.getContext('2d'),88,204,21,.2,k);return c}
@@ -354,20 +420,23 @@ const FXS={
   arma:['Cor da arma',{padrao:['Original',()=>true],ouro:['Plasma dourado',()=>Object.keys(ARMS).some(k=>wl(k)>=25),'arma no nível 25'],vazio:['Void violeta',()=>S.x.prest>=3,'3 prestígios'],arco:['Arco voltaico',()=>tierOf('colecionador')>0,'2 armas no nível 25']}],
   imp:['Efeito do golpe',{faiscas:['Faíscas',()=>true],anel:['Anel',()=>S.st.blocks>=2000,'2.000 blocos'],pixel:['Pixel retrô',()=>S.x.prest>=1,'1 prestígio'],poeira:['Poeira estelar',()=>S.gal>=1,'segundo sistema']}],
   pet:['Acessório dos pets',{nada:['Nenhum',()=>true],capacete:['Capacete espacial',()=>Object.keys(S.x.pets).some(k=>petL(k)>=10),'pet no nível 10'],coroa:['Coroa',()=>S.x.prest>=1,'1 prestígio'],trilha:['Trilha de luz',()=>Object.keys(S.x.pets).some(k=>petL(k)>=25),'pet no nível 25']}]};
+function skinCard(k){
+  const s=SKIN[k],own=ownSkin(k),d=el('div','skin'+(own?'':' no')+(S.x.skin===k?' use':'')+(s.gem?' exc':'')),n=el('b',null,s.name);d.style.setProperty('--rc',RAR[s.r].c);
+  const f=s.feat,how=s.how||(f?`${FEATS[f[0]].name}, nível ${TIER[f[1]-1]}`:!s.gem&&s.planet>S.planet&&!S.gal?`À venda ${em(PLANETS[s.planet].name)}`:'');
+  d.append(skinCanvas(k),n,el('small',null,s.txt));
+  if(own){const b=el('button','rb',S.x.skin===k?'Vestido':'Vestir',()=>{wearSkin(k);held=null;sfx('buy')});b.disabled=S.x.skin===k;d.append(b)}
+  else if(s.gem){const b=el('button','rb',`${s.gem} gemas`,()=>{if(buySkin(k)){sfx('win');wearSkin(k)}});b.disabled=S.x.gem<s.gem;d.append(b)}
+  else if(!how){const b=el('button','rb',`$ ${fmt(skinPrice(k))}`,()=>{if(buySkin(k))sfx('chest')});b.disabled=S.money<skinPrice(k);d.append(b)}else d.append(el('small','note',how));
+  return d;
+}
 function drawSkins(){
   const aff=Object.keys(SKIN).map(k=>S.money>=skinPrice(k));
   panel('ski',[S.x.skins,S.x.skin,Math.floor(S.x.tnt/25),S.planet,S.gal,aff,S.x.fx,S.x.title,S.x.prest,Object.keys(FXS).map(g=>Object.values(FXS[g][1]).map(o=>o[1]()))],()=>{
-    const out=[el('p','note',`Cada traje da coleção dá 1% de dano e de minério para sempre, mesmo guardado.${S.x.title?` Seu título: ${S.x.title}.`:''}`)],grid=el('div','skins');
-    for(const k in SKIN){const s=SKIN[k],own=ownSkin(k),d=el('div','skin'+(own?'':' no')+(S.x.skin===k?' use':'')),n=el('b',null,s.name);n.style.color=RAR[s.r].c;
-      const f=s.feat,how=s.how||(f?`${FEATS[f[0]].name}, nível ${TIER[f[1]-1]}`:s.planet>S.planet&&!S.gal?`À venda ${em(PLANETS[s.planet].name)}`:'');
-      d.append(skinCanvas(k),n,el('small',null,s.txt));
-      if(own)d.append((()=>{const b=el('button','chip'+(S.x.skin===k?' off':''),S.x.skin===k?'Vestido':'Vestir',()=>{wearSkin(k);held=null;sfx('buy')});b.disabled=S.x.skin===k;return b})());
-      else if(!how){const b=el('button','chip',`$ ${fmt(skinPrice(k))}`,()=>{if(buySkin(k))sfx('chest')});b.disabled=S.money<skinPrice(k);d.append(b)}else d.append(el('small','note',how));
-      grid.append(d)}
-    out.push(grid,card('Boneco TNT',el('p',null,`Tentativas: ${S.x.tnt.toLocaleString('pt-BR')}`),el('p','note','Chance por tentativa: 0,000001%, ou 1 em 100 milhões. Cada bloco, geodo, chefe, meteoro e minijogo conta.')));
+    const grid=el('div','skins');for(const k in SKIN)if(!SKIN[k].gem||ownSkin(k))grid.append(skinCard(k));
+    const out=[el('p','note',`Cada traje dá 1% de dano e minério para sempre, mesmo guardado, e os exclusivos dão 3%.${S.x.title?` Seu título: ${S.x.title}.`:''}`),grid,btn('big off','Ver trajes exclusivos',()=>setTab('exc')),el('p','note',`Boneco TNT: ${S.x.tnt.toLocaleString('pt-BR')} tentativas. A chance é de 1 em 100 milhões por bloco, geodo, chefe, meteoro ou minijogo.`)];
     for(const g in FXS){const c=card(FXS[g][0]),d=el('div','two');for(const o in FXS[g][1]){const[n,ok,how]=FXS[g][1][o],b=el('button','pickm',null,()=>{S.x.fx={...S.x.fx,[g]:o}});b.append(n);if(!ok()){b.disabled=true;b.append(el('small','note',how))}b.setAttribute('aria-pressed',String(S.x.fx[g]===o));d.append(b)}c.append(d);out.push(c)}
     return out;
   });
 }
-buildHot();
+buildSide();
 addEventListener('pointerup',release);addEventListener('pointercancel',()=>held=null);addEventListener('blur',()=>held=null);
