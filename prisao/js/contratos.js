@@ -1,5 +1,5 @@
 /* Contratos do governo: até três ao mesmo tempo, escolhidos pelo jogador. */
-import{S,ouvintes,aviso,ganha,premio}from'./regras.js';
+import{S,R,ouvintes,aviso,ganha,premio}from'./regras.js';
 import{CONTRATOS}from'./dados.js';import{abreBau}from'./direcao.js';
 export const MAXC=3,tipo=c=>CONTRATOS.find(x=>x.id===c.id);
 const soma=c=>(tipo(c).k||[]).reduce((a,k)=>a+(S.cont[k]||0),0);
@@ -14,4 +14,4 @@ export function aceita(i){const c=S.of[i];if(!c||S.ct.length>=MAXC)return false;
 export function larga(i){if(!S.ct[i])return false;S.ct.splice(i,1);return true}
 export function recebe(i){const c=S.ct[i];if(!c||!pronto(c))return'';const p=premioC(c),v=premio(p.min*60);S.ct.splice(i,1);S.gem+=p.gem;ganha(v,'contrato');aviso('missao',{v});return`+${p.gem} gemas${p.bau?'<br>'+abreBau(c.k===2?2:1):''}`}
 export const temPronto=()=>S.ct.some(pronto);
-ouvintes.push((n,d)=>{if(S.pr)return;if(n==='diaNovo'){for(const c of S.ct)if(tipo(c).dias)c.p=pesados()>=c.n?c.p+1:0;ofertas(true)}if(n==='fim'&&d.k==='fuga'&&!d.venceu)for(const c of S.ct)if(tipo(c).dias&&c.p<3)c.p=0});
+ouvintes.push((n,d)=>{if(S.pr)return;if(n==='diaNovo'){for(const c of S.ct)if(tipo(c).dias)c.p=pesados()+R.pes>=c.n?c.p+1:0;R.pes=0;ofertas(true)}/* quem sai reabilitado conta como sucesso */if(n==='saiu'&&d.bom&&d.p.nv>=2)R.pes++;if(n==='fim'&&d.k==='fuga'&&!d.venceu)for(const c of S.ct)if(tipo(c).dias&&c.p<3)c.p=0});

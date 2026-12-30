@@ -4,13 +4,15 @@ import{CONQ,CONQ_G,MODS,DIARIAS,PASSE_N,passo,premioPasse,NIVEIS,METAS_ILHA,SKIN
 /* ---------- calendário, no horário do aparelho ---------- */
 const D=()=>new Date(relogio.agora()),chaveDia=(d=D())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const nDia=(d=D())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+/* data do aparelho para trás: eventos e missões esperam. mais de dois dias de diferença é acerto de relógio */
+export const relogioVoltou=()=>relogio.on&&nDia()<S.dmax&&S.dmax-nDia()<3;
 export const modHoje=()=>MODS[nDia()%MODS.length];
 export const faltaDia=()=>{const d=D();return 86400-(d.getHours()*3600+d.getMinutes()*60+d.getSeconds())};
 /* tempestade: 15 minutos a cada 2 horas */
 const cada2=()=>{const d=D();return(d.getHours()%2)*3600+d.getMinutes()*60+d.getSeconds()};
 export const naTempestade=()=>cada2()<900,faltaTemp=()=>naTempestade()?900-cada2():7200-cada2(),TEMP_T=240;
 /* ilha: de sexta a domingo */
-export const ilhaAberta=()=>[5,6,0].includes(D().getDay());
+export const ilhaAberta=()=>!relogioVoltou()&&[5,6,0].includes(D().getDay());
 export const semana=()=>'s'+Math.floor((nDia()+3)/7);
 export const faltaIlha=()=>{const w=D().getDay();return ilhaAberta()?((7-w)%7)*86400+faltaDia():(5-w-1)*86400+faltaDia()};
 export const liberado=()=>S.dias>=2&&!S.pr;
@@ -60,6 +62,7 @@ export const pegaIlha=()=>{const m=METAS_ILHA[S.ilha.g];if(!m||S.ilha.p<m[0])ret
 export const novidade=()=>pendente()>0||doDia().some(d=>feita(d)&&!S.dia.g[d.id])||temConq()||!!(METAS_ILHA[S.ilha.g]&&S.ilha.p>=METAS_ILHA[S.ilha.g][0]);
 function segundo(){
   if(S.pr||!relogio.on){R.mod=null;R.storm=false;return}
+  if(relogioVoltou()){R.mod=null;R.storm=false;return}const hj=nDia();if(hj<S.dmax)S.dia.d=chaveDia();S.dmax=hj;
   const c=chaveDia();if(S.dia.d!==c)S.dia={d:c,ordem:0,reab:0,gestao:0,at:0,apre:0,geral:0,tr:0,l:DIARIAS.map(d=>[Math.random(),d.id]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]),g:{},aud:0};
   R.mod=liberado()?modHoje().id:null;
   if(R.mod==='auditoria'&&S.dia.aud>=0){S.dia.aud=R.seca.luz||R.falha&&R.falha.k==='luz'?0:S.dia.aud+1;if(S.dia.aud>=240){S.dia.aud=-1;S.gem+=10;const v=premio(420);ganha(v);aviso('subsidio',{v})}}
