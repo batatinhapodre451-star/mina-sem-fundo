@@ -1,5 +1,5 @@
 /* Prestígio: cada presídio novo paga mais e libera coisas. Aqui ficam o que está liberado, beliches e presos de alta periculosidade. */
-import{S,R,aviso,paga,sabe,tem,tal,celasDe,lim,um,quantos,estresse}from'./regras.js';
+import{S,R,aviso,paga,sabe,tem,tal,celasDe,lim,um,quantos,estresse}from'./regras.js';import{padraoB,DIVIDE}from'./obras.js';import{ergue,patada}from'./combate.js';
 import{PREST,PAGA_UN,LIBERA,BLOCOS,CELAS,CHEFES,GUARDA,CLASSES,BELICHE,SALAS}from'./dados.js';
 export const un=()=>S.pr?0:S.un;
 export const libera=k=>un()>=(LIBERA[k]||0);
@@ -24,7 +24,7 @@ export function leitos(){const v={};for(const p of S.presos){p.lei=v[p.cela]||0;
 export const custoBel=b=>S.bl[b].on&&!S.bel[b]&&libera('beliche')?BELICHE.c[b]:Infinity;
 export function beliche(b){if(!S.bl[b]||celasDe(b).length<8||!paga(custoBel(b)))return false;S.bel[b]=1;sabe(25);aviso('beliche',{b});return true}
 /* quem divide a cela paga menos cada um, mas os dois pagam */
-export const parte=p=>dupla(p.cela)&&colegas(p).length?BELICHE.paga:1;
+export const parte=p=>dupla(p.cela)&&colegas(p).length?DIVIDE[padraoB(p.cela>>3)]:1;
 /* ---------- presos de alta periculosidade ---------- */
 export const chefes=()=>S.presos.filter(p=>p.chf);
 export const tetoChefes=()=>libera('chefes')?Math.min(4,un()):0;
@@ -39,7 +39,7 @@ export const pode=c=>libera('g_'+c)&&(!CLASSES[c].ars||!!S.ob.arsenal);
 export const porque=c=>!libera('g_'+c)?`Presídio ${LIBERA['g_'+c]+1}`:'Pede o Arsenal';
 /* caiu: levanta até acabar o fôlego. true enquanto ainda não terminou */
 export function levanta(c){
-  if(!(c.vid>1))return false;c.vid--;c.f=c.F;c.t=Math.min(80,c.t+14);c.ch=Math.max(c.ch,1.6);aviso('levantou',{c});return true;
+  if(!(c.vid>1))return false;c.vid--;ergue(c);c.t=Math.min(80,c.t+14);c.ch=Math.max(c.ch,1.6);aviso('levantou',{c});return true;
 }
 /* de tempos em tempos ele derruba a guarda, que precisa se juntar de novo */
-export function furia(c,dt){if(c.k!=='chefe'||c.ch>0)return;c.fu=(c.fu||0)+dt;if(c.fu>9){c.fu=0;if(quantos('blindado')<2){c.ch=2;aviso('derrubou',{c})}}}
+export function furia(c,dt){if(c.k!=='chefe'||c.ch>0)return;c.fu=(c.fu||0)+dt;if(c.fu>9){c.fu=0;if(quantos('blindado')<2){c.ch=2;aviso('derrubou',{c,l:patada()})}}}

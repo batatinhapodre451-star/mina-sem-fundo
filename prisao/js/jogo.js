@@ -19,7 +19,7 @@ function viaja(){
 Te.aoViajar(viaja);
 let parou=S.quando;
 function voltou(){if(!parou)return;const s=(Date.now()-parou)/1000,h=Q.horasFora()*3600;parou=0;const v=Q.fora(s);if(v>0)Te.janela('A prisão não parou',`Você ficou ${Te.tempo(s)} fora${s>h?`, e ela rende por até ${Te.tempo(h)}`:''}. A equipe juntou:`,Q.din(v))}
-Q.ouvintes.push(n=>{if(['ala','bloco','cela','missao','saiu','programa','equipou','marco','estrutura','contrato','separou','x9','lavoura','solitaria','regime'].includes(n))guarda()});
+Q.ouvintes.push(n=>{if(['ala','bloco','cela','missao','saiu','programa','equipou','marco','estrutura','contrato','separou','x9','lavoura','solitaria','regime','obra','reforma','conta'].includes(n))guarda()});
 Mu.refaz();posiciona();Te.aplica();
 Te.aoTrocar(n=>{n.pr=0;const c={t:Date.now(),s:Q.codifica()};copias=copias[0]?[c,...copias.slice(1)]:[c];grava(CP,JSON.stringify(copias));Q.poeEstado(n);Mu.refaz();posiciona();Te.aplica();guarda();Te.avisa('Pronto!')});
 Mu.aoEscolher((t,o)=>{if(t==='crise')Q.bate();else if(t==='falha')Q.religa();else if(t==='preso')Te.abre(o.id);else if(t==='guarda')Te.abre('g'+o);else if(t==='lugar')Te.abre(o);else Te.fecha()});

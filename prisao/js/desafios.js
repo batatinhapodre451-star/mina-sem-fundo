@@ -1,5 +1,5 @@
 /* Três desafios de 8 segundos, sempre opcionais: malas, disjuntores e contenção. */
-import{S,R,aviso,ganha,premio,religa,conta,din}from'./regras.js';import{ico}from'./icones.js';
+import{S,R,aviso,ganha,premio,religa,conta,din}from'./regras.js';import{ico}from'./icones.js';import{fere}from'./combate.js';
 const m=document.querySelector('#desafio'),T=8;let j=null;
 export const aberto=()=>!!j;
 const fim=(txt)=>{j=null;m.hidden=true;return txt};let avisa=()=>{};export const aoFim=f=>{avisa=f};
@@ -12,6 +12,6 @@ export function disjuntores(){if(j||!R.falha)return;const on=[0,1,2,3,4,5].map((
   abre('Disjuntores','Ligue todas as chaves','<div class="disj">'+on.map((v,i)=>`<button type="button" data-k="${i}" class="${v?'on':''}" aria-pressed="${v}" aria-label="Chave ${i+1}"></button>`).join('')+'</div>',{toca(b){const i=+b.dataset.k;on[i]=!on[i];b.className=on[i]?'on':'';b.setAttribute('aria-pressed',on[i]);if(on.every(Boolean)){fim();religa(premio(30))}},fim(){fim();religa()},pula(){fim();religa()}})}
 /* contenção: parar o ponteiro na faixa verde, três vezes */
 export function contencao(){const c=R.crise;if(j||!c||c.k!=='rebeliao'||c.toque)return;c.toque=1;let n=0,k=0;
-  abre('Contenção','Toque quando o ponteiro passar no verde. São 3 chances','<div class="mira"><u></u><i></i></div><button type="button" class="preco lg" data-k="0">Agora!</button>',{anda(){const x=(1+Math.sin((T-this.t)*3.4))/2;this.x=x;m.querySelector('.mira i').style.left=x*100+'%'},toca(){n++;if(Math.abs(this.x-.5)<.13){k++;if(R.crise===c){c.f-=c.F*.1;aviso('bate',{c})}}if(n>=3||R.crise!==c)this.fim()},fim(){fim();avisa(k?`${k} de 3 acertos: a turma recuou`:'Nenhum acerto desta vez')},pula(){fim()}})}
+  abre('Contenção','Toque quando o ponteiro passar no verde. São 3 chances','<div class="mira"><u></u><i></i></div><button type="button" class="preco lg" data-k="0">Agora!</button>',{anda(){const x=(1+Math.sin((T-this.t)*3.4))/2;this.x=x;m.querySelector('.mira i').style.left=x*100+'%'},toca(){n++;if(Math.abs(this.x-.5)<.13){k++;if(R.crise===c){fere(c,c.F*.1);aviso('bate',{c})}}if(n>=3||R.crise!==c)this.fim()},fim(){fim();avisa(k?`${k} de 3 acertos: a turma recuou`:'Nenhum acerto desta vez')},pula(){fim()}})}
 export function tique(dt){if(!j)return;j.t-=dt;m.querySelector('.barra u').style.width=Math.max(0,j.t/T*100)+'%';j.anda&&j.anda();if(j.t<=0)j.fim()}
 m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!j)return;if(b.dataset.p)j.pula();else j.toca(b)});

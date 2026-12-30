@@ -1,5 +1,5 @@
 /* O que fica em volta da prisão: passe, missões do dia, eventos, baús e gemas. */
-import{S,R,ouvintes,aviso,relogio,ganha,premio,guarda,nvG,quantos,espec,rendaDia,dia,um,conta}from'./regras.js';
+import{S,R,ouvintes,aviso,relogio,ganha,premio,guarda,nvG,quantos,espec,rendaDia,dia,um,conta}from'./regras.js';import{padraoB}from'./obras.js';
 import{CONQ,CONQ_G,MODS,DIARIAS,PASSE_N,passo,premioPasse,NIVEIS,METAS_ILHA,SKINS,RARO,PECA,MOBILIA,MI}from'./dados.js';
 /* ---------- calendário, no horário do aparelho ---------- */
 const D=()=>new Date(relogio.agora()),chaveDia=(d=D())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
@@ -37,7 +37,7 @@ export const ICP={din:'moeda',gem:'gema',kit:'alvo',bau:'mala',porta:'cela',k9:'
 /* o que já foi ganho numa temporada passada vira gema */
 export function da([k,v]){
   if(k==='din')ganha(Math.max(2500,premio(v*60)));else if(k==='gem')S.gem+=v;else if(k==='kit')S.kit+=v;else if(k==='bau')return abreBau(v);
-  else if(k==='porta'){let n=0;for(let c=0;c<S.celas&&n<v;c++)if(S.cel[c][MI.porta]<3){S.cel[c][MI.porta]=3;n++;aviso('mobilia',{b:c>>3,m:'porta',c})}if(!n){S.gem+=20;return'As portas já eram melhores: +20 gemas'}}
+  else if(k==='porta'){let n=0;for(let c=0;c<S.celas&&n<v;c++)if(!padraoB(c>>3)&&S.cel[c][MI.porta]<3){S.cel[c][MI.porta]=3;n++;aviso('mobilia',{b:c>>3,m:'porta',c})}if(!n){S.gem+=20;return'As portas já eram melhores: +20 gemas'}}
   else if(k==='lenda')lenda();else if(k==='ilha')S.perm.ilha=Math.min(.5,(S.perm.ilha||0)+.05);
   else if(k==='skin'?S.skins[v]:S.perm[k]){S.gem+=40;return TXT([k,v])+' repetido: +40 gemas'}
   else if(k==='skin'){S.skins[v]=1;S.skin=v}else{S.perm[k]=k==='renda'?.15:1;if(k==='estatua')aviso('estatua')}

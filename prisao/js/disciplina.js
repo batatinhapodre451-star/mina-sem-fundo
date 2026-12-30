@@ -1,6 +1,6 @@
 /* Disciplina: Plantação, Solitária, regime de trabalho e a nota do dia. As regras gerais chamam estas funções. */
 import{S,R,aviso,ganha,conta,premio,lim,rnd,um,fama,larga,rumo,vaiPara,paga,tal,dec,pg,tem,traco,valor,atende,duracao,molhado,quantos,tranca,confisca,comeca,sabe,niv,celasDe}from'./regras.js';
-import{REGIMES,CULTURAS,LAVOURA,SOLIT,FASES,vagaSol,ESTR}from'./dados.js';
+import{desconta}from'./obras.js';import*as Tu from'./turnos.js';import{REGIMES,CULTURAS,LAVOURA,SOLIT,FASES,vagaSol,ESTR}from'./dados.js';
 export const emDisc=p=>p.est==='algemado'||p.est==='escolta'||p.est==='solitaria';
 export const domado=p=>p.dom>=S.dias&&p.dom>0;
 export const regime=()=>tem('plantacao')?S.reg:0;
@@ -41,17 +41,17 @@ export function valvula(){if(!R.ramal)return false;R.ramal.f=R.ramal.f?0:1;retur
 export const custoRamal=()=>premio(12);
 export function consertaRamal(){if(!R.ramal||!paga(custoRamal()))return false;R.ramal=null;aviso('ramal',{ok:1});return true}
 function horta(dt){
-  if(!tem('plantacao'))return;const s=S.saf,f=FASES[R.f].id;
+  if(!tem('plantacao'))return;const s=S.saf;
   if(s.e===1&&!(R.ramal&&!R.ramal.f)){s.p+=dt*2.2*(molhado()?1.4:1)*(R.mod==='calor'&&!abrigo()&&!S.ob.sombrite?.7:1)*(S.hn>=2?1.35:1)/CULTURAS[S.cul].t;if(s.p>=100)avanca()}
   if(R.ramal){if((R.ramal.t-=dt*(S.ob.manut?1.6:1))<=0){R.ramal=null;aviso('ramal',{ok:1})}else if(!R.ramal.f)S.res.agua=Math.max(0,S.res.agua-.35*dt)}
   else if(S.dias>3&&(R.ramT-=dt)<=0){R.ramT=rnd(700,1200);R.ramal={t:75,f:0};aviso('ramal',{})}
   /* greve no canteiro: só nos regimes duros, no máximo uma vez por dia */
   const g=R.gre;if(g){if((g.t-=dt)<=0)decideGreve(false)}
-  else if(f==='plantio'&&regime()>0&&S.dias>2&&!R.crise&&R.greD!==S.dias&&R.ft<22){R.greD=S.dias;if(Math.random()<.1*regime()&&naHorta().length>2){R.gre={t:15,v:premio(45)};aviso('greve')}}
+  else if(Tu.blocosEm('plantio').length&&regime()>0&&S.dias>2&&!R.crise&&R.greD!==S.dias&&R.ft<22){R.greD=S.dias;if(Math.random()<.1*regime()&&naHorta().length>2){R.gre={t:15,v:premio(45)};aviso('greve')}}
 }
 const naHorta=()=>S.presos.filter(p=>p.et==='plantacao');
 export function decideGreve(sim){
-  const g=R.gre;if(!g||sim&&S.din<g.v)return false;R.gre=null;if(sim){S.din-=g.v;R.ten=Math.max(0,R.ten-5);aviso('greveFim',{sim});return true}
+  const g=R.gre;if(!g||sim&&S.din<g.v)return false;R.gre=null;if(sim){desconta('greve',g.v);R.ten=Math.max(0,R.ten-5);aviso('greveFim',{sim});return true}
   for(const p of naHorta().filter(p=>!domado(p)).slice(0,2)){larga(p);p.feito=true;castiga(p,'greve')}R.ten=Math.min(100,R.ten+20);R.dob=1;aviso('greveFim',{sim});return true;
 }
 
@@ -64,13 +64,8 @@ export function sobeSol(){if(!paga(custoSol()))return false;S.sol.n++;sabe(10);a
 export const castigoT=(grave,n=S.sol.n)=>SOLIT[n-1].t*(grave?1.5:1)/(1+.12*tal('ferro'));
 /* manda para a Solitária: algemado, espera guarda e vaga; nunca some nem trava */
 export function castiga(p,mot,grave=false){
-  if(!S.presos.includes(p)||p.ck||emDisc(p))return false;larga(p);p.mot=mot;p.grave=grave;p.est='algemado';p.t=0;p.esp=0;p.slot=-1;p.lug={...p.lug,pose:'algema'};
+  if(!S.presos.includes(p)||p.ck||emDisc(p))return false;larga(p);p.mot=mot;p.grave=grave;p.cap=0;p.est='algemado';p.t=0;p.esp=0;p.slot=-1;p.lug={...p.lug,pose:'algema'};
   p.ate=4*(1-.15*S.gr.radio)*(S.ob.disciplinar?.35:1)*(regime()>1?1.25:1)*(S.ob.passarela?.8:1);aviso('algemou',{p,mot});return true;
-}
-/* briga: vão os dois; com uma vaga só, vai quem começou */
-export function castigaBriga(g,arma){
-  const l=g.filter(p=>S.presos.includes(p)&&!p.ck),liv=S.sol.v-presosSol()-esperaSol(),ini=l.find(p=>traco(p,'brigao'))||l[0],q=liv===1?[ini]:l;
-  for(const p of l)if(!q.includes(p)||!p||!castiga(p,'briga',arma||traco(p,'reincidente')))rumo(p);
 }
 const escoltas=()=>S.presos.filter(p=>p.est==='escolta').length;
 export function escoltaJa(p){if(p.est!=='algemado')return false;p.ate=0;if(livreSol()<0)return false;leva(p);return true}
@@ -85,7 +80,7 @@ export function discPreso(p,dt){
   if(p.est==='solitaria'){p.nec.fome=Math.max(p.nec.fome,25);p.nec.hig=Math.max(p.nec.hig,20);if(p.t<=0)solto(p);return}
   if(p.est==='escolta'){if(p.t<=0){p.est='solitaria';p.dur=p.t=castigoT(p.grave);R.ten=Math.max(0,R.ten-3-.4*tal('ferro'));aviso('preso',{p})}return}
   p.esp+=dt;if(R.crise&&R.crise.k==='rebeliao')return;if((p.ate-=dt)<=0&&livreSol()>=0&&escoltas()<Math.max(1,S.g>>1)+(S.ob.disciplinar?1:0))leva(p);
-  else if(p.ate<=0&&livreSol()<0){if(!R.lot){R.lot=1;aviso('lotada')}if(p.esp>110){p.est='livre';p.t=0;R.ten=Math.min(100,R.ten+4);aviso('impune',{p});rumo(p)}}
+  else if(p.ate<=0&&livreSol()<0){if(!R.lot){R.lot=1;aviso('lotada')}/* pego em confusão espera mais e, se não couber mesmo, volta sem virar impune */if(p.cap&&p.esp>240){p.est='livre';p.t=0;p.cap=0;rumo(p)}else if(!p.cap&&p.esp>110){p.est='livre';p.t=0;R.ten=Math.min(100,R.ten+4);aviso('impune',{p});rumo(p)}}
 }
 export function voltaSol(p,seg){const i=livreSol();if(i<0||!(seg>0))return;p.slot=i;R.sol[i]=p;p.lug=vagaSol(i);p.est='solitaria';p.t=p.dur=seg}
 
@@ -97,13 +92,13 @@ export function acalma(){
 }
 
 /* ---------- virada do dia: chamada, meta, exemplo e boletim ---------- */
-export const meta=()=>tem('plantacao')?Math.max(2,Math.floor(Math.min(S.presos.length,atende('plantacao',duracao(FASES.find(f=>f.id==='plantio'))))*.5)):0;
+export const meta=()=>tem('plantacao')?Math.max(2,Math.floor((R.qd?S.bl.map((x,b)=>x.on?S.presos.filter(p=>p.cela>>3===b).length:0):[S.presos.length]).reduce((a,n)=>a+Math.min(n,atende('plantacao',duracao(FASES.find(f=>f.id==='plantio')))),0)*.5)):0;
 export const exemplar=()=>S.exe>=5;
 export function viraDia(){
   /* chamada: bloco completo rende; túnel adiantado aparece na falta */
   let n=0,falta=null;S.bl.forEach((x,b)=>{const l=x.on?S.presos.filter(p=>!p.ck&&p.cela>>3===b):[];if(l.length<2)return;const f=l.find(p=>p.tun>45);if(f)falta=falta||f;else if(!l.some(emDisc))n++});
   let v=0;if(S.dias>1&&n){v=premio(2*n);ganha(v,'disciplina')}
-  const m=meta(),sev=regime()>1&&R.metaD===S.reg;let multa=0;if(sev&&R.col<m){multa=Math.min(S.din*.1,premio(40));S.din-=multa;fama(-1.5);aviso('metaFalha',{m,c:R.col,multa})}
+  const m=meta(),sev=regime()>1&&R.metaD===S.reg;let multa=0;if(sev&&R.col<m){multa=Math.min(S.din*.1,premio(40));desconta('meta',multa);fama(-1.5);aviso('metaFalha',{m,c:R.col,multa})}
   const calmo=R.rec===0&&S.sem>0;S.exe=S.dias>1&&calmo&&tem('plantacao')?S.exe+1:0;if(S.exe===5)aviso('exemplar');
   if(tem('plantacao')&&S.dias>2){const p=[R.col>=m,R.rec<=1+(S.presos.length>>3)&&S.sem>0,R.renda>=(S.bol.r||0)*.97],k=p.filter(Boolean).length;S.bol={n:k>2?'A':k>1?'B':'C',p:p.map(x=>x?1:0),r:R.renda,c:R.col,x:R.rec};if(k>2){fama(.4);R.revT*=.9;R.carT*=.9}aviso('boletim',{...S.bol,v,n2:n})}
   R.col=0;R.rec=0;R.lot=0;R.metaD=S.reg;if(falta&&!R.crise&&Math.random()<.5)comeca('tunel',falta);
