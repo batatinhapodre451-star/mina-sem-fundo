@@ -8,6 +8,8 @@ Tycoon de prisão em 3D visto de cima, feito para abrir por link no celular e no
 - `js/disciplina.js`: Plantação, Solitária, regime, greve e boletim.
 - `js/prestigio.js`: o que cada presídio libera, beliches e presos de alta periculosidade. Metas e listas em `PREST`, `LIBERA` e `META_UN`, no `dados.js`.
 - `js/obras.js`: contas do dia, limite de nível e reformas.
+- `js/vocacao.js`: a vocação de cada presídio, os selos e a carta do governo.
+- `js/egressos.js`, `js/rua.js` e `js/jornal.js`: as lojas dos ex-presos, a rua em 3D e o Diário.
 - `js/turnos.js` e `js/quadro.js`: horário de cada bloco e o quadro.
 - `js/estruturas.js` e `js/anexo.js`: Sala de espera, Cantina, Reciclagem, Câmeras e Escola técnica.
 - `js/combate.js`: vida, golpes, rendição e bônus de captura.

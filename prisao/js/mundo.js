@@ -3,7 +3,7 @@ import*as T from'../lib/three.min.js';
 import*as A from'./arte.js';
 import*as V from'./prestigio.js';import{CHEFES,periodo,FACCOES,UNIDADES,ESTR,NIVEIS,SKINS,SALAS,PRISOES,ETAPAS,BLOCOS,FASES,cela}from'./dados.js';import*as Es from'./estruturas.js';import{temArte,arteDe}from'./anexo.js';
 import{S,R,usa,oferta,ouvintes,lim,rnd,ef,temSala,livres,guarda,estresse,molhado}from'./regras.js';
-import{G,vis,visG}from'./gente.js';import{barras,foco}from'./combate.js';import{avanca}from'./padroes.js';import{padraoB,padraoS}from'./obras.js';import*as Ca from'./canteiro.js';
+import{G,vis,visG}from'./gente.js';import{barras,foco}from'./combate.js';import{avanca}from'./padroes.js';import{padraoB,padraoS}from'./obras.js';import*as Ca from'./canteiro.js';import*as Ru from'./rua.js';import*as Eg from'./egressos.js';
 const tela=document.querySelector('#tela'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,calma=()=>quieto||S.opts.calma,dedo=matchMedia('(pointer:coarse)').matches;let leve=false;
 const REND=new T.WebGLRenderer({canvas:tela,antialias:true,powerPreference:'high-performance'});
 /* a sombra é só do cenário parado e só é refeita quando algo muda; gente e veículo levam um disco escuro */
@@ -35,14 +35,16 @@ export const longe=()=>vista.d>(W<H?96:70);
 let chaoB=null,chaoD='',est=null,exe=null,rede=null;const obras={},amb=()=>S.pr?'ilha':UNIDADES[S.un%UNIDADES.length].id,mar=()=>amb()==='ilha';
 function refazObra(k){larga(obras[k]);delete obras[k];if(S.ob[k]){obras[k]=A.estrutura(k);C.add(obras[k])}sujo()}
 function refazRede(){larga(rede);rede=null;if(tec){rede=A.redes();C.add(rede)}}
-function refazBase(){const asa=V.oeste(),nx=Es.anexo(),kb=amb()+asa+nx;if(chaoD!==kb){larga(chaoB);chaoB=A.base(amb(),asa,nx);sol.shadow.camera.top=nx?35:27;C.add(chaoB);chaoD=kb;sol.shadow.camera.left=asa?-66:-36;sol.shadow.camera.updateProjectionMatrix();for(const h of FEIXE)if(h.i!==1)h.o.position.x=asa?-57.5:-28.7;busN=-1;for(const o of carros)o.visible=!mar()}if(est){larga(est);est=null}if(S.perm.estatua&&!S.pr){est=A.estatua();C.add(est)}refazExe()}
+/* a placa muda com a vocação e com os selos */
+let pvo=null,pvoD='';function refazPortao(ja){const k=S.pr||!S.un?'':S.voc+JSON.stringify(S.selos);if(k===pvoD&&!ja)return;if(pvo){larga(pvo);pvo.material.map.dispose();pvo.material.dispose()}pvo=A.portao();pvoD=k;if(pvo)C.add(pvo)}
+function refazBase(){refazPortao();const asa=V.oeste(),nx=Es.anexo(),kb=amb()+asa+nx;if(chaoD!==kb){larga(chaoB);chaoB=A.base(amb(),asa,nx);sol.shadow.camera.top=nx?35:27;C.add(chaoB);chaoD=kb;sol.shadow.camera.left=asa?-66:-36;sol.shadow.camera.updateProjectionMatrix();for(const h of FEIXE)if(h.i!==1)h.o.position.x=asa?-57.5:-28.7;busN=-1;for(const o of carros)o.visible=!mar()}if(est){larga(est);est=null}if(S.perm.estatua&&!S.pr){est=A.estatua();C.add(est)}refazExe();Ru.refaz(C,amb())}
 function refazExe(){const v=S.exe>=5;if(!!exe===v)return;if(exe){larga(exe);exe=null}else{exe=A.exemplar();C.add(exe)}sujo()}
 const salas={},blocos=[],bus=new T.Group();C.add(bus);let busN=-1;
 const larga=o=>{if(!o)return;o.parent&&o.parent.remove(o);o.traverse(q=>{if(q.isMesh&&q.geometry)q.geometry.dispose()})};
 const selo=(txt,x,y,z,s=1)=>{const c=document.createElement('canvas');c.width=320;c.height=80;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,fog:false,toneMapped:false}));o.scale.set(3.2*s,.8*s,1);o.position.set(x,y,z);o.renderOrder=5;
   o.pinta=()=>{g.clearRect(0,0,320,80);g.font="42px 'Lilita One',sans-serif";const w=Math.min(312,g.measureText(txt).width+36);g.fillStyle='#fffffff0';g.beginPath();g.roundRect(160-w/2,6,w,66,22);g.fill();g.fillStyle='#1b2a4a';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,160,41,w-24);t.needsUpdate=true};o.pinta();return o};
 const placas={};
-export const limpaPlacas=()=>{for(const k in placas)placas[k].pinta()};
+export const limpaPlacas=()=>{for(const k in placas)placas[k].pinta();Ru.pinta();refazPortao(true)};
 /* centro de cada lugar, para câmera, balão e placa */
 export function centro(id){if(id==='bus')return[8,15];if(/^b\d$/.test(id)){const b=+id[1],c=cela(Math.min(b*8+7,Math.max(b*8,S.celas-1))),d=cela(b*8);return[(c.x+d.x)/2,c.z]}const d=SALAS[id];return[(d.x0+d.x1)/2,(d.z0+d.z1)/2]}
 function refazSala(s){larga(salas[s]);const g=!V.libera(s)||Es.oculta(s)?new T.Group():temSala(s)?temArte(s)&&!(s==='cantina'&&padraoS(s))?arteDe(s):A.sala(s):A.salaVazia(s);salas[s]=g;g.userData.pulo=0;C.add(g);if(temSala(s)&&!placas[s]){const d=SALAS[s];placas[s]=selo(d.nome,(d.x0+d.x1)/2,s==='agua'||s==='luz'?.7:1.5,d.cima?d.z1-.2:d.z1-.4,s==='agua'||s==='luz'?.85:1);C.add(placas[s])}sujo()}
@@ -205,7 +207,7 @@ ouvintes.push((n,d)=>{
   if(n==='bloco'){refazBloco(d.b);refazBloco(Math.min(3,d.b+1));const[x,z]=centro('b'+d.b);poeira(x-6,x+6,z-1,z+1);solta(x,2,z,40,FESTA,6)}
   if(n==='cela'){const b=d.c>>3,o=cela(d.c);refazBloco(b);if(S.celas%8===0&&b<BLOCOS.length-1)refazBloco(b+1);poeira(o.x-1.5,o.x+1.5,o.z0,o.z1);solta(o.x,1.6,o.z,18,FESTA,4)}
   if(n==='mobilia'){mudou.add(d.b);const k=d.b*8;for(let c=k;c<Math.min(k+8,S.celas);c++)if(!(d.c>=0)||d.c===c){const o=cela(c);solta(o.x,1,o.z,3,FESTA,3)}}
-  if(n==='programa'){refazSala('patio')}if(n==='estatua')refazBase();if(n==='apreendeu'){const v=vis(d.p);if(v)solta(v.x,1.8,v.z,10,['#ffd52e','#e8425a'],3)}
+  if(n==='vocacao')refazPortao();if(n==='programa'){refazSala('patio')}if(n==='estatua')refazBase();if(n==='apreendeu'){const v=vis(d.p);if(v)solta(v.x,1.8,v.z,10,['#ffd52e','#e8425a'],3)}
   if(n==='geral')for(const p of G)if(p.tipo==='guarda')solta(p.x,2,p.z,4,['#ffffff','#ffd52e'],3);
   if(['guarda','treino','equipou'].includes(n)){refazSala('guarda');pulo('guarda',.5);for(const p of G)if(p.tipo==='guarda'&&n==='equipou')solta(p.x,2,p.z,6,['#ffd52e','#ffffff'],3);solta(23,2,6,14,FESTA,4)}
   if(n==='onibus'){refazBus();solta(bus.position.x,3,16.6,16,FESTA,4)}
@@ -218,6 +220,7 @@ ouvintes.push((n,d)=>{
   if(n==='reparou'){if(d.todos)for(let b=0;b<BLOCOS.length;b++)mudou.add(b);else{mudou.add(d.b);if(d.c!=null){const o=cela(d.c);solta(o.x,1,o.z,14,['#4fe08a','#ffffff'],4)}}}
   if(['ala','bloco','cela'].includes(n))refazRede();
   if(n==='beliche'){refazBloco(d.b);const[x,z]=centro('b'+d.b);solta(x,2,z,44,FESTA,6)}if(n==='levantou'){solta(d.c.x,1.6,d.c.z,22,['#ff2a3c','#ffd52e','#ffffff'],5);if(!calma())treme=.45}if(n==='derrubou'&&!calma())treme=.35;if(n==='guardaCaiu'){const v=visG(d.i);if(v)for(let i=0;i<9;i++)po(v.x+rnd(-.4,.4),.25,v.z+rnd(-.4,.4),'#efe4cd',1.1)}if(n==='rendeu'){const v=vis(d.p);if(v)solta(v.x,1.6,v.z,7,['#ffffff','#ffd52e'],3)}if(n==='entrou')for(const p of d.l){const v=vis(p);if(v)solta(v.x,2,v.z,8,['#ff8a2b','#ffffff'],3)}
+  if(n==='loja'){Ru.refaz(C,amb());const[x,z]=Ru.lugar(d.k);solta(x,2,z,40,FESTA,5);if(d.n===1)poeira(x-2,x+2,z-1.5,z+1.5)}
   if(n==='missao')solta(vista.x,3,vista.z,40,FESTA,6);if(n==='crise'&&(d.k==='rebeliao'||d.k==='chefe')&&!calma())treme=.7;
 });
 
@@ -233,7 +236,7 @@ function toque(x,y){
   if(dist(bus.position.x,1.4,16.6)<44)return escolhe('lugar','bus');
   /* gente só de perto, para não atrapalhar o toque na sala */
   if(vista.d<(W<H?52:40)){let m=null,md=24;for(const p of G)if(p.q&&S.presos.includes(p.q)){const d=dist(p.x,1.1,p.z);if(d<md){md=d;m=p}}for(const p of G)if(p.tipo==='guarda'){const d=dist(p.x,1.1+(p.y||0),p.z);if(d<md){md=d;m=p}}if(m)return m.q?escolhe('preso',m.q):escolhe('guarda',m.i)}
-  const m=alvo(x,y);escolhe(m?'lugar':'nada',m);
+  const m=alvo(x,y);if(!m&&Ru.acha(raio))return escolhe('lugar','rua');escolhe(m?'lugar':'nada',m);
 }
 const dedos=new Map();let moveu=0,pinca=0,inercia=[0,0];
 const xy=e=>{const b=tela.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -257,7 +260,7 @@ const ceuA=new T.Color(PRISOES[0].ceu),solA=new T.Color('#fff0d2'),aux=new T.Col
 export function desenha(dt){
   if(mudou.size){for(const b of mudou)refazBloco(b);mudou.clear()}
   T0+=dt;const t=T0,f=FASES[R.f].id;
-  vista.ax=lim(vista.ax,V.oeste()?-55:-27,46);vista.az=lim(vista.az,Es.anexo()?-33:-29,18);const k=1-Math.exp(-dt*9);vista.x+=(vista.ax-vista.x)*k;vista.z+=(vista.az-vista.z)*k;vista.d+=(vista.ad-vista.d)*k;
+  vista.ax=lim(vista.ax,V.oeste()?-55:-27,46);vista.az=lim(vista.az,Es.anexo()?-33:-29,Eg.mostra()?31:18);const k=1-Math.exp(-dt*9);vista.x+=(vista.ax-vista.x)*k;vista.z+=(vista.az-vista.z)*k;vista.d+=(vista.ad-vista.d)*k;
   treme=Math.max(0,treme-dt);const tr=treme?Math.sin(t*55)*treme*.22:0;
   const al=alvoS&&alvoS();if(alvoS&&!al)alvoS=null;mix+=((al?1:0)-mix)*(1-Math.exp(-dt*3.2));if(mix<.002)mix=0;if(al){vista.ax=al.x;vista.az=al.z}
   v3.set(vista.x+DIR.x*vista.d+tr,DIR.y*vista.d,vista.z+DIR.z*vista.d);
@@ -273,7 +276,7 @@ export function desenha(dt){
   /* o sol só muda de lugar com a luz dele apagada: a sombra não anda aos pulos */
   if(MX.k!==pe){MX.v-=dt/1.6;if(MX.v<=0){MX.v=0;MX.k=pe;sol.position.set(L0[6],L0[7],L0[8]);sujo()}}else MX.v=Math.min(1,MX.v+dt/1.6);
   C.background=ceu;C.fog.color.copy(ceu);sol.color.copy(solA);sol.intensity=LA.i*(.4+.6*fa)*MX.v;hemi.intensity=(LA.h+(1-MX.v)*.35*LA.i)*fa;C.environmentIntensity=(.5-.36*noite)*fa;
-  if(vidroVelho)refazVidro();A.BRILHO.value=(.42+.75*noite)*(.35+.65*fa);LUZP.visible=LUZP.count>0&&noite>.03;LUZP.material.opacity=noite*.5*fa;POCA.visible=noite>.03;POCA.material.opacity=noite*.36*lim((fa-.5)*2.6,0,1);holofotes(dt,t);AGUA.visible=AGUA2.visible=mol>.02;AGUA.material.opacity=mol*.34;
+  if(vidroVelho)refazVidro();A.BRILHO.value=(.42+.75*noite)*(.35+.65*fa);LUZP.visible=LUZP.count>0&&noite>.03;LUZP.material.opacity=noite*.5*fa;Ru.noite(noite);POCA.visible=noite>.03;POCA.material.opacity=noite*.36*lim((fa-.5)*2.6,0,1);holofotes(dt,t);AGUA.visible=AGUA2.visible=mol>.02;AGUA.material.opacity=mol*.34;
   /* raio-X: as paredes descem de leve. de muito perto acontece sozinho */
   const ab=rx||tec||vista.d<(W<H?27:21)&&!mix;alturaC+=((ab?.8:3.4)-alturaC)*(1-Math.exp(-dt*5));A.corte.constant=alturaC;tecnicos(t);
   /* portão duplo: um lado só abre com o outro fechado */

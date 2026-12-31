@@ -1,6 +1,6 @@
 /* Liga tudo: salvamento, relógio e teclado. */
 import*as Q from'./regras.js';import{S}from'./regras.js';
-import{tickGente,posiciona}from'./gente.js';import*as Mu from'./mundo.js';import*as Te from'./tela.js';import*as Di from'./direcao.js';import'./contratos.js';import{gira}from'./giro.js';import{tique,aberto}from'./desafios.js';import{VERSAO,conta}from'./diagnostico.js';
+import{tickGente,posiciona}from'./gente.js';import*as Mu from'./mundo.js';import*as Te from'./tela.js';import*as Di from'./direcao.js';import*as Jo from'./jornal.js';import'./contratos.js';import{gira}from'./giro.js';import{tique,aberto}from'./desafios.js';import{VERSAO,conta}from'./diagnostico.js';
 const CH='xilindro-1',CP=CH+'-copias',le=k=>{try{return localStorage.getItem(k)}catch(e){return null}},grava=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){/* sem espaço: abre mão das cópias antigas, nunca do jogo de agora */if(k===CH||k===CI)try{localStorage.removeItem(CP);localStorage.setItem(k,v)}catch(x){}}};
 let copias=[];try{copias=(JSON.parse(le(CP))||[]).filter(c=>c&&c.s)}catch(e){}
 const CI=CH+'-ilha';
@@ -18,8 +18,8 @@ function viaja(){
 }
 Te.aoViajar(viaja);
 let parou=S.quando;
-function voltou(){if(!parou)return;const s=(Date.now()-parou)/1000,h=Q.horasFora()*3600;parou=0;const v=Q.fora(s);if(v>0)Te.janela('A prisão não parou',`Você ficou ${Te.tempo(s)} fora${s>h?`, e ela rende por até ${Te.tempo(h)}`:''}. A equipe juntou:`,Q.din(v))}
-Q.ouvintes.push(n=>{if(['ala','bloco','cela','missao','saiu','programa','equipou','marco','estrutura','contrato','separou','x9','lavoura','solitaria','regime','obra','reforma','conta'].includes(n))guarda()});
+function voltou(){if(!parou)return;const s=(Date.now()-parou)/1000,h=Q.horasFora()*3600;parou=0;const ob=S.rf.map(o=>o.id),v=Q.fora(s);if(v>0)Te.janela('A prisão não parou',Jo.capaVolta(Te.tempo(s),s>h?Te.tempo(h):'',v,ob.filter(i=>!S.rf.some(o=>o.id===i))),'')}
+Jo.ligar();Q.ouvintes.push(n=>{if(['loja','ala','bloco','cela','missao','saiu','programa','equipou','marco','estrutura','contrato','separou','x9','lavoura','solitaria','regime','obra','reforma','conta'].includes(n))guarda()});
 Mu.refaz();posiciona();Te.aplica();
 Te.aoTrocar(n=>{n.pr=0;const c={t:Date.now(),s:Q.codifica()};copias=copias[0]?[c,...copias.slice(1)]:[c];grava(CP,JSON.stringify(copias));Q.poeEstado(n);Mu.refaz();posiciona();Te.aplica();guarda();Te.avisa('Pronto!')});
 Mu.aoEscolher((t,o)=>{if(t==='crise')Q.bate();else if(t==='falha')Q.religa();else if(t==='preso')Te.abre(o.id);else if(t==='guarda')Te.abre('g'+o);else if(t==='lugar')Te.abre(o);else Te.fecha()});

@@ -1,11 +1,11 @@
 {
-  "versao": "3.3.0",
+  "versao": "3.4.0",
   "novidades": [
-    "Reformas: leve a cela ou a sala ao nível 50 e reforme. Itens novos, mais espaço e visual novo",
-    "Cada bloco tem o próprio horário: acabou o amontoado no refeitório",
-    "Água e energia são cobradas às 12:00, e salários às 0:00. Veja o extrato em Contas",
-    "Presos e guardas agora têm vida e brigam entre si",
-    "Capturou fujão ou rebelde: ele vai para a Solitária e você ganha bônus",
-    "Cinco estruturas novas: Sala de espera, Cantina, Reciclagem, Câmeras e Escola técnica"
+    "Vida nova: quem sai reabilitado volta e abre um negócio na rua da prisão. Cada loja ajuda uma parte do presídio",
+    "Diário do Xilindró: todo dia, uma manchete e a conta de quanto entrou, quanto você investiu e quanto foi para as contas",
+    "Vocação: do 2º presídio em diante, escolha entre Colônia agrícola, Casa de recomeço e Segurança máxima. Concluir vale selo e estrela",
+    "Gemas com mais uso: termine uma obra na hora, troque as ofertas de contrato ou melhore as lojas da rua",
+    "A meta de cada presídio caiu 40%, e sala que estava atrás das outras agora melhora a cada nível",
+    "Contratos e prêmios do Passe foram acertados: pagam menos dinheiro, e o Passe dá mais kits de treino"
   ]
 }

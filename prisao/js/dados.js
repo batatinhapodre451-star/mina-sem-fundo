@@ -60,7 +60,7 @@ export const CELAS=48,CELA={c:40,r:1.7};
 /* renda de cada presídio da rede; depois do último, 2,2 vezes por unidade */
 export const PAGA_UN=[1,3,8,20,50];
 /* meta: dinheiro ganho no presídio atual. f: quanto a meta cresce a cada um */
-export const META_UN={t:2e8,f:25};
+export const META_UN={t:1.2e8,f:25};
 /* a partir de qual presídio (0 é o primeiro) cada coisa aparece */
 export const LIBERA={beliche:1,oeste:1,g_medico:1,academia:2,arsenal:2,chefes:2,g_blindado:2,g_atirador:2,b4:3,g_comandante:3,b5:4};
 export const PREST=[null,
@@ -150,9 +150,10 @@ export const CONQ=[{id:'reab',nome:'Segunda chance',txt:n=>`Reabilite ${n} preso
 export const DECRETOS={racao:{nome:'Ração reforçada',ic:'comida',bom:'Tensão 30% menor',mau:'Tudo paga 8% a menos'},extra:{nome:'Hora extra',ic:'chave',bom:'Trabalho paga 40% a mais',mau:'Tensão +10'},visita:{nome:'Visita ampliada',ic:'equipe',bom:'Reabilitação 25% mais rápida',mau:'50% mais objetos proibidos'},toque:{nome:'Toque de recolher',ic:'lua',bom:'40% menos confusão',mau:'Reabilitação 25% mais lenta'},enxada:{nome:'Turno de enxada',ic:'pilha',bom:'Plantação paga 60% a mais e dobra as caixas',mau:'Recusa +15% e tensão +10'},racional:{nome:'Racionamento',ic:'gota',bom:'Gasta 25% menos água e energia',mau:'Tensão +7'},triagem:{nome:'Triagem rápida',ic:'relogio',bom:'Check-in 25% mais rápido',mau:'50% mais objetos proibidos'}};
 /* passe: 30 patamares por temporada. os pontos vêm dos presos reabilitados */
 export const passo=n=>5+Math.floor(1.5*(n-1)),PASSE_N=30;
-const G1=[['din',10],['kit',1],['gem',5],['din',15],['bau',1]],V1=[['gem',15],['din',20],['kit',2],['gem',20],['bau',2]];
-const G2={1:[['din',5],['kit',2]],5:[['porta',4]],10:[['k9']],20:[['canhao']],30:[['estatua']]},V2={1:[['gem',50]],5:[['skin','swat']],10:[['renda']],20:[['lenda']],30:[['skin','ouro']]};
-export const premioPasse=(n,vip)=>(vip?V2:G2)[n]||[(vip?V1:G1)[n%5]];
+/* junto do dinheiro vai sempre um kit de treino */
+const G1=[['din',4],['kit',1],['gem',5],['din',6],['bau',1]],V1=[['gem',15],['din',8],['kit',2],['gem',20],['bau',2]];
+const G2={1:[['din',2],['kit',2]],5:[['porta',4]],10:[['k9']],20:[['canhao']],30:[['estatua']]},V2={1:[['gem',50]],5:[['skin','swat']],10:[['renda']],20:[['lenda']],30:[['skin','ouro']]};
+export const premioPasse=(n,vip)=>(vip?V2:G2)[n]||(p=>p[0]==='din'?[p,['kit',1]]:[p])((vip?V1:G1)[n%5]);
 export const METAS_ILHA=[[3,['gem',20]],[8,['bau',2]],[15,['ilha']],[25,['skin','ilha']],[40,['lenda']]];
 export const SONO={v:14,t:20};
 /* guarda: tudo aparece no boneco */

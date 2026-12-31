@@ -1,0 +1,30 @@
+// Economia da 3.4.0: Adiantar, contratos, passe, obra na hora, carta e vocação. Uso: node prisao/ferramentas/testar-economia34.mjs [saves da 3.3.0...]
+import fs from'fs';import*as Q from'../js/regras.js';import*as O from'../js/obras.js';import*as V from'../js/prestigio.js';import*as D from'../js/direcao.js';import*as K from'../js/contratos.js';import*as Vo from'../js/vocacao.js';import*as Z from'../js/disciplina.js';import{premioPasse,ETAPAS}from'../js/dados.js';
+Q.relogio.on=false;let c=0,x=0;const ok=(n,v,d='')=>{v?c++:x++;console.log(v?'ok  ':'ERRO',n,d)},S=()=>Q.S;
+const volta=()=>Q.poeEstado(Q.decodifica(Q.codifica())),anda=s=>{for(let i=0;i<s*10;i++)Q.tick(.1)};
+function nova(un=1){Q.poeEstado(Q.novoJogo());const s=S();s.un=un;s.dias=6;s.rep=100;s.din=1e30;for(const e in ETAPAS)Q.abreAla(e);while(Q.maisCela());if(un){Q.abreBloco(1);while(Q.maisCela());V.beliche(0);V.beliche(1)}s.g=8;s.eq=3;s.tr=6;s.agua=s.luz=30;s.bus=8;anda(500);return s}
+const inaug=k=>{S().total=S().run.t+Q.metaUn()*1.01;Q.R.crise=null;const n=Q.inaugura(k);if(n)Q.poeEstado(n);return n};
+/* ---------- adiantar ---------- */
+nova();{const s=S();s.gem=500;const l=[];for(let i=0;i<3;i++){l.push(D.precoG('hora'));D.compraGema('hora');if(!i)volta()}ok('Adiantar custa 20, 40, 60, mesmo salvando no meio',l.join()==='20,40,60'&&S().gem===380&&S().run.h===3);
+  const t=S().total,v=D.adianta();D.compraGema('hora');const r=Q.rendaDia()/Q.dia()*600;ok('Adiantar rende até 10 minutos, com teto de 35% da meta',Math.abs(S().total-t-v)<v*1e-6&&Math.abs(v/(Q.podeUn()?r:Math.min(r,Q.metaUn()*.35))-1)<1e-6&&(Q.podeUn()||D.adianta()<=Q.metaUn()*.4));S().gem=99;ok('sem gema não adianta nem cobra',D.compraGema('hora')===null&&S().gem===99);
+  inaug('colonia');ok('o preço volta a 20 ao inaugurar',D.precoG('hora')===20&&!S().run.h)}
+/* ---------- contratos ---------- */
+nova();{const s=S();s.ct=[{id:'at',n:600,k:2,b:0,p:0,bau:0}];s.of=[{id:'reab',n:8,k:0,b:0,p:0,bau:0}];volta();ok('contrato antigo guarda alvo e prêmio',S().ct[0].n===600&&K.premioC(S().ct[0]).min===30&&K.premioC(S().of[0]).min===6);
+  S().rep=60;let bom=true,vi=0;for(let i=0;i<60;i++)for(const q of K.ofertas(true)){const n={reab:[8,15,25],at:[150,300,600],apre:[4,8,14]}[q.id];if(n){vi++;bom&&=q.n===Math.ceil(n[q.k]*V.lugares()/16)}bom&&=K.premioC(q).min===[5,10,18][q.k]}ok('contrato novo cresce com as camas',bom&&vi>20,`${V.lugares()} camas`);
+  K.aceita(0);const fo=()=>S().ct.map(q=>[q.id,q.n,q.k,q.m,q.b,q.bau].join()).join(';'),a=fo();volta();ok('contrato novo sobrevive ao save',fo()===a&&S().ct.some(q=>q.m));S().gem=5;const antes=S().of.map(q=>q.id+q.n).join();ok('trocar ofertas custa 5',K.trocaOfertas()&&S().gem===0&&S().of.length>=3&&!K.trocaOfertas(),antes&&'')}
+/* ---------- passe e obra ---------- */
+{let bom=true;for(let n=2;n<=30;n++)for(const v of[false,true]){const l=premioPasse(n,v);if(l.some(p=>p[0]==='din'))bom&&=l.some(p=>p[0]==='kit')}ok('dinheiro do passe vem com kit',bom&&premioPasse(1,false).length===2)}
+nova();{const s=S();s.et.banho.n=50;s.gem=1;ok('começa a obra',O.reforma('banho'));ok('sem gema a obra segue',!O.terminaJa('banho')&&s.gem===1);s.gem=50;const g=O.gemaObra('banho');ok('terminar agora entrega e cobra uma vez',O.terminaJa('banho')&&s.ps.banho===1&&s.gem===50-g&&!O.terminaJa('banho')&&s.gem===50-g&&g===2)}
+/* ---------- piso ---------- */
+nova(4);{const s=S();s.et.comida.n=100;s.et.cozinha.n=1;const a=Q.valor('cozinha'),b=Q.valor('cozinha',50);ok('sala atrás das outras melhora a cada nível',b>a*1.4&&Q.valor('cozinha',2)>a);s.et.banho.n=1;const p=Q.valor('banho');ok('o Banho acompanha o Refeitório',p>Q.valor('comida')*.2)}
+/* ---------- carta ---------- */
+nova();{const o=JSON.parse(Q.codifica());delete o.v34;delete o.voc;delete o.selos;o.gem=7;Q.poeEstado(Q.decodifica(JSON.stringify(o)));ok('save antigo recebe a carta',Vo.temCarta());Vo.pegaCarta();ok('+100 gemas, uma vez só',S().gem===107&&!Vo.pegaCarta()&&S().gem===107);volta();ok('reabrir não repete',!Vo.temCarta()&&S().gem===107);inaug('maxima');ok('inaugurar não repete',!Vo.temCarta());Q.poeEstado(Q.novoJogo());S().dias=9;ok('jogo novo não tem carta',!Vo.temCarta())}
+/* ---------- vocação ---------- */
+nova(1);{ok('save no 2º presídio escolhe de graça, uma vez',Vo.podeEscolher()&&!Vo.escolhe('nada')&&!Vo.escolhe('toString')&&Vo.escolhe('colonia')&&!Vo.escolhe('maxima')&&S().voc==='colonia');
+  const h=Q.valor('plantacao');S().voc='';ok('Colônia: horta paga mais',Math.abs(h/Q.valor('plantacao')-Vo.VOC.colonia.horta)<1e-9);const b=Q.bonusSaida();S().voc='recomeco';ok('Recomeço: bônus de saída maior',Math.abs(Q.bonusSaida()/b-Vo.VOC.recomeco.saida)<1e-9);S().voc='maxima';S().rep=100;const z=Q.chanceNv();S().voc='';ok('Máxima: mais presos perigosos com reputação 100',z[3]>Q.chanceNv()[3]*1.05);
+  S().voc='x<b>';volta();ok('vocação inválida vira vazio',S().voc===''&&Vo.horta()===1);S().selos={colonia:99,nada:1};volta();ok('selos lidos com limite',JSON.stringify(S().selos)==='{"colonia":2}');S().selos={}}
+{const l=[];nova(1);Vo.escolhe('colonia');for(let i=0;i<4;i++){S().total=S().run.t+Q.metaUn()*1.01;const e=S().ed,b=Q.estrelasUn();Q.R.crise=null;Q.poeEstado(Q.inaugura('colonia'));l.push(S().ed-e-b)}ok('selo paga na 1ª e na 2ª vez, nunca na 3ª',l.join()==='1,1,0,0'&&S().selos.colonia===2);ok('Colônia já abre com a Plantação',!!S().et.plantacao);S().total=S().run.t+Q.metaUn()*2;const a=Q.codifica();ok('vocação desconhecida não inaugura nem mexe no jogo',Q.inaugura('zzz')===null&&JSON.parse(Q.codifica()).ed===JSON.parse(a).ed)}
+nova(1);{S().voc='colonia';S().pr=1;ok('a Ilha de Ferro não tem vocação',Vo.voc()===null&&!Vo.podeEscolher());S().pr=0}
+/* ---------- saves da 3.3.0 ---------- */
+for(const f of process.argv.slice(2)){const t=fs.readFileSync(f,'utf8'),o=JSON.parse(t);if(o.v34)continue;Q.poeEstado(Q.decodifica(t));const s=S(),n=f.split('/').pop();ok('save antigo intacto: '+n,s.din===o.din&&s.ed===o.ed&&s.est===o.est&&s.un===o.un&&s.kit===o.kit&&JSON.stringify(s.frj)===JSON.stringify(o.frj)&&Vo.pegaCarta()&&s.gem===o.gem+100,Q.din(Q.R.renda*60)+'/min')}
+console.log(`\n${c} certos, ${x} errados`);process.exit(x?1:0);

@@ -1,6 +1,6 @@
 /* Modelos 3D: tudo montado com formas simples, juntadas por peça para pesar pouco. */
 import*as T from'../lib/three.min.js';
-import{SALAS,ETAPAS,BLOCOS,MESAS,CELAS,cela,vaga,vagaSol,etapasDa,ladoB,MESASO}from'./dados.js';import*as V from'./prestigio.js';import{blocoP}from'./acabamento.js';import{chao as anexoChao}from'./anexo.js';import{anexo,ANEXO}from'./estruturas.js';import{salaP,temAcabamento}from'./salas.js';import{padraoB,padraoS}from'./obras.js';
+import{SALAS,ETAPAS,BLOCOS,MESAS,CELAS,cela,vaga,vagaSol,etapasDa,ladoB,MESASO}from'./dados.js';import*as V from'./prestigio.js';import*as Vo from'./vocacao.js';import{blocoP}from'./acabamento.js';import{chao as anexoChao}from'./anexo.js';import{anexo,ANEXO}from'./estruturas.js';import{salaP,temAcabamento}from'./salas.js';import{padraoB,padraoS}from'./obras.js';
 import{S,R,temSala,tem,marcos,lim,niv,tal}from'./regras.js';
 const cor=new T.Color(),m4=new T.Matrix4(),e3=new T.Euler(),q4=new T.Quaternion();
 const guard={};const geo=(k,f)=>guard[k]||(guard[k]=(g=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');if(g.groups)g.clearGroups();return g})(f()));
@@ -201,6 +201,18 @@ export function bloco(b){const fx=[1e9,-1e9,0,0];
 const palma=(m,x,z,s)=>{for(let i=0;i<5;i++)m.cl(.15*s,.19*s,.75*s,i%2?'#a8743f':'#96683a',x+i*i*.03*s,.35*s+i*.7*s,z,8);for(let i=0;i<7;i++){const a=i*.9;m.poe(geo('folha',()=>new T.SphereGeometry(1,8,5)),i%2?'#3f9a4a':'#57b85c',x+.5*s+Math.cos(a)*.95*s,3.7*s,z+Math.sin(a)*.95*s,0,-a,-.35,1.15*s,.08*s,.3*s)}m.es(.16*s,'#6d4a2c',x+.6*s,3.4*s,z+.2)};
 export function estatua(){const m=N();m.cx(2,.5,1.6,'#c9c5bc',0,.25,0,.06).cx(1.5,.9,1.1,'#ddd8cc',0,.9,0,.05).cx(1,.3,.03,'#c9973a',0,.95,.57,.02).cp(.32,.2,'#e0a51f',0,2.1,0,1,.7).es(.3,'#e0a51f',0,2.85,0).cl(.34,.3,.16,'#c98a10',0,3.1,0,14).cp(.09,.5,'#e0a51f',.42,2.6,0,1,1,.3).cp(.09,.45,'#e0a51f',-.4,2,0).cp(.12,.3,'#c98a10',.15,1.55,0).cp(.12,.3,'#c98a10',-.15,1.55,0).es(.16,'#ffe98a',.42,3.05,.15);const g=new T.Group();g.add(m.malha(fixo));g.position.set(-14.5,0,12.8);return g}
 /* ---------- prédio, muro e rua ---------- */
+/* placa e bandeiras da vocação no portão: uma malha e uma textura só. medalhas são os selos já ganhos */
+export function portao(){
+  const v=Vo.voc();if(!v)return null;
+  const mp=tex(512,256,g=>{
+    g.fillStyle='#1b2a4a';g.fillRect(0,0,512,256);g.fillStyle='#ffffff';g.fillRect(8,8,496,144);g.fillStyle=v.cor;g.fillRect(16,16,480,128);
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const gl=Object.entries(Vo.VOC).filter(([k])=>S.selos[k]);let q=66;do g.font=`${q}px 'Lilita One',Nunito,sans-serif`;while(g.measureText(v.nome).width>456&&(q-=2)>20);g.fillText(v.nome,256,gl.length?58:82);
+    gl.forEach(([k,c],i)=>{const x=256+(i-(gl.length-1)/2)*62;g.fillStyle=S.selos[k]>1?'#ffc61a':'#dfe5ee';g.beginPath();g.arc(x,116,21,0,7);g.fill();g.fillStyle=c.cor;g.beginPath();g.arc(x,116,12,0,7);g.fill()});
+    g.fillStyle=v.cor;g.fillRect(0,160,128,96);g.fillStyle='#fff';g.beginPath();g.arc(64,208,24,0,7);g.fill();g.fillStyle='#c3cad6';g.fillRect(128,160,128,96);g.fillStyle='#ffc61a';g.fillRect(384,160,128,96)});
+  const P={placa:[0,0,512,160],pano:[0,160,128,256],aco:[150,180,230,240],fundo:[280,180,360,240],ouro:[410,180,490,240]},l=[];
+  const cx=(w,h,d,x,y,z,u,rx=0,frente)=>{const o=new T.BoxGeometry(w,h,d),a=o.attributes.uv;for(let i=0;i<24;i++){const r=P[frente&&i>>2===4?frente:u];a.setXY(i,(r[0]+a.getX(i)*(r[2]-r[0]))/512,1-(r[1]+(1-a.getY(i))*(r[3]-r[1]))/256)}o.rotateX(rx);o.translate(x,y,z);l.push(o)};
+  cx(5.6,1.75,.14,0,3.95,11.55,'fundo',-.5,'placa');for(const x of[-3.1,3.1]){cx(.13,5.2,.13,x,2.6,11.75,'aco');cx(.26,.26,.26,x,5.3,11.75,'ouro');cx(1.5,1,.06,x+Math.sign(x)*.8,4.6,11.75,'pano',-.25)}
+  const o=new T.Mesh(T.mergeGeometries(l),new T.MeshLambertMaterial({map:mp}));o.castShadow=true;return o}
 export function base(amb,asa=false,nx=false){/* nx: o Anexo Norte abre o muro do fundo *//* asa: a ala oeste empurra o muro */const X0=asa?-57.2:-28.4,XM=X0-.3,longeDaqui=x=>!asa||x>-30||x<-64;
   const ilha=amb==='ilha',seco=amb==='deserto',neve=amb==='neve',vila=amb==='vila';const g=new T.Group(),m=N(),b=N();
   if(ilha)g.add(piso('mar',-120,120,-120,120,-.12,14),piso('areia',asa?-63:-34,53,-27,14.2,-.06,8));else g.add(piso(seco?'areia':neve?'neve':'grama',-80,80,-80,80,-.06,7),piso('rua',-70,70,14.2,21.4,-.02,6.4),piso('calcada',-70,70,21.4,23.6,-.01,3));
