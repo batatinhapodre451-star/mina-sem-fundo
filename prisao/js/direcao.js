@@ -1,5 +1,5 @@
 /* O que fica em volta da prisão: passe, missões do dia, eventos, baús e gemas. */
-import{S,R,ouvintes,aviso,relogio,ganha,premio,guarda,nvG,quantos,espec,rendaDia,dia,um,conta}from'./regras.js';import{padraoB}from'./obras.js';
+import{S,R,ouvintes,aviso,relogio,ganha,premio,guarda,nvG,quantos,espec,rendaDia,dia,um,conta,metaUn,podeUn}from'./regras.js';import{padraoB}from'./obras.js';
 import{CONQ,CONQ_G,MODS,DIARIAS,PASSE_N,passo,premioPasse,NIVEIS,METAS_ILHA,SKINS,RARO,PECA,MOBILIA,MI}from'./dados.js';
 /* ---------- calendário, no horário do aparelho ---------- */
 const D=()=>new Date(relogio.agora()),chaveDia=(d=D())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
@@ -51,8 +51,9 @@ export function pegaPasse(){const n=patamar().n,l=[];while(S.passe.g<n)for(const
   if(S.passe.g>=PASSE_N&&(!S.passe.vip||S.passe.v>=PASSE_N)){S.passe={t:S.passe.t+1,p:Math.max(0,S.passe.p-somaPasse(PASSE_N)),g:0,v:0,vip:0};l.push(`Começou a temporada ${S.passe.t}`)}if(l.length)aviso('missao',{v:0});return l}
 /* ---------- loja: gema só se ganha jogando ---------- */
 export const PRECO={vip:200,bau:30,bauR:75,hora:20};
-export const umaHora=()=>rendaDia()/dia()*3600;
-export function compraGema(k){if(!PRECO[k]||S.gem<PRECO[k]||k==='vip'&&S.passe.vip)return null;S.gem-=PRECO[k];if(k==='vip'){S.passe.vip=1;aviso('programa',{});return'Trilha VIP aberta nesta temporada'}if(k==='hora'){const v=umaHora();ganha(v);aviso('missao',{v});return''}return abreBau(k==='bau'?1:2)}
+/* adiantar: 10 minutos de renda. antes de bater a meta, no máximo 35% dela, para não pular o presídio. o preço sobe a cada uso e volta ao começo no próximo presídio */
+export const adianta=()=>{const v=rendaDia()/dia()*600;return S.pr||podeUn()?v:Math.min(v,metaUn()*.35)},precoG=k=>k==='hora'?PRECO.hora*(1+(S.run.h||0)):PRECO[k];
+export function compraGema(k){if(!PRECO[k]||S.gem<precoG(k)||k==='vip'&&S.passe.vip)return null;S.gem-=precoG(k);if(k==='vip'){S.passe.vip=1;aviso('programa',{});return'Trilha VIP aberta nesta temporada'}if(k==='hora'){S.run.h=(S.run.h||0)+1;const v=adianta();ganha(v);aviso('missao',{v});return''}return abreBau(k==='bau'?1:2)}
 /* ---------- missões do dia ---------- */
 export const doDia=()=>{if(!(S.dia.l&&S.dia.l.length===3))S.dia.l=['ordem','reab','gestao'];return S.dia.l.map(k=>DIARIAS.find(d=>d.id===k))};
 export function trocaDia(id){const l=S.dia.l,i=l?l.indexOf(id):-1;if(i<0||S.dia.tr||S.dia.g[id])return false;l[i]=um(DIARIAS.filter(d=>!l.includes(d.id))).id;S.dia.tr=1;return true}

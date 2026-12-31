@@ -21,7 +21,7 @@ export const REF={ganho:1.25,tempo:.92,preco:[6,10,10],bloco:[1,.25,.25],sala:[2
 export const ganhoS=(s,p=padraoS(s))=>REF.ganho**p,tempoS=(s,p=padraoS(s))=>REF.tempo**p;
 
 /* ---------- celas ---------- */
-export const MULT_B=[1,90,6e4,2e7,1e9,4e10];
+export const MULT_B=[1,90,2e4,2e6,6e7,1.5e9];
 /* os quatro que aumentam a diária encarecem mais depressa; os de segurança, menos */
 export const custoItem=(b,p,j,n,l=8)=>MOBILIA[j].c*MULT_B[b]*(p?REF.item*60**(p-1):1)*(p||j>3?4:7)**n*l/6;
 export const custoPadrao=(b,p)=>{let v=0;for(let j=0;j<MOBILIA.length;j++)for(let n=0;n<4;n++)v+=custoItem(b,p,j,n);return v};
@@ -52,6 +52,9 @@ function termina(o){
 }
 /* anda com o ritmo do jogo; com o jogo fechado, com o tempo real */
 export function obras(dt){if(!S.rf.length)return;for(const o of S.rf)o.t-=dt;const f=S.rf.filter(o=>o.t<=0);if(!f.length)return;S.rf=S.rf.filter(o=>o.t>0);for(const o of f)termina(o)}
+/* terminar na hora, com gemas: 1 a cada 15 segundos que faltam, no mínimo 2 */
+export const gemaObra=id=>{const o=obraDe(id);return o?Math.max(2,Math.ceil(o.t/15)):Infinity};
+export function terminaJa(id){const o=obraDe(id),g=gemaObra(id);if(!o||S.gem<g)return false;S.gem-=g;S.rf=S.rf.filter(x=>x!==o);termina(o);return true}
 export const nomeObra=id=>ehB(id)?BLOCOS[+id[1]].nome:SALAS[id].nome;
 export const reformaveis=()=>[...Object.keys(SALAS).filter(s=>temPadrao(s)&&etapasDa(s).some(tem)),...BLOCOS.map((_,b)=>'b'+b).filter((_,b)=>S.bl[b].on)];
 
@@ -59,7 +62,7 @@ export const reformaveis=()=>[...Object.keys(SALAS).filter(s=>temPadrao(s)&&etap
 export const CONTAS={agua:{nome:'Água e energia',h:12,a:'a',d:'da',u:'ua'},sal:{nome:'Salários',h:24,a:'s',d:'ds',u:'us'}};
 /* tudo que sai do caixa sem ser compra. nome novo entra aqui */
 export const EXT={agua:'Água e energia',sal:'Salários',divida:'Conta atrasada',multa:'Multa de fuga',meta:'Meta da horta não cumprida',greve:'Bônus da greve',acordo:'Acordo com o líder'},EXT_N=10;
-const nota=(k,v)=>{if(!(v>0))return;const u=S.ext[0];if(k==='divida'&&u&&u.k===k&&u.d===S.dias){u.v+=v;u.h=hora();return}S.ext.unshift({k,v,d:S.dias,h:hora()});S.ext.length=Math.min(EXT_N,S.ext.length)};
+const nota=(k,v)=>{if(!(v>0))return;aviso('caixa',{k,v});const u=S.ext[0];if(k==='divida'&&u&&u.k===k&&u.d===S.dias){u.v+=v;u.h=hora();return}S.ext.unshift({k,v,d:S.dias,h:hora()});S.ext.length=Math.min(EXT_N,S.ext.length)};
 /* tira do caixa e anota. nunca deixa negativo; devolve o que saiu */
 export function desconta(k,v){v=Math.min(S.din,Math.max(0,v||0));S.din-=v;nota(k,v);return v}
 export const divida=()=>S.cta.da+S.cta.ds,atrasado=()=>S.cta.ds>0;

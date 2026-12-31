@@ -1,6 +1,6 @@
 /* Combate: vida de presos e guardas, quem bate em quem, rendição, guarda caído e quem vai para a Solitária. Sem tela e sem 3D.
    A resistência da confusão (c.f) é sempre a soma das vidas de quem luta (c.lu): não existe segunda conta de vitória. */
-import{S,R,aviso,guarda,nvG,quantos,traco,premio,ganha,lim,larga,vaiPara,conta}from'./regras.js';
+import*as Vo from'./vocacao.js';import{S,R,aviso,guarda,nvG,quantos,traco,premio,ganha,lim,larga,vaiPara,conta}from'./regras.js';
 import{castiga,presosSol,esperaSol,domado}from'./disciplina.js';
 import{naCela,ehCela,SALAS,H2}from'./dados.js';
 export const VIDA=[60,80,110,150],VIDA_CHF=260,DANO=[1.5,2.2,3.2,4.5],DANO_CHF=10;
@@ -104,7 +104,7 @@ export const cotaCapt=()=>Math.max(0,CAPT_DIA-(S.cap&&S.cap.d===S.dias?S.cap.n:0
 export function prende(c,venceu){
   if(c.acordo||c.k==='fuga'&&!venceu)return null;const k=c.k,l=c.lu.filter(l=>S.presos.includes(l.p)&&(venceu||l.r||k==='briga')).sort((a,b)=>ordem(c,b)-ordem(c,a));if(!l.length)return null;
   const vai=l.slice(0,lugaresSol()),volta=l.slice(vai.length),cota=Math.min(cotaCapt(),vai.length),s=(PAGA_CAPT[k]||0)*cota+(k==='rebeliao'?PAGA_VOLTA*Math.min(MAX_VOLTA,volta.length):0);let v=0;
-  if(s){v=premio(s);ganha(v,'captura');S.cap={d:S.dias,n:CAPT_DIA-cotaCapt()+cota}}
+  if(s){v=premio(s)*Vo.capt();ganha(v,'captura');S.cap={d:S.dias,n:CAPT_DIA-cotaCapt()+cota}}
   let n=0;for(const q of vai){q.p.est='livre';if(castiga(q.p,k,q.ar||k==='chefe'||traco(q.p,'reincidente'))){q.p.cap=1;n++}}conta('capt',n);
   for(const{p}of volta){p.est='livre';vaiPara(p,naCela(p.cela,'para',p.lei),'livre');p.t+=20}
   return{n,v,volta:volta.length,foi:new Set(l.map(q=>q.p)),cheio:PAGA_CAPT[k]&&cota<n};
